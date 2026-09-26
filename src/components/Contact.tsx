@@ -26,6 +26,7 @@ import { useAuth } from '../lib/auth';
 import { db } from '../lib/firebase';
 import { collection, doc, updateDoc, setDoc, onSnapshot } from 'firebase/firestore';
 import { uploadToCloudinary } from '../lib/cloudinary';
+import OrderSuccessCelebration from './OrderSuccessCelebration';
 
 const UPI_ID = '7086358990@fam';
 const PAYEE_NAME = 'Laxmi Artworks';
@@ -651,13 +652,15 @@ export default function Contact() {
       {/* STEP 7: Payment Confirmed Success Modal */}
       <AnimatePresence>
         {showSuccessPopup && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
-            onClick={() => setShowSuccessPopup(false)}
-          >
+          <>
+            <OrderSuccessCelebration key={generatedArtCode || generatedOrderId || 'order-celebration'} />
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
+              onClick={() => setShowSuccessPopup(false)}
+            >
             <motion.div 
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -702,6 +705,7 @@ export default function Contact() {
               </button>
             </motion.div>
           </motion.div>
+          </>
         )}
       </AnimatePresence>
 
