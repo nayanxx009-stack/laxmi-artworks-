@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Bell, X, ExternalLink } from 'lucide-react';
 import { onForegroundMessage } from '../lib/fcm';
 
@@ -11,6 +11,7 @@ interface ToastData {
 
 export default function ForegroundToast() {
   const [toast, setToast] = useState<ToastData | null>(null);
+  const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let cleanup: any = null;
@@ -39,7 +40,7 @@ export default function ForegroundToast() {
                   tag: 'laxmi-fg-' + Date.now(),
                   data: { url }
                 });
-              });
+              }).catch(() => {});
             }
           }
         }
@@ -47,9 +48,13 @@ export default function ForegroundToast() {
         console.warn('[ForegroundToast] Native notification display note:', e);
       }
 
-      // Auto dismiss after 8 seconds
-      const timer = setTimeout(() => setToast(null), 8000);
-      return () => clearTimeout(timer);
+      // Auto dismiss after 8 seconds, resetting any prior pending timer
+      if (dismissTimerRef.current) {
+        clearTimeout(dismissTimerRef.current);
+      }
+      dismissTimerRef.current = setTimeout(() => {
+        if (isMounted) setToast(null);
+      }, 8000);
     }).then(unsub => {
       cleanup = unsub;
     }).catch(err => {
@@ -58,6 +63,9 @@ export default function ForegroundToast() {
 
     return () => {
       isMounted = false;
+      if (dismissTimerRef.current) {
+        clearTimeout(dismissTimerRef.current);
+      }
       if (typeof cleanup === 'function') {
         cleanup();
       }

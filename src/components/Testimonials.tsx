@@ -92,7 +92,7 @@ export default function Testimonials() {
 
   // Combine fetched firestore reviews + local guest reviews + default testimonials without duplicates
   const allCombined = reviews;
-  const uniqueLive = allCombined.filter((rev, idx, arr) => rev.status === "Approved" && arr.findIndex(r => r.comment === rev.comment && r.userName === rev.userName) === idx);
+  const uniqueLive = allCombined.filter((rev, idx, arr) => rev.status?.toLowerCase() === "approved" && arr.findIndex(r => r.comment === rev.comment && r.userName === rev.userName) === idx);
   
   const displayReviews = uniqueLive;
 

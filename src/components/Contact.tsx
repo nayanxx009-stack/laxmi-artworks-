@@ -184,6 +184,7 @@ export default function Contact() {
           setShowSuccessPopup(true);
           localStorage.removeItem(SESSION_STORAGE_KEY);
           setFormData({ name: '', phone: '', email: '', subject: '', message: '' });
+          handleRemoveReferenceFile();
         } else if (vStatus === 'Paid' || pStatus === 'PAYMENT_VERIFIED') {
           setPaymentState('Paid');
         } else if (vStatus === 'Failed' || pStatus === 'PAYMENT_FAILED') {
@@ -352,9 +353,19 @@ export default function Contact() {
         })
       }).catch(console.error);
 
-      // STEP 3: Standard UPI Intent deep-link launch
+      // STEP 3: Standard UPI Intent deep-link launch (auto-launch safely on mobile devices; desktop uses QR in modal)
       const upiUrl = getUpiUrl(artCode, orderId, amount);
-      window.location.href = upiUrl;
+      const isMobileDevice = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobileDevice) {
+        try {
+          const link = document.createElement('a');
+          link.href = upiUrl;
+          link.style.display = 'none';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } catch (_) {}
+      }
 
     } catch (err) {
       console.error("Failed to initiate payment:", err);
@@ -368,7 +379,14 @@ export default function Contact() {
     if (!generatedArtCode || !generatedOrderId) return;
     const upiUrl = getUpiUrl(generatedArtCode, generatedOrderId, paymentAmount);
     setPaymentState('PAYMENT_PENDING');
-    window.location.href = upiUrl;
+    try {
+      const link = document.createElement('a');
+      link.href = upiUrl;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (_) {}
   };
 
   // STEP 5: Manual UTR Verification

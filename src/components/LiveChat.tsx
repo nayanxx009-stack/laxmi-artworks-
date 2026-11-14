@@ -58,16 +58,26 @@ export default function LiveChat() {
     let unsubFCM: any = null;
     onForegroundMessage((payload: any) => {
       // Do not show browser notification if chat is open
-      if (!isOpenRef.current && Notification.permission === 'granted') {
-         try {
-           new Notification(payload.notification?.title || 'New Message', {
-             body: payload.notification?.body,
-             icon: '/icon-192.png',
-             data: payload.data
-           });
-         } catch(e) {
-           console.error('Failed to show foreground notification:', e);
-         }
+      if (!isOpenRef.current && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        const nTitle = payload.notification?.title || 'New Message';
+        const nOptions: NotificationOptions = {
+          body: payload.notification?.body,
+          icon: '/icon-192.png',
+          data: payload.data
+        };
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.ready
+            .then((reg) => reg.showNotification(nTitle, nOptions))
+            .catch(() => {
+              try { new Notification(nTitle, nOptions); } catch (_) {}
+            });
+        } else {
+          try {
+            new Notification(nTitle, nOptions);
+          } catch (e) {
+            console.warn('Failed to show foreground notification:', e);
+          }
+        }
       }
     }).then(unsub => {
       unsubFCM = unsub;
@@ -123,8 +133,19 @@ export default function LiveChat() {
         if (change.type === "added") {
           const msg = change.doc.data();
           if (msg.sender === 'admin' && msg.timestamp > Date.now() - 5000) {
-            if (Notification.permission === 'granted' && document.visibilityState !== 'visible') {
-              new Notification("Laxmi Artworks", { body: msg.text.startsWith('[INVOICE:') ? "Sent you an invoice" : msg.text });
+            if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.visibilityState !== 'visible') {
+              const bodyText = msg.text?.startsWith('[INVOICE:') ? "Sent you an invoice" : (msg.text || 'New message');
+              if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.ready
+                  .then((reg) => reg.showNotification("Laxmi Artworks", { body: bodyText, icon: '/icon-192.png' }))
+                  .catch(() => {
+                    try { new Notification("Laxmi Artworks", { body: bodyText }); } catch (_) {}
+                  });
+              } else {
+                try {
+                  new Notification("Laxmi Artworks", { body: bodyText });
+                } catch (_) {}
+              }
             }
           }
         }
@@ -183,7 +204,7 @@ export default function LiveChat() {
         <h3 className="font-bold text-sm tracking-widest uppercase flex items-center gap-2"><MessageSquare size={16}/> Live Support</h3>
         <div className="flex items-center gap-2">
           {notificationStatus !== 'granted' && notificationStatus !== 'unsupported' && (
-            <button onClick={handleRequestNotifications} title="Enable Notifications" className="hover:opacity-70 p-1 bg-black/10 rounded-full transition-colors">
+            <button onClick={() => handleRequestNotifications(false)} title="Enable Notifications" className="hover:opacity-70 p-1 bg-black/10 rounded-full transition-colors">
               <Bell size={16} className="animate-pulse" />
             </button>
           )}

@@ -93,16 +93,37 @@ export default function AdminChat() {
         });
       }
 
-      const targets = Array.from(targetUserIds);
-      let tokens: string[] = [];
+      const targets = Array.from(targetUserIds).filter(Boolean);
+      const tokenSet = new Set<string>();
       
       const fcmDocs = await getDocs(collection(db, 'fcm_tokens'));
       fcmDocs.forEach(d => {
         const data = d.data();
-        if (targetUserIds.has(data.userId) || targetUserIds.has(data.email)) {
-          tokens.push(data.token);
+        const matchesUser = targetUserIds.has(data.userId) || targetUserIds.has(data.email) || targetUserIds.has(d.id);
+        if (matchesUser) {
+          if (Array.isArray(data.tokens)) {
+            data.tokens.forEach((t: any) => {
+              if (typeof t === 'string' && t.trim()) tokenSet.add(t.trim());
+            });
+          } else if (typeof data.token === 'string' && data.token.trim()) {
+            tokenSet.add(data.token.trim());
+          }
         }
       });
+
+      for (const targetId of targets) {
+        try {
+          const subSnap = await getDocs(collection(db, 'users', targetId, 'notificationTokens'));
+          subSnap.forEach(tDoc => {
+            const tData = tDoc.data();
+            if (typeof tData.token === 'string' && tData.token.trim() && tData.enabled !== false) {
+              tokenSet.add(tData.token.trim());
+            }
+          });
+        } catch (_) {}
+      }
+
+      const tokens = Array.from(tokenSet);
       
       for (const targetId of targets) {
         if (!targetId) continue;
@@ -130,8 +151,8 @@ export default function AdminChat() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ tokens, title: 'Message from Laxmi Artworks', body: broadcastMessage, url: '/?chat=open' })
           });
-          const data = await res.json();
-          if (data.response) {
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.response) {
             sentStats.success = data.response.successCount || 0;
             sentStats.failure = data.response.failureCount || 0;
           }

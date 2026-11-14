@@ -5,13 +5,14 @@ import { useAuth } from '../lib/auth';
 import { useNavigate, Link } from 'react-router-dom';
 
 export default function LoginPage() {
-  const { loginWithGoogle, loginWithEmail } = useAuth();
+  const { loginWithGoogle, loginWithEmail, resetPassword } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [infoMessage, setInfoMessage] = useState('');
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -83,6 +84,11 @@ export default function LoginPage() {
               {error}
             </div>
           )}
+          {infoMessage && (
+            <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm rounded-xl text-center">
+              {infoMessage}
+            </div>
+          )}
           
           <div className="space-y-4">
             <div className="relative">
@@ -130,15 +136,15 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={async () => {
-                if (!email) {
+                setError('');
+                setInfoMessage('');
+                if (!email.trim()) {
                   setError('Please enter your email address first.');
                   return;
                 }
                 try {
-                  const { sendPasswordResetEmail } = await import('firebase/auth');
-                  const { auth } = await import('../lib/firebase');
-                  await sendPasswordResetEmail(auth, email);
-                  setError('Password reset email sent! Please check your inbox.');
+                  await resetPassword(email.trim());
+                  setInfoMessage('Password reset email sent! Please check your inbox.');
                 } catch (err: any) {
                   setError(err.message || 'Failed to send reset email.');
                 }

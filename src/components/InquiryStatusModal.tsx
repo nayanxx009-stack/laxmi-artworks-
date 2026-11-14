@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Clock, RefreshCw, CheckCircle2, ShieldCheck, Package, Palette, Truck, Search, QrCode, Copy } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { db } from '../lib/firebase';
-import { collection, query, where, onSnapshot, limit } from 'firebase/firestore';
+import { collection, doc, query, where, onSnapshot, limit } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 
 interface InquiryStatusModalProps {
@@ -33,53 +33,77 @@ export default function InquiryStatusModal({ isOpen, onClose }: InquiryStatusMod
   const [loading, setLoading] = useState(false);
 
 
+  const [copiedTrackingId, setCopiedTrackingId] = useState<string | null>(null);
+
   useEffect(() => {
     if (!isOpen) return;
     setLoading(true);
-    
-    // Required to dynamically import 'firebase/firestore' methods if they aren't already imported?
-    // They are already imported at the top, but we need 'doc'. We will import it at the top later if missing.
-    // Actually we can just use the existing imports.
-    // Wait, onSnapshot and doc are needed. Let's make sure doc is imported.
-    
+
+    let isActive = true;
     let unsubscribe = () => {};
 
-    if (trackingIdInput.trim()) {
-      import('firebase/firestore').then(({ doc, onSnapshot }) => {
-        unsubscribe = onSnapshot(doc(db, 'orders', trackingIdInput.trim()), (docSnap) => {
-          if (docSnap.exists()) {
-            setInquiries([{ id: docSnap.id, ...docSnap.data() } as Inquiry]);
-          } else {
-            setInquiries([]);
-          }
+    const trimmedInput = trackingIdInput.trim();
+    if (trimmedInput) {
+      const normalizedDocId = trimmedInput.toUpperCase();
+      unsubscribe = onSnapshot(doc(db, 'orders', normalizedDocId), (docSnap) => {
+        if (!isActive) return;
+        if (docSnap.exists()) {
+          setInquiries([{ id: docSnap.id, ...docSnap.data() } as Inquiry]);
           setLoading(false);
-        }, (err) => {
-          console.error("Failed to load live inquiry", err);
+        } else if (trimmedInput !== normalizedDocId) {
+          // Also check exact case doc ID if user entered a non-ART ID
+          onSnapshot(doc(db, 'orders', trimmedInput), (exactSnap) => {
+            if (!isActive) return;
+            if (exactSnap.exists()) {
+              setInquiries([{ id: exactSnap.id, ...exactSnap.data() } as Inquiry]);
+            } else {
+              setInquiries([]);
+            }
+            setLoading(false);
+          }, () => {
+            if (isActive) {
+              setInquiries([]);
+              setLoading(false);
+            }
+          });
+        } else {
           setInquiries([]);
           setLoading(false);
-        });
+        }
+      }, (err) => {
+        console.error("Failed to load live inquiry", err);
+        if (isActive) {
+          setInquiries([]);
+          setLoading(false);
+        }
       });
     } else if (user?.email) {
-      const q = query(collection(db, 'orders'), where('email', '==', user.email), limit(20));
+      const q = query(collection(db, 'orders'), where('email', '==', user.email.toLowerCase()), limit(20));
       unsubscribe = onSnapshot(q, (querySnapshot) => {
+        if (!isActive) return;
         const liveList: Inquiry[] = [];
         querySnapshot.forEach((d) => {
           liveList.push({ id: d.id, ...d.data() } as Inquiry);
         });
-        liveList.sort((a, b) => b.createdAt - a.createdAt);
+        liveList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         setInquiries(liveList);
         setLoading(false);
       }, (err) => {
         console.error("Failed to load live inquiries", err);
-        setInquiries([]);
-        setLoading(false);
+        if (isActive) {
+          setInquiries([]);
+          setLoading(false);
+        }
       });
     } else {
       setInquiries([]);
       setLoading(false);
     }
 
-    return () => unsubscribe();
+    return () => {
+      isActive = false;
+      unsubscribe();
+    };
   }, [isOpen, trackingIdInput, user?.email]);
 
   return (
@@ -289,12 +313,14 @@ export default function InquiryStatusModal({ isOpen, onClose }: InquiryStatusMod
                                   <button 
                                     onClick={() => {
                                       navigator.clipboard.writeText(inq.trackingId!);
-                                      alert("Tracking ID copied to clipboard!");
+                                      setCopiedTrackingId(inq.trackingId!);
+                                      setTimeout(() => setCopiedTrackingId(null), 2000);
                                     }}
-                                    className="text-amber-500/70 hover:text-amber-400"
+                                    className="text-amber-500/70 hover:text-amber-400 text-[10px] flex items-center gap-1"
                                     title="Copy Tracking ID"
                                   >
                                     <Copy size={12} />
+                                    {copiedTrackingId === inq.trackingId && <span className="text-emerald-400 font-bold">Copied</span>}
                                   </button>
                                 </div>
                               </div>

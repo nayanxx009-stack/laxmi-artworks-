@@ -184,35 +184,18 @@ export default function AdminPanel() {
 
   useEffect(() => {
     let active = true;
-    const checkAdminData = async () => {
-      if (user && role === 'admin') {
-        const email = (user.email || '').toLowerCase().trim();
-        if (active) setIsOwner(MASTER_ADMINS.includes(email));
-        if (active) setIsAdmin(true);
-        
-        try {
-          const adminDoc = await getDoc(doc(db, 'admins', email));
-          if (adminDoc.exists() && adminDoc.data().password) {
-            if (active) setPasswordFlow('enter');
-          } else {
-            if (active) setPasswordFlow('setup');
-          }
-        } catch (e) {
-          console.error(e);
-          if (active) setPasswordFlow('setup');
-        }
-        
-        if (active) setCheckingAuth(false);
-      } else {
-        if (active) setIsAdmin(false);
-        if (active) setIsOwner(false);
-      }
-    };
     if (user && role === 'admin') {
-      checkAdminData();
+      const email = (user.email || '').toLowerCase().trim();
+      if (active) {
+        setIsOwner(MASTER_ADMINS.includes(email));
+        setIsAdmin(true);
+        setPasswordFlow('none');
+        setCheckingAuth(false);
+      }
     } else if (!user || role !== 'admin') {
       setIsAdmin(false);
       setIsOwner(false);
+      setCheckingAuth(false);
     }
     return () => { active = false; };
   }, [user, role]);
@@ -316,12 +299,14 @@ export default function AdminPanel() {
     if (!adminPasswordInput) return;
     
     try {
-      const adminDocRef = doc(db, 'admins', user!.email!);
+      const normalizedEmail = (user?.email || '').toLowerCase().trim();
+      if (!normalizedEmail) throw new Error('Missing admin email');
+      const adminDocRef = doc(db, 'admins', normalizedEmail);
       const adminDoc = await getDoc(adminDocRef);
       
       if (passwordFlow === 'setup') {
         await setDoc(adminDocRef, {
-           email: user!.email!,
+           email: normalizedEmail,
            password: adminPasswordInput,
            role: 'admin',
            updatedAt: Date.now()
@@ -343,11 +328,15 @@ export default function AdminPanel() {
   const handleForgotPassword = async () => {
     if (!window.confirm("This will sign you out and reset your password. You must sign in with Google again to set a new password. Continue?")) return;
     try {
-      await updateDoc(doc(db, 'admins', user!.email!), { password: '' });
+      const normalizedEmail = (user?.email || '').toLowerCase().trim();
+      if (normalizedEmail) {
+        await updateDoc(doc(db, 'admins', normalizedEmail), { password: '' });
+      }
       window.location.href = '/';
     } catch (e: any) {
       console.error(e);
-      alert("Failed to reset password. " + e.message);
+      setSaveSuccessMessage("Failed to reset password: " + e.message);
+      setTimeout(() => setSaveSuccessMessage(''), 4000);
     }
   };
 
@@ -717,10 +706,12 @@ export default function AdminPanel() {
   const updateReviewStatus = async (id: string, newStatus: string) => {
     try {
       await updateDoc(doc(db, 'reviews', id), { status: newStatus });
-      alert('Review status updated successfully!');
+      setSaveSuccessMessage('✅ Review status updated!');
+      setTimeout(() => setSaveSuccessMessage(''), 4000);
     } catch (e) {
       console.error(e);
-      alert('Failed to update review status.');
+      setSaveSuccessMessage('❌ Failed to update review status.');
+      setTimeout(() => setSaveSuccessMessage(''), 4000);
     }
   };
   
@@ -729,10 +720,12 @@ export default function AdminPanel() {
     if (reply === null) return;
     try {
       await updateDoc(doc(db, 'reviews', id), { adminReply: reply.trim() });
-      alert('Reply added successfully!');
+      setSaveSuccessMessage('✅ Reply added to review!');
+      setTimeout(() => setSaveSuccessMessage(''), 4000);
     } catch (e) {
       console.error(e);
-      alert('Failed to add reply');
+      setSaveSuccessMessage('❌ Failed to add reply.');
+      setTimeout(() => setSaveSuccessMessage(''), 4000);
     }
   };
 
@@ -752,8 +745,12 @@ export default function AdminPanel() {
       const em = newAdminEmail.trim().toLowerCase();
       await setDoc(doc(db, 'admins', em), { email: em, addedAt: Date.now(), role: 'admin' });
       setNewAdminEmail("");
+      setSaveSuccessMessage(`✅ Added ${em} as admin.`);
+      setTimeout(() => setSaveSuccessMessage(''), 4000);
     } catch (e) {
       console.error(e);
+      setSaveSuccessMessage('❌ Failed to add admin.');
+      setTimeout(() => setSaveSuccessMessage(''), 4000);
     }
   };
 
@@ -827,7 +824,7 @@ export default function AdminPanel() {
           <h1 className="text-2xl font-bold mb-2 text-white">Access Denied</h1>
           <p className="text-sm text-neutral-400 mb-6">You do not have administrator privileges.</p>
           <button 
-            onClick={logout}
+            onClick={() => realLogout()}
             className="w-full bg-red-500 text-white font-bold py-3 px-4 rounded-xl hover:bg-red-400 transition-colors"
           >
             Sign Out
@@ -1749,13 +1746,129 @@ export default function AdminPanel() {
           </motion.div>
         )}
 
+        {/* SITE CONTENT TAB */}
+        {activeTab === 'site' && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-4xl mx-auto space-y-6">
+            <div className="bg-neutral-900 border border-white/10 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
+                <div>
+                  <h2 className="text-xl font-bold flex items-center gap-2">
+                    <Paintbrush className="text-amber-500" size={20} /> Site Content &amp; Announcement
+                  </h2>
+                  <p className="text-xs text-neutral-400 mt-1">
+                    Update homepage hero copy, about section, and top announcement banner in real time.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={saveSiteConfig}
+                  disabled={savingSite}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  {savingSite ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+                  {savingSite ? 'Saving...' : 'Save Site Content'}
+                </button>
+              </div>
+
+              <div className="space-y-5">
+                <div className="p-4 bg-black/40 border border-white/10 rounded-2xl space-y-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <h3 className="text-sm font-bold text-white">Top Announcement Banner</h3>
+                      <p className="text-xs text-neutral-400">Show or hide the top banner across the website.</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setLocalSiteConfig(prev => ({ ...prev, announcementVisible: !prev.announcementVisible }))}
+                      className={`px-4 py-2 rounded-full text-xs font-bold transition-colors ${
+                        localSiteConfig.announcementVisible
+                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                          : 'bg-neutral-800 text-neutral-400 border border-white/10'
+                      }`}
+                    >
+                      {localSiteConfig.announcementVisible ? 'Visible (ON)' : 'Hidden (OFF)'}
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={localSiteConfig.announcementBanner}
+                    onChange={(e) => setLocalSiteConfig(prev => ({ ...prev, announcementBanner: e.target.value }))}
+                    placeholder="Announcement text..."
+                    className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:border-amber-500 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">Hero Headline</label>
+                  <textarea
+                    rows={2}
+                    value={localSiteConfig.heroTitle}
+                    onChange={(e) => setLocalSiteConfig(prev => ({ ...prev, heroTitle: e.target.value }))}
+                    placeholder="Immortalize Your Memories on Canvas"
+                    className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:border-amber-500 outline-none resize-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">Hero Subtitle</label>
+                  <textarea
+                    rows={3}
+                    value={localSiteConfig.heroSubtitle}
+                    onChange={(e) => setLocalSiteConfig(prev => ({ ...prev, heroSubtitle: e.target.value }))}
+                    placeholder="Hero description..."
+                    className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:border-amber-500 outline-none resize-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">About Studio Bio</label>
+                  <textarea
+                    rows={4}
+                    value={localSiteConfig.aboutText}
+                    onChange={(e) => setLocalSiteConfig(prev => ({ ...prev, aboutText: e.target.value }))}
+                    placeholder="About Laxmi Artworks..."
+                    className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:border-amber-500 outline-none resize-none"
+                  />
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
         {/* ADMINS TAB */}
         {activeTab === 'admins' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-4xl mx-auto space-y-6">
-            <div className="bg-neutral-900 border border-white/10 rounded-2xl p-6 shadow-xl">
-              <h2 className="text-xl font-bold mb-6 flex items-center gap-2"><Users className="text-amber-500" /> Authorized Personnel</h2>
+            <div className="bg-neutral-900 border border-white/10 rounded-2xl p-6 shadow-xl space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h2 className="text-xl font-bold flex items-center gap-2"><Users className="text-amber-500" /> Authorized Personnel</h2>
+                <span className="text-xs text-neutral-400">{adminsList.length} stored admin record(s)</span>
+              </div>
+
+              {isOwner && (
+                <form onSubmit={addAdmin} className="flex flex-col sm:flex-row gap-3 p-4 bg-black/50 border border-white/10 rounded-xl">
+                  <input
+                    type="email"
+                    required
+                    value={newAdminEmail}
+                    onChange={(e) => setNewAdminEmail(e.target.value)}
+                    placeholder="Enter admin Gmail / email address..."
+                    className="flex-1 bg-neutral-950 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:border-amber-500 outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    <Plus size={15} /> Add Admin
+                  </button>
+                </form>
+              )}
+
               {loadingAdmins ? (
                 <div className="flex justify-center p-8"><Loader2 className="animate-spin text-amber-500 w-8 h-8" /></div>
+              ) : adminsList.length === 0 ? (
+                <div className="p-6 text-center text-sm text-neutral-500 border border-dashed border-white/10 rounded-xl">
+                  No additional admins configured yet. Master admins always have access.
+                </div>
               ) : (
                 <div className="space-y-4">
                   {adminsList.map((a: any) => (
@@ -1765,13 +1878,13 @@ export default function AdminPanel() {
                            <Shield size={18} />
                         </div>
                         <div>
-                          <p className="font-bold text-white">{a.email}</p>
+                          <p className="font-bold text-white">{a.email || a.id}</p>
                           <p className="text-xs text-neutral-400 capitalize">{a.role} Access</p>
                         </div>
                       </div>
                       
-                      {isOwner && a.email !== user?.email && (
-                        <div className="flex gap-2">
+                      {isOwner && (a.email || a.id)?.toLowerCase() !== user?.email?.toLowerCase() && (
+                        <div className="flex items-center gap-2">
                           <select 
                             value={a.role}
                             onChange={(e) => updateAdminRole(a.id, e.target.value)}
@@ -1780,6 +1893,16 @@ export default function AdminPanel() {
                             <option value="admin">Admin</option>
                             <option value="viewer">Viewer</option>
                           </select>
+                          {!MASTER_ADMINS.includes((a.email || a.id || '').toLowerCase()) && (
+                            <button
+                              type="button"
+                              onClick={() => removeAdmin(a.id)}
+                              className="p-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 transition-colors"
+                              title="Remove Admin"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -1904,7 +2027,7 @@ export default function AdminPanel() {
                 <div>
                   <h4 className="text-sm font-bold text-neutral-400 mb-2 uppercase tracking-wider">Shipping Address</h4>
                   <div className="bg-black p-4 rounded-xl border border-white/5 text-sm text-neutral-300 leading-relaxed whitespace-pre-wrap">
-                    {selectedOrder.address}
+                    {selectedOrder.address || 'Not provided'}
                   </div>
                 </div>
 

@@ -52,8 +52,8 @@ const imapConfig = {
   port: parseInt(process.env.IMAP_PORT || '993', 10),
   secure: true,
   auth: {
-    user: process.env.IMAP_USER || '',
-    pass: (process.env.IMAP_PASS || '').replace(/\s+/g, '')
+    user: (process.env.IMAP_USER || process.env.GMAIL_USER || '').trim(),
+    pass: (process.env.IMAP_PASS || process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '')
   }
 };
 
@@ -67,22 +67,13 @@ async function verifyPaymentsBackground() {
     const q = query(collection(db, 'payments'), where('verificationStatus', 'in', ['Pending', 'Waiting For Payment', 'Verifying']));
     const snapshot = await getDocs(q);
     if (snapshot.empty) {
-      isCheckingEmails = false;
       return;
     }
     
     const pendingPayments = snapshot.docs.map(d => ({ id: d.id, ...d.data() } as any));
     
     if (!imapConfig.auth.user || !imapConfig.auth.pass) {
-      for (const pay of pendingPayments) {
-         if (!pay.verificationNote) {
-            await updateDoc(doc(db, 'payments', pay.id), {
-               verificationNote: "IMAP credentials not configured in backend",
-               verificationStatus: 'Failed'
-            });
-         }
-      }
-      isCheckingEmails = false;
+      console.warn('[Payment Verifier] IMAP/Gmail credentials not configured in backend; skipping automatic email scan.');
       return;
     }
 
@@ -102,8 +93,9 @@ async function verifyPaymentsBackground() {
 
     try {
       await client.connect();
-    } catch (err) {
-      const errorMsg = err.response || err.responseText || err.message || "Unknown IMAP error";
+    } catch (err: any) {
+      const errorMsg = err?.response || err?.responseText || err?.message || "Unknown IMAP error";
+      console.error("[Payment Verifier] IMAP connect failed:", errorMsg);
       for (const pay of pendingPayments) {
          if (pay.verificationStatus !== 'Failed') {
             await updateDoc(doc(db, 'payments', pay.id), {
@@ -112,8 +104,7 @@ async function verifyPaymentsBackground() {
             });
          }
       }
-      await client.logout();
-      isCheckingEmails = false;
+      try { await client.logout(); } catch (_) {}
       return;
     }
 
@@ -135,14 +126,16 @@ async function verifyPaymentsBackground() {
           
           for (const msg of messages) {
              const parsed = await simpleParser(msg.source);
-             const fullText = (parsed.subject + " " + parsed.text).toUpperCase();
+             const subjectText = parsed.subject || '';
+             const bodyText = parsed.text || (typeof parsed.html === 'string' ? parsed.html : '');
+             const fullText = `${subjectText} ${bodyText}`.toUpperCase();
              
-             if (parsed.subject?.includes('New Commission Inquiry')) continue;
+             if (subjectText.includes('New Commission Inquiry')) continue;
              
              if (
-               fullText.includes(pay.orderId.toUpperCase()) || 
-               (pay.artCode && fullText.includes(pay.artCode.toUpperCase())) || 
-               (pay.manualUTR && fullText.includes(pay.manualUTR))
+               fullText.includes(String(pay.orderId).toUpperCase()) || 
+               (pay.artCode && fullText.includes(String(pay.artCode).toUpperCase())) || 
+               (pay.manualUTR && fullText.includes(String(pay.manualUTR)))
              ) {
                matchingEmails.push(parsed);
              }
@@ -150,7 +143,7 @@ async function verifyPaymentsBackground() {
           
           if (matchingEmails.length > 0) {
              const parsed = matchingEmails[0];
-             const fullText = (parsed.subject + " " + parsed.text).toUpperCase();
+             const fullText = `${parsed.subject || ''} ${parsed.text || (typeof parsed.html === 'string' ? parsed.html : '')}`.toUpperCase();
              
              const utrMatch = fullText.match(/\b\d{12}\b/);
              const utr = utrMatch ? utrMatch[0] : null;
@@ -212,14 +205,15 @@ async function verifyPaymentsBackground() {
       } finally {
         lock.release();
       }
-      await client.logout();
-    } catch (error) {
-      console.log("[Payment Verifier] Verification paused:", error.message);
+      try { await client.logout(); } catch (_) {}
+    } catch (error: any) {
+      console.log("[Payment Verifier] Verification paused:", error?.message || error);
     }
   } catch (error) {
     console.error("[Payment Verifier] Global error:", error);
+  } finally {
+    isCheckingEmails = false;
   }
-  isCheckingEmails = false;
 }
 
 async function startServer() {
@@ -233,9 +227,10 @@ async function startServer() {
   
   app.get("/api/debug-env", (req, res) => {
     res.json({
-      hasUser: !!process.env.GMAIL_USER,
-      hasPass: !!process.env.GMAIL_APP_PASSWORD,
-      userVal: process.env.GMAIL_USER ? process.env.GMAIL_USER.substring(0, 3) + '...' : 'none'
+      hasUser: !!(process.env.IMAP_USER || process.env.GMAIL_USER),
+      hasPass: !!(process.env.IMAP_PASS || process.env.GMAIL_APP_PASSWORD),
+      hasBrevoKey: !!process.env.BREVO_API_KEY,
+      userVal: (process.env.IMAP_USER || process.env.GMAIL_USER) ? (process.env.IMAP_USER || process.env.GMAIL_USER)!.substring(0, 3) + '...' : 'none'
     });
   });
 
@@ -293,31 +288,40 @@ async function startServer() {
         } catch (e) { /* ignore */ }
       }
 
-      const tokenList = Array.from(tokens);
+      const tokenList = Array.from(tokens).filter((t) => typeof t === 'string' && t.trim().length > 0);
       if (tokenList.length > 0) {
         console.log(`[Push Watcher] Sending push notification to ${tokenList.length} token(s) for user ${userId || email}: "${title}"`);
-        const response = await getMessaging().sendEachForMulticast({
-          tokens: tokenList,
-          notification: { title, body },
-          data: {
-            title,
-            body,
-            url: url || '/',
-            click_action: url || '/'
-          },
-          webpush: {
-            headers: { Urgency: 'high' },
-            notification: {
+        let successCount = 0;
+        let failureCount = 0;
+        const BATCH_SIZE = 500;
+        for (let i = 0; i < tokenList.length; i += BATCH_SIZE) {
+          const batchTokens = tokenList.slice(i, i + BATCH_SIZE);
+          const batchResp = await getMessaging().sendEachForMulticast({
+            tokens: batchTokens,
+            notification: { title, body },
+            data: {
               title,
               body,
-              icon: '/icon-192.png',
-              badge: '/icon-192.png'
+              url: url || '/',
+              click_action: url || '/'
             },
-            fcmOptions: {
-              link: url || '/'
+            webpush: {
+              headers: { Urgency: 'high' },
+              notification: {
+                title,
+                body,
+                icon: '/icon-192.png',
+                badge: '/icon-192.png'
+              },
+              fcmOptions: {
+                link: url || '/'
+              }
             }
-          }
-        });
+          });
+          successCount += batchResp.successCount;
+          failureCount += batchResp.failureCount;
+        }
+        const response = { successCount, failureCount };
         console.log(`[Push Watcher] Success: ${response.successCount}, Failures: ${response.failureCount}`);
 
         // Log automated notification to notification_logs
@@ -745,12 +749,13 @@ async function startServer() {
   // Subscribe Token(s) to FCM Topic
   app.post("/api/subscribe-topic", async (req, res) => {
     const { token, tokens, topic = 'all_users' } = req.body;
-    const tokenList = tokens || (token ? [token] : []);
+    const rawList = Array.isArray(tokens) ? tokens : (token ? [token] : []);
+    const tokenList = Array.from(new Set(rawList.filter((t): t is string => typeof t === 'string' && t.trim().length > 0).map(t => t.trim())));
     if (!getApps().length) {
       return res.status(500).json({ error: 'Firebase Admin not initialized' });
     }
     if (!tokenList.length) {
-      return res.status(400).json({ error: 'No tokens provided' });
+      return res.status(400).json({ error: 'No valid tokens provided' });
     }
     try {
       const response = await getMessaging().subscribeToTopic(tokenList, topic);
@@ -855,16 +860,16 @@ async function startServer() {
         try {
           const fcmTokensRef = collection(db, 'fcm_tokens');
           const snapshot = await getDocs(fcmTokensRef);
-          snapshot.forEach(async (docSnap) => {
+          for (const docSnap of snapshot.docs) {
             const data = docSnap.data();
-            if (data.tokens && data.tokens.includes(token)) {
-               const newTokens = data.tokens.filter(t => t !== token);
-               await updateDoc(doc(db, 'fcm_tokens', docSnap.id), { tokens: newTokens });
+            if (Array.isArray(data.tokens) && data.tokens.includes(token)) {
+              const newTokens = data.tokens.filter((t: string) => t !== token);
+              await updateDoc(doc(db, 'fcm_tokens', docSnap.id), { tokens: newTokens });
             } else if (data.token === token) {
-               await deleteDoc(doc(db, 'fcm_tokens', docSnap.id));
+              await deleteDoc(doc(db, 'fcm_tokens', docSnap.id));
             }
-          });
-        } catch(delErr) {
+          }
+        } catch (delErr) {
           console.error('[Push API] Failed to delete token:', delErr);
         }
       }
@@ -921,98 +926,109 @@ async function startServer() {
         return res.json({ success: true, messageId: response });
       }
       
-      if (!tokens || !tokens.length) {
-        console.error('[Push API] Missing tokens or topic.');
-        return res.status(400).json({ error: 'Missing tokens or topic' });
+      const sanitizedTokens: string[] = Array.isArray(tokens)
+        ? Array.from(new Set(tokens.filter((t: any): t is string => typeof t === 'string' && t.trim().length > 0).map((t: string) => t.trim())))
+        : [];
+
+      if (!sanitizedTokens.length) {
+        console.error('[Push API] Missing valid tokens or topic.');
+        return res.status(400).json({ error: 'Missing valid tokens or topic' });
       }
 
-      const message: any = {
-        tokens,
-        notification: {
-          title: String(title || 'Laxmi Artworks'),
-          body: String(body || '')
-        },
-        data: {
-          title: String(title || 'Laxmi Artworks'),
-          body: String(body || ''),
-          url: String(url || '/')
-        },
-        webpush: {
-          headers: { Urgency: 'high' },
-          notification: {
-            title: String(title || 'Laxmi Artworks'),
-            body: String(body || ''),
-            icon: '/icon-192.png',
-            badge: '/icon-192.png'
-          },
-          fcmOptions: { link: String(url || '/') }
-        }
-      };
-      const response = await getMessaging().sendEachForMulticast(message);
-      
-      console.log(`[Push API] Broadcast success count: ${response.successCount}, failure count: ${response.failureCount}`);
-      
+      let totalSuccess = 0;
+      let totalFailure = 0;
       const deviceResults: any[] = [];
       const cleanupPromises: Promise<any>[] = [];
+      const BATCH_SIZE = 500;
 
-      for (let idx = 0; idx < tokens.length; idx++) {
-        const targetToken = tokens[idx];
-        const resp = response.responses[idx];
-        const tokenPreview = targetToken.length > 16
-          ? `${targetToken.substring(0, 8)}...${targetToken.substring(targetToken.length - 6)}`
-          : targetToken;
-
-        let cleanupAction = 'Active (No cleanup needed)';
-        const errorCode = resp.error?.code || null;
-        const errorMessage = resp.error?.message || null;
-
-        if (!resp.success) {
-          if (errorCode === 'messaging/invalid-registration-token' ||
-              errorCode === 'messaging/registration-token-not-registered') {
-            cleanupAction = 'Stale registration cleaned up from Firestore';
-            cleanupPromises.push((async () => {
-              try {
-                const fcmSnap = await getDocs(collection(db, 'fcm_tokens'));
-                for (const docSnap of fcmSnap.docs) {
-                  const data = docSnap.data();
-                  if (data.tokens && data.tokens.includes(targetToken)) {
-                    const filtered = data.tokens.filter((t: string) => t !== targetToken);
-                    await updateDoc(doc(db, 'fcm_tokens', docSnap.id), { tokens: filtered });
-                  } else if (data.token === targetToken) {
-                    await deleteDoc(doc(db, 'fcm_tokens', docSnap.id));
-                  }
-                }
-              } catch (e) { /* ignore */ }
-            })());
-          } else if (errorCode === 'messaging/mismatched-credential') {
-            cleanupAction = 'Config mismatch (Sender ID / Project ID mismatch)';
-          } else if (errorCode === 'messaging/invalid-argument') {
-            cleanupAction = 'Payload format invalid or target malformed';
-          } else {
-            cleanupAction = 'Delivery failure logged';
+      for (let i = 0; i < sanitizedTokens.length; i += BATCH_SIZE) {
+        const batchTokens = sanitizedTokens.slice(i, i + BATCH_SIZE);
+        const message: any = {
+          tokens: batchTokens,
+          notification: {
+            title: String(title || 'Laxmi Artworks'),
+            body: String(body || '')
+          },
+          data: {
+            title: String(title || 'Laxmi Artworks'),
+            body: String(body || ''),
+            url: String(url || '/')
+          },
+          webpush: {
+            headers: { Urgency: 'high' },
+            notification: {
+              title: String(title || 'Laxmi Artworks'),
+              body: String(body || ''),
+              icon: '/icon-192.png',
+              badge: '/icon-192.png'
+            },
+            fcmOptions: { link: String(url || '/') }
           }
-        }
+        };
+        const response = await getMessaging().sendEachForMulticast(message);
+        totalSuccess += response.successCount;
+        totalFailure += response.failureCount;
 
-        deviceResults.push({
-          token: targetToken,
-          tokenPreview,
-          success: resp.success,
-          messageId: resp.messageId || null,
-          errorCode,
-          errorMessage,
-          cleanupAction,
-          timestamp: Date.now()
-        });
+        for (let idx = 0; idx < batchTokens.length; idx++) {
+          const targetToken = batchTokens[idx];
+          const resp = response.responses[idx];
+          const tokenPreview = targetToken.length > 16
+            ? `${targetToken.substring(0, 8)}...${targetToken.substring(targetToken.length - 6)}`
+            : targetToken;
+
+          let cleanupAction = 'Active (No cleanup needed)';
+          const errorCode = resp.error?.code || null;
+          const errorMessage = resp.error?.message || null;
+
+          if (!resp.success) {
+            if (errorCode === 'messaging/invalid-registration-token' ||
+                errorCode === 'messaging/registration-token-not-registered') {
+              cleanupAction = 'Stale registration cleaned up from Firestore';
+              cleanupPromises.push((async () => {
+                try {
+                  const fcmSnap = await getDocs(collection(db, 'fcm_tokens'));
+                  for (const docSnap of fcmSnap.docs) {
+                    const data = docSnap.data();
+                    if (Array.isArray(data.tokens) && data.tokens.includes(targetToken)) {
+                      const filtered = data.tokens.filter((t: string) => t !== targetToken);
+                      await updateDoc(doc(db, 'fcm_tokens', docSnap.id), { tokens: filtered });
+                    } else if (data.token === targetToken) {
+                      await deleteDoc(doc(db, 'fcm_tokens', docSnap.id));
+                    }
+                  }
+                } catch (e) { /* ignore */ }
+              })());
+            } else if (errorCode === 'messaging/mismatched-credential') {
+              cleanupAction = 'Config mismatch (Sender ID / Project ID mismatch)';
+            } else if (errorCode === 'messaging/invalid-argument') {
+              cleanupAction = 'Payload format invalid or target malformed';
+            } else {
+              cleanupAction = 'Delivery failure logged';
+            }
+          }
+
+          deviceResults.push({
+            token: targetToken,
+            tokenPreview,
+            success: resp.success,
+            messageId: resp.messageId || null,
+            errorCode,
+            errorMessage,
+            cleanupAction,
+            timestamp: Date.now()
+          });
+        }
       }
 
+      console.log(`[Push API] Broadcast success count: ${totalSuccess}, failure count: ${totalFailure}`);
       await Promise.allSettled(cleanupPromises);
 
       res.json({
         success: true,
         response: {
-          successCount: response.successCount,
-          failureCount: response.failureCount,
-          totalCount: tokens.length,
+          successCount: totalSuccess,
+          failureCount: totalFailure,
+          totalCount: sanitizedTokens.length,
           deviceResults
         }
       });
@@ -1574,38 +1590,81 @@ Thank you for choosing Laxmi Artworks.`,
 
   app.post("/api/notify-shipment", async (req, res) => {
     const { email, orderId, courierPartner, trackingId, estimatedDelivery, status } = req.body;
-    
-    if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
-       return res.status(500).json({ success: false, error: 'Email credentials not configured' });
+    const customerEmail = String(email || '').trim();
+    if (!customerEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+      return res.status(400).json({ success: false, error: 'Valid customer email is required' });
     }
-    
-    try {
-       const transporter = nodemailer.createTransport({
-         service: 'gmail',
-         auth: {
-           user: process.env.GMAIL_USER,
-           pass: process.env.GMAIL_APP_PASSWORD
-         }
-       });
 
-       const mailOptions = {
-         from: process.env.GMAIL_USER,
-         to: email,
-         subject: `Shipment Update for Order ${orderId}`,
-         text: `Your order ${orderId} shipment status has been updated to: ${status}.
+    const subject = `Shipment Update for Order ${orderId || ''}`.trim();
+    const textBody = `Your order ${orderId || ''} shipment status has been updated to: ${status || 'Dispatched'}.
 
-Courier: ${courierPartner}
-Tracking ID: ${trackingId}
+Courier: ${courierPartner || 'N/A'}
+Tracking ID: ${trackingId || 'N/A'}
 Estimated Delivery: ${estimatedDelivery || 'N/A'}
 
-You can track your order using the provided tracking ID.`
-       };
+You can track your order using the provided tracking ID.`;
 
-       await transporter.sendMail(mailOptions);
-       res.json({ success: true });
+    const brevoApiKey = (process.env.BREVO_API_KEY || '').trim().replace(/^["']|["']$/g, '');
+    const brevoFromEmail = (process.env.BREVO_FROM_EMAIL || '').trim().replace(/^["']|["']$/g, '');
+    const brevoFromName = (process.env.BREVO_FROM_NAME || 'Laxmi Artworks').trim().replace(/^["']|["']$/g, '');
+
+    if (brevoApiKey) {
+      const senderEmail = brevoFromEmail || process.env.EMAIL_FROM || process.env.GMAIL_USER || 'gargsubhalaxmi@gmail.com';
+      const senderName = brevoFromName || 'Laxmi Artworks';
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      try {
+        const apiRes = await fetch('https://api.brevo.com/v3/smtp/email', {
+          method: 'POST',
+          headers: {
+            'api-key': brevoApiKey,
+            'Content-Type': 'application/json',
+            'accept': 'application/json'
+          },
+          body: JSON.stringify({
+            sender: { name: senderName, email: senderEmail },
+            to: [{ email: customerEmail }],
+            subject,
+            textContent: textBody
+          }),
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        const resData: any = await apiRes.json().catch(() => ({}));
+        if (!apiRes.ok) {
+          throw new Error(resData.message || resData.error || `HTTP ${apiRes.status} from Brevo API`);
+        }
+        return res.json({ success: true, messageId: resData.messageId, provider: 'brevo' });
+      } catch (err: any) {
+        clearTimeout(timeoutId);
+        console.error("[SHIPMENT] Brevo email error:", err.message);
+        return res.status(500).json({ success: false, error: err.message });
+      }
+    }
+
+    if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
+      return res.status(500).json({ success: false, error: 'Email credentials not configured' });
+    }
+
+    try {
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user: process.env.GMAIL_USER,
+          pass: process.env.GMAIL_APP_PASSWORD
+        }
+      });
+
+      await transporter.sendMail({
+        from: process.env.GMAIL_USER,
+        to: customerEmail,
+        subject,
+        text: textBody
+      });
+      res.json({ success: true, provider: 'smtp' });
     } catch (err: any) {
-       console.error("Email error:", err);
-       res.status(500).json({ success: false, error: err.message });
+      console.error("[SHIPMENT] Email error:", err.message);
+      res.status(500).json({ success: false, error: err.message });
     }
   });
 
@@ -1617,11 +1676,10 @@ You can track your order using the provided tracking ID.`
   } catch (err) {
     console.log('[Server] User not found, creating server user...');
     try {
-      
       await createUserWithEmailAndPassword(auth, 'server@laxmiartworks.local', 'ServerSecure123!');
       console.log('[Server] Created and authenticated server user successfully.');
-    } catch (createErr) {
-      console.error('[Server] Failed to authenticate to Firebase:', createErr.message);
+    } catch (createErr: any) {
+      console.error('[Server] Failed to authenticate to Firebase:', createErr?.message || createErr);
     }
   }
 
@@ -1629,6 +1687,11 @@ You can track your order using the provided tracking ID.`
   verifyPaymentsBackground();
   setInterval(verifyPaymentsBackground, 30000); // Check every 30s
   startOrderWatcher();
+
+  // Ensure unmatched /api/* endpoints return JSON 404 instead of SPA HTML
+  app.all('/api/*', (req, res) => {
+    res.status(404).json({ success: false, error: `API endpoint not found: ${req.method} ${req.path}` });
+  });
 
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {

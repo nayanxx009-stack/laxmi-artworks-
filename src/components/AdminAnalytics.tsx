@@ -5,7 +5,7 @@ import { IndianRupee, Users, ShoppingBag, TrendingUp } from 'lucide-react';
 export default function AdminAnalytics({ stats, orders, users }: any) {
   // Simple data generation for the graph based on real data
   const revenueByDay = orders.reduce((acc: any, order: any) => {
-    if (order.paymentStatus !== 'Paid') return acc;
+    if (order.paymentStatus !== 'Paid' && order.paymentStatus !== 'Verified') return acc;
     const date = new Date(order.createdAt).toLocaleDateString();
     if (!acc[date]) acc[date] = 0;
     acc[date] += Number(order.amount) || 0;
@@ -52,28 +52,30 @@ export default function AdminAnalytics({ stats, orders, users }: any) {
         </div>
       </div>
 
-      <div className="bg-neutral-800/50 p-6 rounded-2xl border border-white/5 h-96">
-        <h3 className="text-lg font-bold mb-6 text-neutral-300">Revenue Trend (Days with Sales)</h3>
+      <div className="bg-neutral-800/50 p-6 rounded-2xl border border-white/5 h-96 flex flex-col">
+        <h3 className="text-lg font-bold mb-6 text-neutral-300 shrink-0">Revenue Trend (Days with Sales)</h3>
         {data.length > 0 ? (
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data}>
-              <defs>
-                <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.3}/>
-                  <stop offset="95%" stopColor="#f59e0b" stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <XAxis dataKey="date" stroke="#525252" fontSize={12} tickLine={false} axisLine={false} />
-              <YAxis stroke="#525252" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(val) => `₹${val}`} />
-              <Tooltip 
-                contentStyle={{ backgroundColor: '#171717', borderColor: '#262626', borderRadius: '12px' }}
-                itemStyle={{ color: '#f59e0b', fontWeight: 'bold' }}
-              />
-              <Area type="monotone" dataKey="revenue" stroke="#f59e0b" strokeWidth={3} fillOpacity={1} fill="url(#colorRevenue)" />
-            </AreaChart>
-          </ResponsiveContainer>
+          <div className="flex-1 min-h-0 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={data}>
+                <defs>
+                  <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="#f59e0b" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <XAxis dataKey="date" stroke="#525252" fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis stroke="#525252" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(val) => `₹${val}`} />
+                <Tooltip 
+                  contentStyle={{ backgroundColor: '#171717', borderColor: '#262626', borderRadius: '12px' }}
+                  itemStyle={{ color: '#f59e0b', fontWeight: 'bold' }}
+                />
+                <Area type="monotone" dataKey="revenue" stroke="#f59e0b" strokeWidth={3} fillOpacity={1} fill="url(#colorRevenue)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
         ) : (
-          <div className="flex h-full items-center justify-center text-neutral-500">Not enough sales data to generate graph.</div>
+          <div className="flex-1 flex items-center justify-center text-neutral-500">Not enough sales data to generate graph.</div>
         )}
       </div>
     </div>
