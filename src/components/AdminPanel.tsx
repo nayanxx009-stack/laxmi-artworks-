@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { User } from 'firebase/auth';
 import { useAuth } from '../lib/auth';
 import { auth, googleProvider, db } from '../lib/firebase';
-import { collection, getDocs, doc, updateDoc, deleteDoc, query, orderBy, setDoc, getDoc, getDocFromServer, limit, onSnapshot } from 'firebase/firestore';
+import { collection, getDocs, doc, updateDoc, deleteDoc, query, orderBy, setDoc, getDoc, getDocFromServer, limit, onSnapshot, where } from 'firebase/firestore';
 import { uploadToCloudinary } from '../lib/cloudinary';
 import jsPDF from 'jspdf';
 import { Shield, Truck, Download, LogOut, CheckCircle2, Clock, Calendar, XCircle, Trash2, Edit2, Save, X, RefreshCw, Eye, LayoutDashboard, Settings, Users, ArrowRight, Paintbrush, Loader2, Link2, Lock, Plus, Image as ImageIcon, Mail, MessageSquare, IndianRupee, UploadCloud, Bell, AlertCircle, ExternalLink } from 'lucide-react';
@@ -344,6 +344,41 @@ export default function AdminPanel() {
 
   
 
+  const syncPaymentStatusForOrder = async (orderId: string, nextPaymentStatus: string) => {
+    try {
+      if (!orderId || !nextPaymentStatus) return;
+      const isConfirmed = nextPaymentStatus === 'Paid' || nextPaymentStatus === 'Verified';
+      const isFailed = nextPaymentStatus === 'Failed';
+      if (!isConfirmed && !isFailed) return;
+
+      const paySnap = await getDocs(
+        query(collection(db, 'payments'), where('orderId', '==', orderId), limit(5))
+      );
+      if (paySnap.empty) return;
+
+      await Promise.all(
+        paySnap.docs.map((payDoc) =>
+          updateDoc(
+            doc(db, 'payments', payDoc.id),
+            isConfirmed
+              ? {
+                  verificationStatus: 'Order Confirmed',
+                  paymentStatus: 'ORDER_ACCEPTED',
+                  verificationNote: `Confirmed by admin (${user?.email || 'admin'})`,
+                }
+              : {
+                  verificationStatus: 'Failed',
+                  paymentStatus: 'PAYMENT_FAILED',
+                  verificationNote: `Marked failed by admin (${user?.email || 'admin'})`,
+                }
+          )
+        )
+      );
+    } catch (syncErr) {
+      console.error('Failed to sync payment doc status:', syncErr);
+    }
+  };
+
   const handleUpdateOrder = async (id: string, field: string, value: string) => {
     try {
       const updateData: any = { [field]: value };
@@ -352,6 +387,9 @@ export default function AdminPanel() {
          updateData.lastVerifiedBy = user?.email || 'admin';
       }
       await updateDoc(doc(db, 'orders', id), updateData);
+      if (field === 'paymentStatus') {
+        await syncPaymentStatusForOrder(id, value);
+      }
     } catch (err) {
       console.error("Error updating doc", err);
     }
@@ -360,7 +398,8 @@ export default function AdminPanel() {
   const saveFullEdit = async (id: string) => {
     try {
       const updateData: any = { ...editForm };
-      if (editForm.paymentStatus !== selectedOrder?.paymentStatus) {
+      const paymentStatusChanged = editForm.paymentStatus !== selectedOrder?.paymentStatus;
+      if (paymentStatusChanged) {
          updateData.lastVerifiedAt = Date.now();
          updateData.lastVerifiedBy = user?.email || 'admin';
       }
@@ -368,6 +407,9 @@ export default function AdminPanel() {
       const isNewShipment = (!selectedOrder?.trackingId && editForm.trackingId);
       
       await updateDoc(doc(db, 'orders', id), updateData);
+      if (paymentStatusChanged && editForm.paymentStatus) {
+        await syncPaymentStatusForOrder(id, editForm.paymentStatus);
+      }
       setEditingId(null);
       setSelectedOrder({ ...selectedOrder, ...updateData });
       

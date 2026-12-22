@@ -25,7 +25,7 @@ import { FormEvent, useState, useEffect, useRef, ChangeEvent } from "react";
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { db } from '../lib/firebase';
-import { collection, doc, updateDoc, setDoc, onSnapshot } from 'firebase/firestore';
+import { collection, doc, getDoc, updateDoc, setDoc, onSnapshot } from 'firebase/firestore';
 import { uploadToCloudinary } from '../lib/cloudinary';
 import OrderSuccessCelebration from './OrderSuccessCelebration';
 
@@ -162,6 +162,7 @@ export default function Contact() {
   const [copiedArtCode, setCopiedArtCode] = useState(false);
   const [copiedOrderId, setCopiedOrderId] = useState(false);
   const [utrSubmitting, setUtrSubmitting] = useState(false);
+  const confirmedOrderRef = useRef<string | null>(null);
 
   // Helper to generate unique 6-char alphanumeric ART CODE (e.g. ART-8F4K2M)
   const generateArtCode = () => {
@@ -205,33 +206,48 @@ export default function Contact() {
     }
   }, []);
 
-  // STEP 5: Real-time Firestore background listener for payment document
+  // Idempotent transition to full-screen confirmation once payment is genuinely verified & recorded
+  const confirmOrderOnce = (confirmedId: string) => {
+    const finalId = confirmedId || generatedArtCode || generatedOrderId;
+    if (!finalId || confirmedOrderRef.current === finalId) return;
+    confirmedOrderRef.current = finalId;
+
+    setPaymentState('Order Confirmed');
+    setStatus('success');
+    setShowPaymentModal(false);
+    setShowSuccessPopup(true);
+    try {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
+    setFormData({
+      name: '',
+      phone: '',
+      email: '',
+      category: 'Portrait Art',
+      size: 'A3 (12 × 16 in)',
+      subject: '',
+      message: ''
+    });
+    handleRemoveReferenceFile();
+  };
+
+  // STEP 5: Real-time Firestore listener for payment document
   useEffect(() => {
     if (!paymentDocId) return;
 
-    const unsub = onSnapshot(doc(db, 'payments', paymentDocId), (docSnap) => {
-      if (docSnap.exists()) {
+    const unsub = onSnapshot(
+      doc(db, 'payments', paymentDocId),
+      (docSnap) => {
+        if (!docSnap.exists()) return;
         const data = docSnap.data();
         const vStatus = data.verificationStatus;
         const pStatus = data.paymentStatus;
         setStatusNote(data.verificationNote || '');
 
         if (vStatus === 'Order Confirmed' || pStatus === 'ORDER_ACCEPTED') {
-          setPaymentState('Order Confirmed');
-          setStatus('success');
-          setShowPaymentModal(false);
-          setShowSuccessPopup(true);
-          localStorage.removeItem(SESSION_STORAGE_KEY);
-          setFormData({
-            name: '',
-            phone: '',
-            email: '',
-            category: 'Portrait Art',
-            size: 'A3 (12 × 16 in)',
-            subject: '',
-            message: ''
-          });
-          handleRemoveReferenceFile();
+          confirmOrderOnce(data.artCode || data.orderId || generatedArtCode || generatedOrderId);
         } else if (vStatus === 'Paid' || pStatus === 'PAYMENT_VERIFIED') {
           setPaymentState('Paid');
         } else if (vStatus === 'Failed' || pStatus === 'PAYMENT_FAILED') {
@@ -241,34 +257,105 @@ export default function Contact() {
         } else if (vStatus === 'Waiting For Payment' || pStatus === 'PAYMENT_PENDING' || vStatus === 'Pending') {
           setPaymentState('PAYMENT_PENDING');
         }
+      },
+      (err) => {
+        console.error('Payment status listener error:', err);
+        setStatusNote('Connection interrupted while checking payment status. Retrying...');
       }
-    });
+    );
 
     return () => unsub();
-  }, [paymentDocId]);
+  }, [paymentDocId, generatedArtCode, generatedOrderId]);
+
+  // STEP 5b: Real-time Firestore listener for order document (catches admin manual confirmation & completed backend writes)
+  useEffect(() => {
+    if (!generatedOrderId || (!showPaymentModal && paymentState === 'idle')) return;
+
+    const unsub = onSnapshot(
+      doc(db, 'orders', generatedOrderId),
+      (docSnap) => {
+        if (!docSnap.exists()) return;
+        const data = docSnap.data();
+        const orderPaymentStatus = String(data.paymentStatus || '');
+
+        if (
+          orderPaymentStatus === 'Paid' ||
+          orderPaymentStatus === 'Verified' ||
+          orderPaymentStatus === 'ORDER_ACCEPTED'
+        ) {
+          confirmOrderOnce(data.artCode || data.orderId || generatedOrderId);
+        } else if (orderPaymentStatus === 'Failed') {
+          setPaymentState('Failed');
+          setStatusNote((prev) => prev || 'Payment verification failed. Please check your UTR or retry.');
+        }
+      },
+      (err) => {
+        console.error('Order confirmation listener error:', err);
+      }
+    );
+
+    return () => unsub();
+  }, [generatedOrderId, showPaymentModal, paymentState]);
 
   // STEP 5: Visibility change handler when user returns from UPI app
   useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && paymentDocId && (paymentState === 'PAYMENT_PENDING' || paymentState === 'idle')) {
+    const handleVisibilityChange = async () => {
+      if (
+        document.visibilityState !== 'visible' ||
+        !paymentDocId ||
+        (paymentState !== 'PAYMENT_PENDING' && paymentState !== 'idle')
+      ) {
+        return;
+      }
+
+      try {
+        // Read latest status first so we NEVER overwrite an already-confirmed payment back to 'Verifying'
+        const snap = await getDoc(doc(db, 'payments', paymentDocId));
+        if (snap.exists()) {
+          const data = snap.data();
+          const vStatus = data.verificationStatus;
+          const pStatus = data.paymentStatus;
+
+          if (vStatus === 'Order Confirmed' || pStatus === 'ORDER_ACCEPTED') {
+            confirmOrderOnce(data.artCode || data.orderId || generatedArtCode || generatedOrderId);
+            return;
+          }
+          if (vStatus === 'Paid' || pStatus === 'PAYMENT_VERIFIED') {
+            setPaymentState('Paid');
+            return;
+          }
+          if (vStatus === 'Failed' || pStatus === 'PAYMENT_FAILED') {
+            setPaymentState('Failed');
+            return;
+          }
+        }
+
         setPaymentState('Verifying');
-        updateDoc(doc(db, 'payments', paymentDocId), { 
+        await updateDoc(doc(db, 'payments', paymentDocId), {
           verificationStatus: 'Verifying',
           paymentStatus: 'PAYMENT_PENDING'
-        }).catch(console.error);
+        });
 
         // Trigger on-demand backend verification check
-        fetch('/api/verify-payment-now', { method: 'POST' }).catch(() => {});
+        fetch('/api/verify-payment-now', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ paymentDocId, orderId: generatedOrderId })
+        }).catch(() => {});
+      } catch (err) {
+        console.error('Visibility payment check failed:', err);
       }
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [paymentState, paymentDocId]);
+  }, [paymentState, paymentDocId, generatedArtCode, generatedOrderId]);
 
   // STEP 1 & 3: Create Payment Session & Launch UPI
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (status === 'sending') return;
+    confirmedOrderRef.current = null;
     
     const form = e.currentTarget;
     const formDataObj = new FormData(form);
@@ -444,17 +531,42 @@ export default function Contact() {
 
   // STEP 5: Manual UTR Verification
   const handleManualSubmit = async () => {
-    if (!manualUTR.trim() || !paymentDocId) return;
+    const cleanUtr = manualUTR.replace(/\D/g, '').trim();
+    if (cleanUtr.length < 6 || !paymentDocId || utrSubmitting) return;
     setUtrSubmitting(true);
+    setStatusNote('');
+
     try {
+      // Check current status first so we never downgrade an already-confirmed payment
+      const snap = await getDoc(doc(db, 'payments', paymentDocId));
+      if (snap.exists()) {
+        const current = snap.data();
+        if (current.verificationStatus === 'Order Confirmed' || current.paymentStatus === 'ORDER_ACCEPTED') {
+          confirmOrderOnce(current.artCode || current.orderId || generatedArtCode || generatedOrderId);
+          return;
+        }
+        if (current.verificationStatus === 'Paid' || current.paymentStatus === 'PAYMENT_VERIFIED') {
+          setPaymentState('Paid');
+          return;
+        }
+      }
+
       await updateDoc(doc(db, 'payments', paymentDocId), {
         verificationStatus: 'Verifying',
         paymentStatus: 'PAYMENT_PENDING',
-        manualUTR: manualUTR.trim()
+        manualUTR: cleanUtr
       });
       setPaymentState('Verifying');
-      // Trigger instant verification check on backend
-      fetch('/api/verify-payment-now', { method: 'POST' }).catch(() => {});
+
+      // Trigger immediate verification check on backend (do NOT assume success before backend confirms)
+      const res = await fetch('/api/verify-payment-now', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentDocId, orderId: generatedOrderId })
+      });
+      if (!res.ok) {
+        setStatusNote('Verification scan could not be started right now. Please wait a moment and try again.');
+      }
     } catch (e) {
       console.error(e);
       setStatusNote("Could not submit UTR. Please check your connection and try again.");

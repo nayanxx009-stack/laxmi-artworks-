@@ -58,103 +58,109 @@ const imapConfig = {
 };
 
 let isCheckingEmails = false;
+let pendingRescan = false;
 
 async function verifyPaymentsBackground() {
-  if (isCheckingEmails) return;
+  if (isCheckingEmails) {
+    // Do not drop concurrent manual UTR verification requests while a 30s scan is active
+    pendingRescan = true;
+    return;
+  }
   isCheckingEmails = true;
-  
+
   try {
-    const q = query(collection(db, 'payments'), where('verificationStatus', 'in', ['Pending', 'Waiting For Payment', 'Verifying']));
-    const snapshot = await getDocs(q);
-    if (snapshot.empty) {
-      return;
-    }
-    
-    const pendingPayments = snapshot.docs.map(d => ({ id: d.id, ...d.data() } as any));
-    
-    if (!imapConfig.auth.user || !imapConfig.auth.pass) {
-      console.warn('[Payment Verifier] IMAP/Gmail credentials not configured in backend; skipping automatic email scan.');
-      return;
-    }
+    do {
+      pendingRescan = false;
 
-    console.log(`[Payment Verifier] Found ${pendingPayments.length} pending payments. Connecting to IMAP...`);
-
-    const client = new ImapFlow({
-      host: imapConfig.host,
-      port: imapConfig.port,
-      secure: imapConfig.secure,
-      auth: imapConfig.auth,
-      logger: false
-    });
-
-    client.on('error', (err) => {
-      console.log("[Payment Verifier] IMAP Client Error:", err.message);
-    });
-
-    try {
-      await client.connect();
-    } catch (err: any) {
-      const errorMsg = err?.response || err?.responseText || err?.message || "Unknown IMAP error";
-      console.error("[Payment Verifier] IMAP connect failed:", errorMsg);
-      for (const pay of pendingPayments) {
-         if (pay.verificationStatus !== 'Failed') {
-            await updateDoc(doc(db, 'payments', pay.id), {
-               verificationNote: `IMAP Inbox Error: ${errorMsg}`,
-               verificationStatus: 'Failed'
-            });
-         }
+      const q = query(collection(db, 'payments'), where('verificationStatus', 'in', ['Pending', 'Waiting For Payment', 'Verifying']));
+      const snapshot = await getDocs(q);
+      if (snapshot.empty) {
+        break;
       }
-      try { await client.logout(); } catch (_) {}
-      return;
-    }
 
-    try {
-      const lock = await client.getMailboxLock('INBOX');
+      const pendingPayments = snapshot.docs.map(d => ({ id: d.id, ...d.data() } as any));
+
+      if (!imapConfig.auth.user || !imapConfig.auth.pass) {
+        console.warn('[Payment Verifier] IMAP/Gmail credentials not configured in backend; skipping automatic email scan.');
+        break;
+      }
+
+      console.log(`[Payment Verifier] Found ${pendingPayments.length} pending payments. Connecting to IMAP...`);
+
+      const client = new ImapFlow({
+        host: imapConfig.host,
+        port: imapConfig.port,
+        secure: imapConfig.secure,
+        auth: imapConfig.auth,
+        logger: false
+      });
+
+      client.on('error', (err) => {
+        console.log("[Payment Verifier] IMAP Client Error:", err.message);
+      });
+
       try {
-        const d = new Date();
-        d.setDate(d.getDate() - 3);
-        
-        const messages = [];
-        for await (let msg of client.fetch({ since: d }, { source: true, envelope: true })) {
-          messages.push(msg);
-        }
-        
+        await client.connect();
+      } catch (err: any) {
+        const errorMsg = err?.response || err?.responseText || err?.message || "Unknown IMAP error";
+        console.error("[Payment Verifier] IMAP connect failed:", errorMsg);
         for (const pay of pendingPayments) {
-          if (!pay.orderId) continue;
-
-          let matchingEmails = [];
-          
-          for (const msg of messages) {
-             const parsed = await simpleParser(msg.source);
-             const subjectText = parsed.subject || '';
-             const bodyText = parsed.text || (typeof parsed.html === 'string' ? parsed.html : '');
-             const fullText = `${subjectText} ${bodyText}`.toUpperCase();
-             
-             if (subjectText.includes('New Commission Inquiry')) continue;
-             
-             if (
-               fullText.includes(String(pay.orderId).toUpperCase()) || 
-               (pay.artCode && fullText.includes(String(pay.artCode).toUpperCase())) || 
-               (pay.manualUTR && fullText.includes(String(pay.manualUTR)))
-             ) {
-               matchingEmails.push(parsed);
-             }
+          if (pay.verificationStatus !== 'Failed') {
+            await updateDoc(doc(db, 'payments', pay.id), {
+              verificationNote: `IMAP Inbox Error: ${errorMsg}`,
+              verificationStatus: 'Failed'
+            });
           }
-          
-          if (matchingEmails.length > 0) {
-             const parsed = matchingEmails[0];
-             const fullText = `${parsed.subject || ''} ${parsed.text || (typeof parsed.html === 'string' ? parsed.html : '')}`.toUpperCase();
-             
-             const utrMatch = fullText.match(/\b\d{12}\b/);
-             const utr = utrMatch ? utrMatch[0] : null;
-             
-             if (fullText.includes(String(pay.amount)) || pay.manualUTR) {
+        }
+        try { await client.logout(); } catch (_) {}
+        break;
+      }
+
+      try {
+        const lock = await client.getMailboxLock('INBOX');
+        try {
+          const d = new Date();
+          d.setDate(d.getDate() - 3);
+
+          const parsedEmails: Array<{ parsed: any; subjectText: string; fullText: string }> = [];
+          for await (const msg of client.fetch({ since: d }, { source: true, envelope: true })) {
+            const parsed = await simpleParser(msg.source);
+            const subjectText = parsed.subject || '';
+            if (subjectText.includes('New Commission Inquiry')) continue;
+            const bodyText = parsed.text || (typeof parsed.html === 'string' ? parsed.html : '');
+            const fullText = `${subjectText} ${bodyText}`.toUpperCase();
+            parsedEmails.push({ parsed, subjectText, fullText });
+          }
+
+          for (const pay of pendingPayments) {
+            if (!pay.orderId) continue;
+
+            const normalizedOrderId = String(pay.orderId).trim().toUpperCase();
+            const normalizedArtCode = pay.artCode ? String(pay.artCode).trim().toUpperCase() : '';
+            const normalizedManualUtr = pay.manualUTR ? String(pay.manualUTR).replace(/\s+/g, '').toUpperCase() : '';
+            const hasValidManualUtr = normalizedManualUtr.length >= 6;
+
+            const matchingEmails = parsedEmails.filter(({ fullText }) =>
+              fullText.includes(normalizedOrderId) ||
+              (normalizedArtCode && fullText.includes(normalizedArtCode)) ||
+              (hasValidManualUtr && fullText.includes(normalizedManualUtr))
+            );
+
+            if (matchingEmails.length > 0) {
+              const { parsed, fullText } = matchingEmails[0];
+              const utrMatch = fullText.match(/\b\d{12}\b/);
+              const utr = utrMatch ? utrMatch[0] : null;
+              const matchedByUtr = hasValidManualUtr && fullText.includes(normalizedManualUtr);
+
+              if (fullText.includes(String(pay.amount)) || matchedByUtr) {
                 console.log(`[Payment Verifier] Verified payment for ${pay.orderId}`);
-                
+
+                const verifiedRef = utr || (hasValidManualUtr ? normalizedManualUtr : '') || parsed.messageId || 'IMAP-VERIFIED';
+
                 await updateDoc(doc(db, 'payments', pay.id), {
                   verificationStatus: 'Paid',
                   paymentStatus: 'PAYMENT_VERIFIED',
-                  transactionId: utr || pay.manualUTR || parsed.messageId || 'IMAP-VERIFIED',
+                  transactionId: verifiedRef,
                   verificationNote: `Auto Verified (IMAP) - Sender: ${parsed.from?.text || 'Unknown'}`
                 });
 
@@ -171,44 +177,45 @@ async function verifyPaymentsBackground() {
                   amount: pay.amount,
                   paymentStatus: 'Paid',
                   status: 'Drafting & Concept',
-                  transactionReference: utr || pay.manualUTR || parsed.messageId || 'IMAP-VERIFIED',
+                  transactionReference: verifiedRef,
                   createdAt: pay.timestamp || Date.now(),
                   ...(refUrl ? { referencePhotoUrl: refUrl } : {})
                 };
-                
+
                 await setDoc(doc(db, 'orders', pay.orderId), orderData, { merge: true });
 
                 await updateDoc(doc(db, 'payments', pay.id), {
                   verificationStatus: 'Order Confirmed',
                   paymentStatus: 'ORDER_ACCEPTED'
                 });
-             } else {
+              } else {
                 await updateDoc(doc(db, 'payments', pay.id), {
                   verificationStatus: 'Failed',
                   paymentStatus: 'PAYMENT_FAILED',
                   verificationNote: `Email found but amount mismatch (Expected: ${pay.amount})`
                 });
-             }
-          } else {
-             if (Date.now() - pay.timestamp > 15 * 60 * 1000) {
-               await updateDoc(doc(db, 'payments', pay.id), {
-                 verificationStatus: 'Failed',
-                 verificationNote: `Timeout waiting for payment email.`
-               });
-             } else if (pay.verificationStatus !== 'Verifying' && pay.verificationStatus !== 'Waiting For Payment') {
-               await updateDoc(doc(db, 'payments', pay.id), {
-                 verificationNote: `Waiting for payment email in Inbox...`
-               });
-             }
+              }
+            } else {
+              if (Date.now() - (pay.timestamp || 0) > 15 * 60 * 1000) {
+                await updateDoc(doc(db, 'payments', pay.id), {
+                  verificationStatus: 'Failed',
+                  verificationNote: `Timeout waiting for payment email.`
+                });
+              } else if (pay.verificationStatus !== 'Verifying' && pay.verificationStatus !== 'Waiting For Payment') {
+                await updateDoc(doc(db, 'payments', pay.id), {
+                  verificationNote: `Waiting for payment email in Inbox...`
+                });
+              }
+            }
           }
+        } finally {
+          lock.release();
         }
-      } finally {
-        lock.release();
+        try { await client.logout(); } catch (_) {}
+      } catch (error: any) {
+        console.log("[Payment Verifier] Verification paused:", error?.message || error);
       }
-      try { await client.logout(); } catch (_) {}
-    } catch (error: any) {
-      console.log("[Payment Verifier] Verification paused:", error?.message || error);
-    }
+    } while (pendingRescan);
   } catch (error) {
     console.error("[Payment Verifier] Global error:", error);
   } finally {
@@ -240,8 +247,15 @@ async function startServer() {
 
   app.post("/api/verify-payment-now", async (req, res) => {
     try {
+      const wasScanning = isCheckingEmails;
       verifyPaymentsBackground().catch(console.error);
-      res.json({ success: true, message: "Payment verification scan initiated" });
+      res.json({
+        success: true,
+        queued: wasScanning,
+        message: wasScanning
+          ? "Payment verification queued immediately after active scan"
+          : "Payment verification scan initiated"
+      });
     } catch (err: any) {
       res.status(500).json({ success: false, error: err.message });
     }
