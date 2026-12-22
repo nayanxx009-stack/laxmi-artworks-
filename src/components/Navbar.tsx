@@ -10,6 +10,9 @@ import {
   Phone,
   Mail,
   MessageCircle,
+  LogOut,
+  ShieldCheck,
+  Loader2,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -28,10 +31,23 @@ const OVERLAY_LINKS = [
   { num: '06', name: 'Contact', to: '/contact' },
 ];
 
+interface ServiceCardItem {
+  title: string;
+  subtitle: string;
+  icon: typeof Palette;
+  to?: string;
+  action?: () => void;
+  featured?: boolean;
+  danger?: boolean;
+  disabled?: boolean;
+  avatarUrl?: string | null;
+}
+
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { user, role } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
+  const { user, role, loading: authLoading, logout } = useAuth();
   const location = useLocation();
 
   useEffect(() => {
@@ -73,10 +89,28 @@ export default function Navbar() {
     return location.pathname.startsWith(to);
   };
 
-  const accountPath = user ? (role === 'admin' ? '/admin/dashboard' : '/account') : '/login';
-  const accountLabel = user ? (role === 'admin' ? 'Admin' : 'Account') : 'Sign In';
+  const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await logout('/');
+      setMenuOpen(false);
+    } catch {
+      // Errors are logged inside AuthProvider.logout
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
-  const serviceCards = [
+  const isLoggedIn = !authLoading && Boolean(user);
+  const accountPath = isLoggedIn ? '/account' : '/login';
+  const desktopAccountLabel = authLoading
+    ? 'Account'
+    : isLoggedIn
+      ? 'My Account'
+      : 'Sign In';
+
+  const serviceCards: ServiceCardItem[] = [
     {
       title: 'Commission Artwork',
       subtitle: 'Start a bespoke portrait, sketch, or painting',
@@ -89,15 +123,31 @@ export default function Navbar() {
       subtitle: 'Follow live creation and delivery status',
       icon: Package,
       to: '/track-order',
-      featured: false,
     },
-    {
-      title: user ? (role === 'admin' ? 'Admin Studio' : 'My Account') : 'Collector Account',
-      subtitle: user ? 'View your orders and saved profile' : 'Sign in or create an account',
-      icon: UserIcon,
-      to: accountPath,
-      featured: false,
-    },
+    !authLoading && user
+      ? {
+          title: 'My Account',
+          subtitle: user.email || 'View your orders and saved profile',
+          icon: UserIcon,
+          to: '/account',
+          avatarUrl: user.photoURL,
+        }
+      : {
+          title: 'Sign In / Create Account',
+          subtitle: 'Access your orders or register a new account',
+          icon: UserIcon,
+          to: '/login',
+        },
+    ...(isLoggedIn && role === 'admin'
+      ? [
+          {
+            title: 'Admin Dashboard',
+            subtitle: 'Manage orders, gallery, and studio settings',
+            icon: ShieldCheck,
+            to: '/admin/dashboard',
+          },
+        ]
+      : []),
     {
       title: 'Live Chat',
       subtitle: 'Speak directly with the artist studio',
@@ -106,8 +156,19 @@ export default function Navbar() {
         setMenuOpen(false);
         window.dispatchEvent(new Event('open-live-chat'));
       },
-      featured: false,
     },
+    ...(isLoggedIn
+      ? [
+          {
+            title: signingOut ? 'Signing Out...' : 'Sign Out',
+            subtitle: 'Securely log out of your collector account',
+            icon: signingOut ? Loader2 : LogOut,
+            action: handleSignOut,
+            danger: true,
+            disabled: signingOut,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -119,7 +180,7 @@ export default function Navbar() {
             : 'bg-[#111110] border-[#F2EFE6]/12'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between gap-3 sm:gap-4">
           {/* Brand Wordmark */}
           <Link
             to="/"
@@ -172,27 +233,50 @@ export default function Navbar() {
           </nav>
 
           {/* Right Utility Zone */}
-          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+            {/* Desktop Account / Sign In Link */}
             <Link
               to={accountPath}
               className={`hidden lg:flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors whitespace-nowrap shrink-0 px-2 py-2 ${
-                isActive('/account') || isActive('/login') || isActive('/signup')
+                isActive('/account') || isActive('/login') || isActive('/signup') || isActive('/auth')
                   ? 'text-[#E9E3D5]'
                   : 'text-[#A6A39A] hover:text-[#F2EFE6]'
               }`}
-              aria-label={accountLabel}
+              aria-label={isLoggedIn ? 'My Account' : 'Sign In / Create Account'}
             >
-              {user?.photoURL ? (
+              {isLoggedIn && user?.photoURL ? (
                 <img
                   src={user.photoURL}
-                  alt={user.displayName || 'Account'}
+                  alt={user.displayName || 'My Account'}
                   className="w-6 h-6 rounded-full object-cover border border-[#F2EFE6]/20"
                   referrerPolicy="no-referrer"
                 />
               ) : (
                 <UserIcon size={14} strokeWidth={1.7} />
               )}
-              <span>{accountLabel}</span>
+              <span>{desktopAccountLabel}</span>
+            </Link>
+
+            {/* Mobile Quick Account / Sign In Button */}
+            <Link
+              to={accountPath}
+              className={`lg:hidden inline-flex items-center justify-center min-w-[40px] min-h-[44px] transition-colors ${
+                isActive('/account') || isActive('/login') || isActive('/signup') || isActive('/auth')
+                  ? 'text-[#C85A32]'
+                  : 'text-[#E9E3D5] hover:text-[#C85A32]'
+              }`}
+              aria-label={isLoggedIn ? 'My Account' : 'Sign In / Create Account'}
+            >
+              {isLoggedIn && user?.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={user.displayName || 'My Account'}
+                  className="w-6 h-6 rounded-full object-cover border border-[#F2EFE6]/25"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <UserIcon size={20} strokeWidth={1.55} />
+              )}
             </Link>
 
             <Link
@@ -320,7 +404,7 @@ export default function Navbar() {
                   </div>
                 </nav>
 
-                {/* Redesigned Client Services Cards */}
+                {/* Client Services Cards */}
                 <div className="lg:col-span-5 lg:pt-1">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#A6A39A] mb-5 sm:mb-6">
                     Client Services
@@ -330,40 +414,67 @@ export default function Navbar() {
                       const Icon = card.icon;
                       const cardClasses = card.featured
                         ? 'group flex items-center justify-between gap-4 p-5 bg-[#C85A32] hover:bg-[#b24d29] border border-[#C85A32] text-[#F2EFE6] transition-colors text-left w-full cursor-pointer'
-                        : 'group flex items-center justify-between gap-4 p-5 bg-[#191917] hover:bg-[#242420] border border-[#F2EFE6]/12 hover:border-[#C85A32]/60 text-[#F2EFE6] transition-colors text-left w-full cursor-pointer';
+                        : card.danger
+                          ? 'group flex items-center justify-between gap-4 p-5 bg-[#191917] hover:bg-red-500/10 border border-[#F2EFE6]/12 hover:border-red-400/40 text-red-300 transition-colors text-left w-full cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed'
+                          : 'group flex items-center justify-between gap-4 p-5 bg-[#191917] hover:bg-[#242420] border border-[#F2EFE6]/12 hover:border-[#C85A32]/60 text-[#F2EFE6] transition-colors text-left w-full cursor-pointer';
 
                       const inner = (
                         <>
                           <div className="flex items-start gap-4 min-w-0">
                             <div
-                              className={`w-10 h-10 flex items-center justify-center shrink-0 border transition-colors ${
+                              className={`w-10 h-10 flex items-center justify-center shrink-0 border transition-colors overflow-hidden ${
                                 card.featured
                                   ? 'border-[#F2EFE6]/25 text-[#F2EFE6]'
-                                  : 'border-[#F2EFE6]/12 text-[#C85A32] group-hover:border-[#C85A32]/50'
+                                  : card.danger
+                                    ? 'border-red-400/25 text-red-300 group-hover:border-red-400/50'
+                                    : 'border-[#F2EFE6]/12 text-[#C85A32] group-hover:border-[#C85A32]/50'
                               }`}
                             >
-                              <Icon size={17} strokeWidth={1.6} />
+                              {card.avatarUrl ? (
+                                <img
+                                  src={card.avatarUrl}
+                                  alt=""
+                                  className="w-full h-full object-cover"
+                                  referrerPolicy="no-referrer"
+                                />
+                              ) : (
+                                <Icon
+                                  size={17}
+                                  strokeWidth={1.6}
+                                  className={card.danger && signingOut ? 'animate-spin' : ''}
+                                />
+                              )}
                             </div>
                             <div className="min-w-0">
-                              <h3 className="font-display text-lg leading-snug text-[#F2EFE6]">
+                              <h3
+                                className={`font-display text-lg leading-snug ${
+                                  card.danger ? 'text-red-300' : 'text-[#F2EFE6]'
+                                }`}
+                              >
                                 {card.title}
                               </h3>
                               <p
-                                className={`text-xs mt-1 leading-relaxed font-light ${
-                                  card.featured ? 'text-[#F2EFE6]/85' : 'text-[#A6A39A]'
+                                className={`text-xs mt-1 leading-relaxed font-light truncate ${
+                                  card.featured
+                                    ? 'text-[#F2EFE6]/85'
+                                    : card.danger
+                                      ? 'text-red-200/70'
+                                      : 'text-[#A6A39A]'
                                 }`}
                               >
                                 {card.subtitle}
                               </p>
                             </div>
                           </div>
-                          <ArrowUpRight
-                            size={17}
-                            strokeWidth={1.6}
-                            className={`shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-                              card.featured ? 'text-[#F2EFE6]' : 'text-[#A6A39A] group-hover:text-[#C85A32]'
-                            }`}
-                          />
+                          {!card.danger && (
+                            <ArrowUpRight
+                              size={17}
+                              strokeWidth={1.6}
+                              className={`shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                                card.featured ? 'text-[#F2EFE6]' : 'text-[#A6A39A] group-hover:text-[#C85A32]'
+                              }`}
+                            />
+                          )}
                         </>
                       );
 
@@ -387,7 +498,12 @@ export default function Navbar() {
                               {inner}
                             </Link>
                           ) : (
-                            <button type="button" onClick={card.action} className={cardClasses}>
+                            <button
+                              type="button"
+                              onClick={card.action}
+                              disabled={card.disabled}
+                              className={cardClasses}
+                            >
                               {inner}
                             </button>
                           )}

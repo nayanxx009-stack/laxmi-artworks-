@@ -33,6 +33,17 @@ export default function AccountPage() {
   const [orders, setOrders] = useState<AccountOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [prefsOpen, setPrefsOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await logout('/');
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   useEffect(() => {
     if (!user?.email) {
@@ -133,11 +144,12 @@ export default function AccountPage() {
 
               <button
                 type="button"
-                onClick={() => logout()}
-                className="w-full py-3 px-4 border border-[#F2EFE6]/12 text-red-400 hover:bg-red-500/10 text-xs font-medium uppercase tracking-[0.15em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                className="w-full py-3 px-4 border border-[#F2EFE6]/12 text-red-400 hover:bg-red-500/10 text-xs font-medium uppercase tracking-[0.15em] flex items-center justify-center gap-2 transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
                 <LogOut size={14} />
-                <span>Sign Out</span>
+                <span>{signingOut ? 'Signing Out...' : 'Sign Out'}</span>
               </button>
             </div>
           </aside>

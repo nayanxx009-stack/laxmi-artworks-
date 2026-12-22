@@ -94,7 +94,7 @@ export default function AdminLoginPage() {
             </div>
             <button
               type="button"
-              onClick={() => logout()}
+              onClick={() => logout('/admin/login')}
               className="w-full py-3.5 border border-[#F2EFE6]/12 hover:border-[#C85A32] text-[#E9E3D5] text-xs font-semibold uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <LogOut size={14} />

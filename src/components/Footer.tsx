@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MapPin, Phone, Mail, MessageCircle } from 'lucide-react';
+import { useAuth } from '../lib/auth';
 
 export default function Footer() {
   const [clickCount, setClickCount] = useState(0);
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
 
   const handleSecretClick = () => {
     const newCount = clickCount + 1;
@@ -84,7 +86,14 @@ export default function Footer() {
             <ul className="space-y-2.5 text-sm text-[#A6A39A] font-light">
               <li><Link to="/commission" className="hover:text-[#F2EFE6] transition-colors">Commission Artwork</Link></li>
               <li><Link to="/track-order" className="hover:text-[#F2EFE6] transition-colors">Track Order</Link></li>
-              <li><Link to="/account" className="hover:text-[#F2EFE6] transition-colors">My Account</Link></li>
+              <li>
+                <Link
+                  to={!authLoading && user ? '/account' : '/login'}
+                  className="hover:text-[#F2EFE6] transition-colors"
+                >
+                  {!authLoading && user ? 'My Account' : 'Sign In / Create Account'}
+                </Link>
+              </li>
               <li><Link to="/contact" className="hover:text-[#F2EFE6] transition-colors">Contact</Link></li>
             </ul>
           </div>

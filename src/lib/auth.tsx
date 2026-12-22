@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import { db, auth, googleProvider } from './firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import {
   User,
   UserCredential,
@@ -31,7 +31,7 @@ interface AuthContextType {
   loginWithEmail: (e: string, p: string, r: boolean) => Promise<UserCredential>;
   signupWithEmail: (e: string, p: string, fullName?: string) => Promise<UserCredential>;
   resetPassword: (e: string) => Promise<void>;
-  logout: () => Promise<void>;
+  logout: (redirectTo?: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -51,111 +51,142 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<'admin' | 'user' | null>(null);
   const [loading, setLoading] = useState(true);
   const [accessToken, setAccessToken] = useState<string | null>(null);
+  const authEventIdRef = useRef(0);
+  const redirectCheckedRef = useRef(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    getRedirectResult(auth).then((result) => {
-      if (result) {
+    let isMounted = true;
+
+    if (!redirectCheckedRef.current) {
+      redirectCheckedRef.current = true;
+      getRedirectResult(auth).then((result) => {
+        if (!isMounted || !result) return;
         const credential = GoogleAuthProvider.credentialFromResult(result);
         if (credential?.accessToken) {
           setAccessToken(credential.accessToken);
         }
-      }
-    }).catch(console.error);
+      }).catch(console.error);
+    }
 
     const unsubscribe = onAuthStateChanged(auth, async (u) => {
-      if (u) {
-        try {
-          const email = (u.email || '').toLowerCase().trim();
-          let currentRole: 'admin' | 'user' = MASTER_ADMINS.includes(email) ? 'admin' : 'user';
+      const eventId = ++authEventIdRef.current;
+      const isStale = () => !isMounted || eventId !== authEventIdRef.current;
 
-          // 1. Check Firebase Auth Custom Claims
+      if (!u) {
+        if (!isStale()) {
+          setUser(null);
+          setRole(null);
+          setAccessToken(null);
+          setLoading(false);
+        }
+        return;
+      }
+
+      try {
+        const email = (u.email || '').toLowerCase().trim();
+        let currentRole: 'admin' | 'user' = MASTER_ADMINS.includes(email) ? 'admin' : 'user';
+
+        // 1. Check Firebase Auth Custom Claims
+        try {
+          const tokenResult = await u.getIdTokenResult(true);
+          if (isStale()) return;
+          if (tokenResult.claims.admin === true || tokenResult.claims.role === 'admin') {
+            currentRole = 'admin';
+          }
+        } catch {
+          if (isStale()) return;
           try {
-            const tokenResult = await u.getIdTokenResult(true);
-            if (tokenResult.claims.admin === true || tokenResult.claims.role === 'admin') {
+            const cachedTokenResult = await u.getIdTokenResult(false);
+            if (isStale()) return;
+            if (cachedTokenResult.claims.admin === true || cachedTokenResult.claims.role === 'admin') {
               currentRole = 'admin';
             }
           } catch {
-            try {
-              const cachedTokenResult = await u.getIdTokenResult(false);
-              if (cachedTokenResult.claims.admin === true || cachedTokenResult.claims.role === 'admin') {
-                currentRole = 'admin';
-              }
-            } catch {
-              // Ignore cached claims fallback error
-            }
+            // Ignore cached claims fallback error
           }
+        }
 
-          // 2. Check Firestore 'admins' collection (by email and by uid)
-          if (currentRole !== 'admin') {
-            try {
-              if (email) {
-                const adminDocByEmail = await getDoc(doc(db, 'admins', email));
-                if (adminDocByEmail.exists() && adminDocByEmail.data().role !== 'user') {
-                  currentRole = 'admin';
-                }
-              }
-              if (currentRole !== 'admin') {
-                const adminDocByUid = await getDoc(doc(db, 'admins', u.uid));
-                if (adminDocByUid.exists() && adminDocByUid.data().role !== 'user') {
-                  currentRole = 'admin';
-                }
-              }
-            } catch {
-              // Ignore admin doc error
-            }
-          }
-
-          // 3. Check Firestore 'users' collection and preserve existing profile fields
-          const userDocRef = doc(db, 'users', u.uid);
-          let existingDisplayName: string | null = null;
-          let existingPhotoURL: string | null = null;
+        // 2. Check Firestore 'admins' collection (by email and by uid)
+        if (currentRole !== 'admin') {
           try {
-            const userDoc = await getDoc(userDocRef);
-            if (userDoc.exists()) {
-              const data = userDoc.data();
-              if (data.role === 'admin') {
+            if (email) {
+              const adminDocByEmail = await getDoc(doc(db, 'admins', email));
+              if (isStale()) return;
+              if (adminDocByEmail.exists() && adminDocByEmail.data().role !== 'user') {
                 currentRole = 'admin';
               }
-              if (typeof data.displayName === 'string' && data.displayName.trim()) {
-                existingDisplayName = data.displayName.trim();
-              }
-              if (typeof data.photoURL === 'string' && data.photoURL.trim()) {
-                existingPhotoURL = data.photoURL.trim();
+            }
+            if (currentRole !== 'admin') {
+              const adminDocByUid = await getDoc(doc(db, 'admins', u.uid));
+              if (isStale()) return;
+              if (adminDocByUid.exists() && adminDocByUid.data().role !== 'user') {
+                currentRole = 'admin';
               }
             }
           } catch {
-            // Ignore user doc read error
+            // Ignore admin doc error
           }
-
-          const resolvedDisplayName = u.displayName || existingDisplayName || null;
-          const resolvedPhotoURL = u.photoURL || existingPhotoURL || null;
-
-          await setDoc(userDocRef, {
-            uid: u.uid,
-            email: u.email,
-            displayName: resolvedDisplayName,
-            photoURL: resolvedPhotoURL,
-            role: currentRole,
-            lastLogin: Date.now()
-          }, { merge: true });
-
-          setRole(currentRole);
-          setUser(u);
-        } catch (err) {
-          console.error("Failed to save user to db", err);
-          const email = (u.email || '').toLowerCase().trim();
-          setUser(u);
-          setRole(MASTER_ADMINS.includes(email) ? 'admin' : 'user');
         }
-      } else {
-        setUser(null);
-        setRole(null);
-        setAccessToken(null);
+
+        // 3. Check Firestore 'users' collection and preserve existing profile fields
+        const userDocRef = doc(db, 'users', u.uid);
+        let existingDisplayName: string | null = null;
+        let existingPhotoURL: string | null = null;
+        try {
+          const userDoc = await getDoc(userDocRef);
+          if (isStale()) return;
+          if (userDoc.exists()) {
+            const data = userDoc.data();
+            if (data.role === 'admin') {
+              currentRole = 'admin';
+            }
+            if (typeof data.displayName === 'string' && data.displayName.trim()) {
+              existingDisplayName = data.displayName.trim();
+            }
+            if (typeof data.photoURL === 'string' && data.photoURL.trim()) {
+              existingPhotoURL = data.photoURL.trim();
+            }
+          }
+        } catch {
+          // Ignore user doc read error
+        }
+
+        if (isStale()) return;
+
+        const resolvedDisplayName = u.displayName || existingDisplayName || null;
+        const resolvedPhotoURL = u.photoURL || existingPhotoURL || null;
+
+        await setDoc(userDocRef, {
+          uid: u.uid,
+          email: u.email,
+          displayName: resolvedDisplayName,
+          photoURL: resolvedPhotoURL,
+          role: currentRole,
+          lastLogin: Date.now()
+        }, { merge: true });
+
+        if (isStale()) return;
+
+        setRole(currentRole);
+        setUser(u);
+      } catch (err) {
+        if (isStale()) return;
+        console.error("Failed to save user to db", err);
+        const email = (u.email || '').toLowerCase().trim();
+        setUser(u);
+        setRole(MASTER_ADMINS.includes(email) ? 'admin' : 'user');
+      } finally {
+        if (!isStale()) {
+          setLoading(false);
+        }
       }
-      setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
   }, []);
 
   const loginWithGoogle = async (remember: boolean) => {
@@ -244,25 +275,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const logout = async () => {
+  const logout = async (redirectTo: string = '/') => {
     try {
+      // Invalidate any in-flight onAuthStateChanged profile lookup immediately
+      authEventIdRef.current++;
+
+      // Navigate away from protected routes (like /account) before clearing user
+      // so CustomerProtectedRoute does not bounce to /login?next=/account
+      if (redirectTo) {
+        navigate(redirectTo, { replace: true });
+      }
+
       await signOut(auth);
       setAccessToken(null);
       setRole(null);
       setUser(null);
-      Object.keys(localStorage).forEach(key => {
-        if (key.includes('firebase:authUser:') && !key.includes('adminApp')) {
-          localStorage.removeItem(key);
-        }
-      });
-      Object.keys(sessionStorage).forEach(key => {
-        if (key.includes('firebase:authUser:') && !key.includes('adminApp')) {
-          sessionStorage.removeItem(key);
-        }
-      });
-      window.location.href = '/';
+      setLoading(false);
     } catch (error) {
       console.error("Logout failed:", error);
+      throw error;
     }
   };
 
