@@ -113,232 +113,249 @@ export default function InquiryStatusModal({ isOpen, onClose }: InquiryStatusMod
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111111]/90 backdrop-blur-md"
           onClick={onClose}
         >
           <motion.div
-            initial={{ scale: 0.92, opacity: 0, y: 25 }}
+            initial={{ scale: 0.96, opacity: 0, y: 16 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.92, opacity: 0, y: 25 }}
+            exit={{ scale: 0.96, opacity: 0, y: 16 }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0a0a0a] border border-amber-500/20 p-6 md:p-8 rounded-3xl max-w-2xl w-full relative shadow-[0_0_50px_-5px_rgba(245,158,11,0.15)] flex flex-col max-h-[90vh]"
+            className="bg-[#191919] border border-[#292929] p-6 md:p-8 max-w-2xl w-full relative shadow-2xl flex flex-col max-h-[90vh]"
           >
-            <div className="flex justify-between items-center mb-6 pb-4 border-b border-white/5">
+            <div className="flex justify-between items-center mb-6 pb-4 border-b border-[#292929]">
               <div>
-                <h3 className="text-xl md:text-2xl font-display font-medium text-white flex items-center gap-3">
-                  <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                <h3 className="text-xl md:text-2xl font-display font-medium text-[#F5F2EC] flex items-center gap-3">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#D9541E]" />
                   Commission Tracking
                 </h3>
-                <p className="text-neutral-400 text-xs mt-1">Real-time production pipeline for your commissioned pieces</p>
+                <p className="text-[#A5A5A5] text-xs mt-1">Real-time production pipeline for your commissioned pieces</p>
               </div>
-              <button onClick={onClose} className="text-neutral-500 hover:text-white p-2 rounded-full hover:bg-white/5 transition-colors">
+              <button
+                type="button"
+                onClick={onClose}
+                className="text-[#A5A5A5] hover:text-[#F5F2EC] p-2 transition-colors cursor-pointer"
+                aria-label="Close tracking modal"
+              >
                 <X size={20} />
               </button>
             </div>
 
-            <div className="mb-6 bg-neutral-900/60 p-4 rounded-2xl border border-white/10 flex items-center gap-3">
-              <Search size={18} className="text-amber-500 shrink-0" />
-              <input 
+            <div className="mb-6 bg-[#111111] px-4 py-3 border border-[#292929] focus-within:border-[#D9541E] transition-colors flex items-center gap-3">
+              <Search size={17} className="text-[#D9541E] shrink-0" />
+              <input
                 type="text"
                 placeholder="Enter Tracking ID..."
                 value={trackingIdInput}
                 onChange={(e) => setTrackingIdInput(e.target.value)}
-                className="bg-transparent text-white text-sm w-full focus:outline-none"
+                className="bg-transparent text-[#F5F2EC] placeholder:text-[#A5A5A5]/50 text-sm w-full focus:outline-none"
               />
               {trackingIdInput && (
-                <button onClick={() => setTrackingIdInput("")} className="text-xs text-neutral-500 hover:text-white uppercase tracking-wider font-bold">
+                <button
+                  type="button"
+                  onClick={() => setTrackingIdInput('')}
+                  className="text-[11px] text-[#A5A5A5] hover:text-[#F5F2EC] uppercase tracking-[0.14em] font-medium cursor-pointer"
+                >
                   Clear
                 </button>
               )}
             </div>
+
             {!user && !trackingIdInput && (
-              <div className="text-center py-8 mb-6 border border-dashed border-white/10 rounded-2xl bg-neutral-950/40">
-                <p className="text-neutral-400 text-sm">Please log in to view your orders, or enter a Tracking ID above.</p>
-                <Link to="/login" className="mt-4 inline-block px-6 py-2 bg-amber-500 text-black text-sm font-bold rounded-full">Sign In</Link>
+              <div className="text-center py-8 mb-6 border border-dashed border-[#292929] bg-[#111111]">
+                <p className="text-[#A5A5A5] text-sm">Please log in to view your orders, or enter a Tracking ID above.</p>
+                <Link
+                  to="/login"
+                  className="mt-4 inline-block px-7 py-2.5 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-xs font-semibold uppercase tracking-[0.16em] transition-colors"
+                >
+                  Sign In
+                </Link>
               </div>
             )}
 
-            <div className="space-y-6 overflow-y-auto pr-2 custom-scrollbar flex-grow">
+            <div className="space-y-6 overflow-y-auto pr-2 flex-grow">
               {loading ? (
-                <div className="text-center py-12 text-neutral-500">
-                  <RefreshCw className="animate-spin mx-auto mb-3 text-amber-500" size={28} />
-                  <p className="text-sm font-light text-neutral-300">Synchronizing live status...</p>
+                <div className="text-center py-12 text-[#A5A5A5]">
+                  <RefreshCw className="animate-spin mx-auto mb-3 text-[#D9541E]" size={26} />
+                  <p className="text-sm font-light text-[#F5F2EC]">Synchronizing live status...</p>
                 </div>
               ) : inquiries.length === 0 ? (
-                <div className="text-center py-12 border border-dashed border-white/10 rounded-3xl bg-neutral-950/40">
-                  <Package size={40} className="mx-auto mb-3 text-neutral-600" />
-                  <p className="text-neutral-400 text-sm font-medium">No live commission orders found for this email.</p>
-                  <p className="text-neutral-600 text-xs mt-1">Submit a new inquiry from the Hire Me section to begin.</p>
+                <div className="text-center py-12 border border-dashed border-[#292929] bg-[#111111] px-4">
+                  <Package size={36} strokeWidth={1.3} className="mx-auto mb-3 text-[#A5A5A5]/60" />
+                  <p className="text-[#F5F2EC] text-sm font-medium">No live commission orders found for this email.</p>
+                  <p className="text-[#A5A5A5] text-xs mt-1">Submit a new inquiry from the Hire Me section to begin.</p>
                 </div>
               ) : (
                 inquiries.map((inq, idx) => {
                   const displayOrderId = inq.orderId || `ORD-${Math.floor(100000 + (inq.createdAt % 900000))}`;
-                  const isVerified = inq.paymentStatus?.includes('Verified') || inq.paymentStatus === 'Paid' || inq.status?.includes('Live') || true;
 
                   return (
-                    <div key={inq.id || idx} className="border border-white/10 p-6 rounded-3xl bg-[#050505] shadow-lg relative overflow-hidden transition-all hover:border-amber-500/30">
-                      <div className="flex flex-wrap justify-between items-start gap-4 mb-6 pb-4 border-b border-white/5">
+                    <div key={inq.id || idx} className="border border-[#292929] p-6 bg-[#111111] relative overflow-hidden">
+                      <div className="flex flex-wrap justify-between items-start gap-4 mb-6 pb-4 border-b border-[#292929]">
                         <div>
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="font-mono text-xs font-bold text-amber-500 bg-amber-500/10 px-2.5 py-1 rounded-md border border-amber-500/20">
+                            <span className="font-mono text-xs font-bold text-[#F3EEE3] bg-[#191919] px-2.5 py-1 border border-[#292929]">
                               {displayOrderId}
                             </span>
-                            <span className="text-xs text-neutral-500 font-mono">
+                            <span className="text-xs text-[#A5A5A5] font-mono">
                               {new Date(inq.createdAt || Date.now()).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                             </span>
                           </div>
-                          <h4 className="text-white font-bold text-base mt-1">{inq.name}</h4>
-                          <p className="text-neutral-400 text-xs line-clamp-1 mt-0.5">{inq.message || "Custom Artwork Commission"}</p>
+                          <h4 className="text-[#F5F2EC] font-display text-lg mt-1.5">{inq.name}</h4>
+                          <p className="text-[#A5A5A5] text-xs line-clamp-1 mt-0.5">{inq.message || 'Custom Artwork Commission'}</p>
                           {inq.referencePhotoUrl && (
                             <div className="mt-2.5 flex items-center gap-2">
-                              <img 
-                                src={inq.referencePhotoUrl} 
-                                alt="Reference Artwork" 
-                                className="w-8 h-8 rounded-lg object-cover border border-white/10" 
+                              <img
+                                src={inq.referencePhotoUrl}
+                                alt="Reference Artwork"
+                                className="w-8 h-8 object-cover border border-[#292929]"
                               />
-                              <span className="text-[11px] text-amber-400 font-medium">Reference Attached</span>
+                              <span className="text-[11px] text-[#F3EEE3] font-medium">Reference Attached</span>
                             </div>
                           )}
                         </div>
 
                         <div className="flex flex-col items-end gap-1.5">
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                            {inq.status || "Drafting & Concept"}
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium bg-[#191919] text-[#F3EEE3] border border-[#D9541E]/50">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#D9541E]" />
+                            {inq.status || 'Drafting & Concept'}
                           </span>
-                          <span className="text-[11px] text-neutral-400 font-medium flex items-center gap-1">
-                            <ShieldCheck size={13} className="text-amber-400" />
-                            {inq.paymentStatus || "Token Verified (FamApp UPI)"}
+                          <span className="text-[11px] text-[#A5A5A5] font-medium flex items-center gap-1">
+                            <ShieldCheck size={13} className="text-[#D9541E]" />
+                            {inq.paymentStatus || 'Token Verified (FamApp UPI)'}
                           </span>
                         </div>
                       </div>
 
-                      {/* Minimalist Professional Timeline */}
+                      {/* Minimalist Editorial Timeline */}
                       <div className="relative pt-6 pb-2">
                         <div className="flex justify-between relative z-10">
                           {(() => {
-                            const s = inq.status || "";
+                            const s = inq.status || '';
                             let currentStep = 1;
-                            if (s === "Pending Payment" || s === "Payment Submitted") currentStep = 0;
-                            else if (s === "Drafting & Concept" || s.includes("Live")) currentStep = 1;
-                            else if (s === "Sketching Phase" || s === "Painting & Shading" || s === "Client Review" || s.includes("Sketching") || s.includes("Painting")) currentStep = 2;
-                            else if (s === "Framing & Packaging" || s === "Ready for Dispatch") currentStep = 3;
-                            else if (s === "Shipped / In Transit" || s === "Delivered" || s.includes("Ready") || s.includes("Completed")) currentStep = 4;
-                            
+                            if (s === 'Pending Payment' || s === 'Payment Submitted') currentStep = 0;
+                            else if (s === 'Drafting & Concept' || s.includes('Live')) currentStep = 1;
+                            else if (s === 'Sketching Phase' || s === 'Painting & Shading' || s === 'Client Review' || s.includes('Sketching') || s.includes('Painting')) currentStep = 2;
+                            else if (s === 'Framing & Packaging' || s === 'Ready for Dispatch') currentStep = 3;
+                            else if (s === 'Shipped / In Transit' || s === 'Delivered' || s.includes('Ready') || s.includes('Completed')) currentStep = 4;
+
                             const steps = [
                               { title: 'Payment', sub: 'Verified', icon: CheckCircle2, stepIdx: 0 },
                               { title: 'Drafting', sub: 'Concept', icon: QrCode, stepIdx: 1 },
                               { title: 'Studio Work', sub: 'In Progress', icon: Palette, stepIdx: 2 },
-                              { title: 'Dispatch', sub: 'Shipped', icon: Truck, stepIdx: 4 }
+                              { title: 'Dispatch', sub: 'Shipped', icon: Truck, stepIdx: 4 },
                             ];
 
-                            // Map the 5 levels of progress to the 4 visual steps
                             let activeVisualStep = 0;
                             if (currentStep >= 1) activeVisualStep = 1;
                             if (currentStep >= 2) activeVisualStep = 2;
                             if (currentStep >= 4) activeVisualStep = 3;
 
-                            return steps.map((step, idx) => {
-                              const isCompleted = activeVisualStep > idx;
-                              const isActive = activeVisualStep === idx;
-                              
-                              let dotClass = "bg-neutral-800 border-2 border-neutral-700";
-                              let titleClass = "text-neutral-600";
-                              let subClass = "text-neutral-700";
-                              
+                            return steps.map((step, stepIndex) => {
+                              const isCompleted = activeVisualStep > stepIndex;
+                              const isActive = activeVisualStep === stepIndex;
+
+                              let dotClass = 'bg-[#191919] border border-[#292929]';
+                              let titleClass = 'text-[#A5A5A5]/60';
+                              let subClass = 'text-[#A5A5A5]/45';
+
                               if (isCompleted) {
-                                dotClass = "bg-emerald-500 border-2 border-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.3)]";
-                                titleClass = "text-emerald-400";
-                                subClass = "text-neutral-400";
+                                dotClass = 'bg-[#F3EEE3] border border-[#F3EEE3]';
+                                titleClass = 'text-[#F3EEE3]';
+                                subClass = 'text-[#A5A5A5]';
                               } else if (isActive) {
-                                dotClass = "bg-amber-500 border-2 border-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.3)] animate-pulse";
-                                titleClass = "text-amber-400";
-                                subClass = "text-neutral-300";
+                                dotClass = 'bg-[#D9541E] border border-[#D9541E]';
+                                titleClass = 'text-[#D9541E]';
+                                subClass = 'text-[#F5F2EC]';
                               }
 
                               return (
-                                <div key={idx} className="flex flex-col items-center text-center w-1/4">
-                                  <div className={`w-3 h-3 rounded-full mb-3 z-10 transition-colors duration-500 ${dotClass}`}></div>
-                                  <span className={`text-[10px] font-bold uppercase tracking-widest ${titleClass} transition-colors duration-500`}>{step.title}</span>
-                                  <span className={`text-[9px] mt-1 ${subClass} transition-colors duration-500`}>{step.sub}</span>
+                                <div key={stepIndex} className="flex flex-col items-center text-center w-1/4">
+                                  <div className={`w-3 h-3 rounded-full mb-3 z-10 transition-colors duration-300 ${dotClass}`} />
+                                  <span className={`text-[10px] font-semibold uppercase tracking-[0.14em] ${titleClass}`}>{step.title}</span>
+                                  <span className={`text-[9px] mt-1 ${subClass}`}>{step.sub}</span>
                                 </div>
                               );
                             });
                           })()}
                         </div>
 
-                        {/* Elegant Connecting Line */}
-                        <div className="absolute top-[29px] left-[12.5%] right-[12.5%] h-[1px] bg-neutral-800 -z-0">
+                        <div className="absolute top-[29px] left-[12.5%] right-[12.5%] h-[1px] bg-[#292929] -z-0">
                           {(() => {
-                            const s = inq.status || "";
+                            const s = inq.status || '';
                             let currentStep = 1;
-                            if (s === "Pending Payment" || s === "Payment Submitted") currentStep = 0;
-                            else if (s === "Drafting & Concept" || s.includes("Live")) currentStep = 1;
-                            else if (s === "Sketching Phase" || s === "Painting & Shading" || s === "Client Review" || s.includes("Sketching") || s.includes("Painting")) currentStep = 2;
-                            else if (s === "Framing & Packaging" || s === "Ready for Dispatch") currentStep = 3;
-                            else if (s === "Shipped / In Transit" || s === "Delivered" || s.includes("Ready") || s.includes("Completed")) currentStep = 4;
-                            
-                            let width = "w-0";
-                            if (currentStep === 1) width = "w-[33%]";
-                            else if (currentStep === 2) width = "w-[66%]";
-                            else if (currentStep === 3) width = "w-[85%]";
-                            else if (currentStep >= 4) width = "w-full";
+                            if (s === 'Pending Payment' || s === 'Payment Submitted') currentStep = 0;
+                            else if (s === 'Drafting & Concept' || s.includes('Live')) currentStep = 1;
+                            else if (s === 'Sketching Phase' || s === 'Painting & Shading' || s === 'Client Review' || s.includes('Sketching') || s.includes('Painting')) currentStep = 2;
+                            else if (s === 'Framing & Packaging' || s === 'Ready for Dispatch') currentStep = 3;
+                            else if (s === 'Shipped / In Transit' || s === 'Delivered' || s.includes('Ready') || s.includes('Completed')) currentStep = 4;
 
-                            return <div className={`h-full bg-gradient-to-r from-emerald-500 to-amber-500 ${width} transition-all duration-1000`}></div>;
+                            let width = 'w-0';
+                            if (currentStep === 1) width = 'w-[33%]';
+                            else if (currentStep === 2) width = 'w-[66%]';
+                            else if (currentStep === 3) width = 'w-[85%]';
+                            else if (currentStep >= 4) width = 'w-full';
+
+                            return <div className={`h-full bg-[#D9541E] ${width} transition-all duration-700`} />;
                           })()}
                         </div>
                       </div>
 
-                      <div className="mt-6 border-t border-white/5 pt-4">
+                      <div className="mt-6 border-t border-[#292929] pt-4">
                         <div className="flex items-center gap-2 mb-3">
-                          <Package size={14} className="text-amber-500" />
-                          <h5 className="text-xs font-bold text-white uppercase tracking-widest">Shipment Details</h5>
+                          <Package size={14} className="text-[#D9541E]" />
+                          <h5 className="text-[11px] font-semibold text-[#F3EEE3] uppercase tracking-[0.18em]">Shipment Details</h5>
                         </div>
-                        
+
                         {!inq.trackingId ? (
-                          <div className="bg-neutral-900/50 border border-white/5 rounded-xl p-4 text-center">
-                            <span className="text-xs text-neutral-500 font-medium">Shipment Not Dispatched Yet</span>
+                          <div className="bg-[#191919] border border-[#292929] p-4 text-center">
+                            <span className="text-xs text-[#A5A5A5] font-medium">Shipment Not Dispatched Yet</span>
                           </div>
                         ) : (
-                          <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-4 flex flex-col gap-4">
+                          <div className="bg-[#191919] border border-[#292929] p-4 flex flex-col gap-4">
                             <div className="grid grid-cols-2 gap-4">
                               <div>
-                                <span className="block text-[10px] text-neutral-500 uppercase tracking-wider mb-1">Courier Partner</span>
-                                <span className="text-xs text-white font-medium">{(inq as any).courierPartner || 'Unknown'}</span>
+                                <span className="block text-[10px] text-[#A5A5A5] uppercase tracking-[0.14em] mb-1">Courier Partner</span>
+                                <span className="text-xs text-[#F5F2EC] font-medium">{(inq as any).courierPartner || 'Unknown'}</span>
                               </div>
                               <div>
-                                <span className="block text-[10px] text-neutral-500 uppercase tracking-wider mb-1">Tracking ID</span>
+                                <span className="block text-[10px] text-[#A5A5A5] uppercase tracking-[0.14em] mb-1">Tracking ID</span>
                                 <div className="flex items-center gap-2">
-                                  <span className="text-xs text-amber-500 font-mono font-bold">{inq.trackingId}</span>
-                                  <button 
+                                  <span className="text-xs text-[#F3EEE3] font-mono font-bold">{inq.trackingId}</span>
+                                  <button
+                                    type="button"
                                     onClick={() => {
                                       navigator.clipboard.writeText(inq.trackingId!);
                                       setCopiedTrackingId(inq.trackingId!);
                                       setTimeout(() => setCopiedTrackingId(null), 2000);
                                     }}
-                                    className="text-amber-500/70 hover:text-amber-400 text-[10px] flex items-center gap-1"
+                                    className="text-[#D9541E] hover:text-[#F5F2EC] text-[10px] flex items-center gap-1 cursor-pointer"
                                     title="Copy Tracking ID"
                                   >
                                     <Copy size={12} />
-                                    {copiedTrackingId === inq.trackingId && <span className="text-emerald-400 font-bold">Copied</span>}
+                                    {copiedTrackingId === inq.trackingId && <span className="text-emerald-400 font-semibold">Copied</span>}
                                   </button>
                                 </div>
                               </div>
                               <div>
-                                <span className="block text-[10px] text-neutral-500 uppercase tracking-wider mb-1">Shipment Status</span>
-                                <span className="text-xs text-white font-medium">{(inq as any).shipmentStatus || 'Dispatched'}</span>
+                                <span className="block text-[10px] text-[#A5A5A5] uppercase tracking-[0.14em] mb-1">Shipment Status</span>
+                                <span className="text-xs text-[#F5F2EC] font-medium">{(inq as any).shipmentStatus || 'Dispatched'}</span>
                               </div>
                               <div>
-                                <span className="block text-[10px] text-neutral-500 uppercase tracking-wider mb-1">Est. Delivery</span>
-                                <span className="text-xs text-white font-medium">{(inq as any).estimatedDeliveryDate ? new Date((inq as any).estimatedDeliveryDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Pending'}</span>
+                                <span className="block text-[10px] text-[#A5A5A5] uppercase tracking-[0.14em] mb-1">Est. Delivery</span>
+                                <span className="text-xs text-[#F5F2EC] font-medium">
+                                  {(inq as any).estimatedDeliveryDate
+                                    ? new Date((inq as any).estimatedDeliveryDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+                                    : 'Pending'}
+                                </span>
                               </div>
                             </div>
-                            
+
                             <a
                               href={`https://www.google.com/search?q=${encodeURIComponent(((inq as any).courierPartner || '') + ' tracking ' + inq.trackingId)}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="w-full py-2.5 bg-amber-500 text-black text-xs font-bold uppercase tracking-widest rounded-lg flex items-center justify-center gap-2 hover:bg-amber-400 transition-colors"
+                              className="w-full py-2.5 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-xs font-semibold uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-colors"
                             >
                               <Search size={14} /> Track Shipment
                             </a>
@@ -346,8 +363,8 @@ export default function InquiryStatusModal({ isOpen, onClose }: InquiryStatusMod
                         )}
                       </div>
 
-                      <div className="mt-4 pt-4 border-t border-white/10 flex justify-between items-center text-xs text-neutral-500 font-medium">
-                        <span>Reference: <span className="text-neutral-300 font-mono ml-1">{inq.email}</span></span>
+                      <div className="mt-4 pt-4 border-t border-[#292929] flex justify-between items-center text-xs text-[#A5A5A5]">
+                        <span>Reference: <span className="text-[#F5F2EC] font-mono ml-1">{inq.email}</span></span>
                       </div>
                     </div>
                   );
@@ -355,9 +372,9 @@ export default function InquiryStatusModal({ isOpen, onClose }: InquiryStatusMod
               )}
             </div>
 
-            <div className="mt-6 pt-4 border-t border-white/5 flex justify-between items-center text-xs text-neutral-400 font-light">
+            <div className="mt-6 pt-4 border-t border-[#292929] flex flex-wrap justify-between items-center gap-2 text-xs text-[#A5A5A5] font-light">
               <span>For inquiries or assistance with your commission</span>
-              <a href="tel:7086358990" className="text-amber-400 font-bold hover:underline">
+              <a href="tel:7086358990" className="text-[#D9541E] font-medium hover:underline tabular-nums">
                 Call +91 7086358990
               </a>
             </div>

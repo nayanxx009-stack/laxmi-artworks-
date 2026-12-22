@@ -1,76 +1,82 @@
 import { motion } from 'motion/react';
-import { Palette, Heart, CheckCircle } from 'lucide-react';
 import { useSiteConfig } from '../lib/SiteContext';
 
 export default function About() {
   const { aboutText } = useSiteConfig();
-  
+
   const stats = [
-    { label: "Artworks Delivered", value: "500+", icon: Palette },
-    { label: "Happy Clients", value: "300+", icon: Heart },
-    { label: "Years Experience", value: "5+", icon: CheckCircle },
+    { label: 'Artworks Delivered', value: '500+' },
+    { label: 'Happy Clients', value: '300+' },
+    { label: 'Years Experience', value: '5+' },
   ];
 
   return (
-    <section id="about" className="py-28 relative z-10 w-full overflow-hidden bg-[#050505]">
+    <section id="about" className="py-24 sm:py-32 relative z-10 w-full overflow-hidden bg-[#191919] border-b border-[#292929]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.8 }}
-            className="relative order-2 lg:order-1"
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
+          {/* Portrait Column */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: 0.7 }}
+            className="lg:col-span-5 order-2 lg:order-1 flex flex-col"
           >
-            <div className="absolute -inset-4 bg-gradient-to-tr from-amber-600/20 to-orange-600/20 blur-3xl rounded-full pointer-events-none" />
-            <div className="relative aspect-[4/5] rounded-[40px] overflow-hidden p-3 bg-white/5 backdrop-blur-md border border-white/10 shadow-[0_0_40px_-10px_rgba(245,158,11,0.1)]">
-              <div className="w-full h-full relative overflow-hidden group rounded-[32px]">
-                <img 
-                  src="https://images.unsplash.com/photo-1543857778-c4a1a3e0b2eb?q=80&w=1000&auto=format&fit=crop" 
-                  alt="Artist in studio" 
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover opacity-80 mix-blend-luminosity group-hover:mix-blend-normal group-hover:scale-105 transition-all duration-1000"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#030303] via-transparent to-transparent" />
-                
-                <div className="absolute bottom-6 left-6 right-6 border border-amber-500/30 bg-[#030303]/80 backdrop-blur-md p-4 flex items-center gap-4 rounded-full">
-                  <div className="w-12 h-12 bg-amber-500/10 rounded-full flex items-center justify-center">
-                    <span className="text-amber-500 font-bold font-display text-xl">L</span>
-                  </div>
-                  <div>
-                    <p className="text-white font-bold font-display leading-tight">Laxmi Artworks</p>
-                    <p className="text-xs text-amber-400 uppercase tracking-wider mt-1">Lead Artist & Founder</p>
-                  </div>
+            <div className="relative flex-1 min-h-[420px] sm:min-h-[500px] border border-[#292929] bg-[#111111] overflow-hidden group">
+              <img
+                src="/images/artist-studio-portrait.jpg"
+                alt="Lead artist working on a charcoal portrait inside the Laxmi Artworks studio"
+                loading="lazy"
+                className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/80 via-transparent to-transparent pointer-events-none" />
+              <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-7 flex items-center justify-between gap-4 border-t border-[#F5F2EC]/10 bg-[#111111]/75 backdrop-blur-sm">
+                <div>
+                  <p className="text-[#F5F2EC] font-display text-lg leading-tight">Laxmi Artworks</p>
+                  <p className="text-[11px] text-[#D9541E] uppercase tracking-[0.2em] mt-1 font-medium">
+                    Lead Artist &amp; Founder
+                  </p>
                 </div>
+                <span className="w-10 h-10 border border-[#F3EEE3]/30 flex items-center justify-center font-display text-lg text-[#F3EEE3] shrink-0">
+                  L
+                </span>
               </div>
             </div>
           </motion.div>
 
+          {/* Editorial Bio Column */}
           <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.8 }}
-            className="order-1 lg:order-2"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: 0.7, delay: 0.08 }}
+            className="lg:col-span-7 order-1 lg:order-2 flex flex-col justify-between py-2"
           >
-            <h2 className="text-xs font-bold tracking-widest text-amber-500 uppercase mb-4 flex items-center gap-3">
-              <span className="w-8 h-px bg-amber-500"></span>
-              The Artist
-            </h2>
-            <h3 className="text-4xl md:text-5xl lg:text-6xl font-display font-medium mb-8 leading-tight">
-              Mastering the <span className="text-gradient italic">Craft</span> of visual storytelling.
-            </h3>
-            
-            <div className="space-y-6 text-neutral-400 text-lg font-light leading-relaxed mb-10 whitespace-pre-wrap">
-              {aboutText}
+            <div>
+              <div className="flex items-center gap-3 mb-4">
+                <span className="w-8 h-px bg-[#D9541E]" aria-hidden="true" />
+                <span className="text-[11px] font-medium tracking-[0.24em] text-[#D9541E] uppercase">
+                  The Artist
+                </span>
+              </div>
+              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-display font-medium text-[#F5F2EC] tracking-[-0.02em] leading-[1.08] mb-8">
+                Mastering the <span className="italic text-[#F3EEE3]">Craft</span> of visual storytelling.
+              </h2>
+
+              <div className="space-y-6 text-[#A5A5A5] text-base sm:text-lg font-light leading-relaxed mb-12 whitespace-pre-wrap max-w-2xl">
+                {aboutText}
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-white/10">
-              {stats.map((stat, i) => (
-                <div key={i} className="flex flex-col">
-                  <span className="text-3xl font-display text-amber-500 mb-1">{stat.value}</span>
-                  <span className="text-xs text-neutral-400 uppercase tracking-widest font-semibold">{stat.label}</span>
+            <div className="grid grid-cols-3 gap-6 sm:gap-10 pt-8 border-t border-[#292929]">
+              {stats.map((stat) => (
+                <div key={stat.label} className="flex flex-col">
+                  <span className="text-3xl sm:text-4xl lg:text-5xl font-display text-[#F3EEE3] tabular-nums mb-2">
+                    {stat.value}
+                  </span>
+                  <span className="text-[10px] sm:text-[11px] text-[#A5A5A5] uppercase tracking-[0.16em] font-medium">
+                    {stat.label}
+                  </span>
                 </div>
               ))}
             </div>

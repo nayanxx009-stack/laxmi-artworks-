@@ -199,36 +199,61 @@ export default function LiveChat() {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 sm:bottom-6 sm:right-6 z-[100] w-[calc(100vw-3rem)] sm:w-80 h-[500px] max-h-[80vh] bg-[#0a0a0a] border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-      <div className="bg-gradient-to-r from-amber-600 to-amber-500 text-black p-4 flex justify-between items-center shadow-md">
-        <h3 className="font-bold text-sm tracking-widest uppercase flex items-center gap-2"><MessageSquare size={16}/> Live Support</h3>
+    <div className="fixed bottom-6 right-6 z-[100] w-[calc(100vw-3rem)] sm:w-80 h-[500px] max-h-[80vh] bg-[#191919] border border-[#292929] shadow-2xl flex flex-col overflow-hidden">
+      <div className="bg-[#111111] border-b border-[#292929] text-[#F5F2EC] p-4 flex justify-between items-center">
+        <h3 className="font-display text-sm tracking-[0.06em] flex items-center gap-2">
+          <MessageSquare size={15} className="text-[#D9541E]" /> Live Support
+        </h3>
         <div className="flex items-center gap-2">
           {notificationStatus !== 'granted' && notificationStatus !== 'unsupported' && (
-            <button onClick={() => handleRequestNotifications(false)} title="Enable Notifications" className="hover:opacity-70 p-1 bg-black/10 rounded-full transition-colors">
-              <Bell size={16} className="animate-pulse" />
+            <button
+              type="button"
+              onClick={() => handleRequestNotifications(false)}
+              title="Enable Notifications"
+              className="hover:text-[#D9541E] p-1 text-[#A5A5A5] transition-colors cursor-pointer"
+            >
+              <Bell size={15} />
             </button>
           )}
-          <button onClick={() => setIsOpen(false)} className="hover:opacity-70 p-1 bg-black/10 rounded-full transition-colors"><X size={16}/></button>
+          <button
+            type="button"
+            onClick={() => setIsOpen(false)}
+            className="hover:text-[#D9541E] p-1 text-[#A5A5A5] transition-colors cursor-pointer"
+            aria-label="Close live chat"
+          >
+            <X size={16} />
+          </button>
         </div>
       </div>
-      
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-neutral-950/80">
+
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#111111]">
         <div className="flex flex-col items-start">
-          <div className="bg-neutral-800 border border-white/5 p-3 rounded-2xl rounded-tl-sm text-sm text-neutral-200 w-3/4 shadow-sm">
+          <div className="bg-[#191919] border border-[#292929] p-3 text-sm text-[#F5F2EC] w-3/4">
             Hello! How can we help you today?
           </div>
         </div>
-        {messages.map(msg => (
+        {messages.map((msg) => (
           <div key={msg.id} className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
-            <div className={`p-3 rounded-2xl text-sm max-w-[85%] shadow-sm ${msg.sender === 'user' ? 'bg-amber-500 text-black rounded-br-sm' : 'bg-neutral-800 border border-white/5 text-neutral-200 rounded-tl-sm'}`}>
+            <div
+              className={`p-3 text-sm max-w-[85%] ${
+                msg.sender === 'user'
+                  ? 'bg-[#D9541E] text-[#F5F2EC]'
+                  : 'bg-[#191919] border border-[#292929] text-[#F5F2EC]'
+              }`}
+            >
               {msg.text.startsWith('[INVOICE:') ? (
                 <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2 font-bold border-b border-white/10 pb-2">
-                    <FileText size={16} /> Invoice Attached
+                  <div className="flex items-center gap-2 font-medium border-b border-current/20 pb-2">
+                    <FileText size={15} /> Invoice Attached
                   </div>
-                  <button 
+                  <button
+                    type="button"
                     onClick={() => handleDownloadInvoice(msg.text.replace('[INVOICE:', '').replace(']', ''))}
-                    className={`flex items-center justify-center gap-2 py-2 px-4 rounded-full text-xs font-bold uppercase tracking-widest transition-colors ${msg.sender === 'user' ? 'bg-black/20 hover:bg-black/30 text-black' : 'bg-amber-500 text-black hover:bg-amber-400'}`}
+                    className={`flex items-center justify-center gap-2 py-2 px-4 text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                      msg.sender === 'user'
+                        ? 'bg-[#111111]/25 hover:bg-[#111111]/40 text-[#F5F2EC]'
+                        : 'bg-[#D9541E] text-[#F5F2EC] hover:bg-[#c04717]'
+                    }`}
                   >
                     <Download size={14} /> Download Invoice
                   </button>
@@ -237,34 +262,42 @@ export default function LiveChat() {
                 msg.text
               )}
             </div>
-            <span className="text-[10px] text-neutral-600 mt-1">{new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+            <span className="text-[10px] text-[#A5A5A5]/70 mt-1 tabular-nums">
+              {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            </span>
           </div>
         ))}
         {adminTyping && (
           <div className="flex flex-col items-start">
-            <div className="p-3 rounded-2xl text-sm bg-neutral-800 border border-white/5 text-neutral-400 rounded-tl-sm flex gap-1">
-              <span className="animate-bounce">.</span><span className="animate-bounce" style={{animationDelay: '0.2s'}}>.</span><span className="animate-bounce" style={{animationDelay: '0.4s'}}>.</span>
+            <div className="p-3 text-sm bg-[#191919] border border-[#292929] text-[#A5A5A5] flex gap-1">
+              <span className="animate-bounce">.</span>
+              <span className="animate-bounce" style={{ animationDelay: '0.2s' }}>.</span>
+              <span className="animate-bounce" style={{ animationDelay: '0.4s' }}>.</span>
             </div>
           </div>
         )}
         <div ref={messagesEndRef} />
       </div>
 
-      <form onSubmit={handleSend} className="p-3 border-t border-white/10 bg-[#0a0a0a] flex gap-2">
-        <input 
-          type="text" 
+      <form onSubmit={handleSend} className="p-3 border-t border-[#292929] bg-[#191919] flex gap-2">
+        <input
+          type="text"
           value={newMessage}
-          onChange={e => {
+          onChange={(e) => {
             setNewMessage(e.target.value);
             if (chatId) {
               updateDoc(doc(db, 'chats', chatId), { userTyping: e.target.value.length > 0 }).catch(() => {});
             }
           }}
           placeholder="Type your message..."
-          className="flex-1 bg-neutral-900 border border-white/10 rounded-full px-4 py-2 text-white text-sm focus:outline-none focus:border-amber-500/50"
+          className="flex-1 bg-[#111111] border border-[#292929] px-4 py-2 text-[#F5F2EC] placeholder:text-[#A5A5A5]/50 text-sm focus:outline-none focus:border-[#D9541E]"
         />
-        <button type="submit" className="bg-amber-500 text-black p-2 w-10 h-10 flex items-center justify-center rounded-full hover:bg-amber-400 transition-colors">
-          <Send size={16} className="-ml-0.5 mt-0.5" />
+        <button
+          type="submit"
+          className="bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] p-2 w-10 h-10 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          aria-label="Send message"
+        >
+          <Send size={15} />
         </button>
       </form>
     </div>

@@ -37,7 +37,7 @@ export default function App() {
           } 
         />
         <Route path="/" element={
-          <div className="bg-[#030303] text-neutral-50 min-h-screen font-sans selection:bg-amber-500/30 overflow-x-hidden">
+          <div className="bg-[#111111] text-[#F5F2EC] min-h-screen font-sans selection:bg-[#D9541E]/35 selection:text-[#F5F2EC] overflow-x-hidden">
             <GlobalPopup />
             <FloatingWidgets />
             <LiveChat />
@@ -45,10 +45,10 @@ export default function App() {
             <Navbar />
             <main>
               <Hero />
-              <About />
+              <Gallery />
               <Services />
               <Process />
-              <Gallery />
+              <About />
               <Testimonials />
               <FAQ />
               <Newsletter />

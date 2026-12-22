@@ -4,35 +4,76 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Playfair Display", ui-serif, Georgia, serif;
+  --color-ink: #111111;
+  --color-charcoal: #191919;
+  --color-burnt: #D9541E;
+  --color-cream: #F3EEE3;
+  --color-warm-white: #F5F2EC;
+  --color-muted-grey: #A5A5A5;
+  --color-subtle-border: #292929;
+}
+
+:root {
+  --bg-ink: #111111;
+  --bg-charcoal: #191919;
+  --accent-orange: #D9541E;
+  --accent-cream: #F3EEE3;
+  --text-main: #F5F2EC;
+  --text-muted: #A5A5A5;
+  --border-subtle: #292929;
+}
+
+html {
+  background-color: var(--bg-ink);
+  color: var(--text-main);
 }
 
 body {
-  @apply bg-[#030303] text-neutral-300 font-sans antialiased overflow-x-hidden selection:bg-amber-500/30;
+  background-color: var(--bg-ink);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  @apply antialiased overflow-x-hidden selection:bg-[#D9541E]/35 selection:text-[#F5F2EC];
 }
 
 h1, h2, h3, h4, h5, h6 {
-  @apply text-neutral-50;
+  text-wrap: balance;
 }
 
-.glass {
-  @apply bg-[#0a0a0a]/80 backdrop-blur-lg border border-white/5;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.glass-card {
-  @apply bg-[#0f0f0f] border border-white/5 hover:border-amber-500/30 transition-all duration-500;
+/* Refined editorial navigation & card helpers */
+.editorial-nav-blur {
+  background-color: rgba(17, 17, 17, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #292929;
+}
+
+.text-accent-cream {
+  color: #F3EEE3;
 }
 
 .text-gradient {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-amber-200 via-amber-400 to-orange-400;
+  color: #F3EEE3;
 }
 
-.bg-gradient-glow {
-  @apply relative;
+.glass {
+  background-color: rgba(17, 17, 17, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #292929;
 }
 
-.bg-gradient-glow::before {
-  content: "";
-  @apply absolute -inset-0.5 bg-gradient-to-r from-amber-500/20 to-orange-500/20 rounded-2xl blur-md opacity-0 group-hover:opacity-100 transition duration-700 z-0 pointer-events-none;
+.glass-card {
+  background-color: #191919;
+  border: 1px solid #292929;
+  transition: border-color 300ms ease, transform 300ms ease;
+}
+
+.glass-card:hover {
+  border-color: #D9541E;
 }
 
 @keyframes marquee {
@@ -41,19 +82,28 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .animate-marquee {
-  animation: marquee 30s linear infinite;
+  animation: marquee 32s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+  }
 }
 
 ::-webkit-scrollbar {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #030303;
+  background: #111111;
 }
 ::-webkit-scrollbar-thumb {
-  background: #222;
-  border-radius: 4px;
+  background: #292929;
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #d97706;
+  background: #D9541E;
 }

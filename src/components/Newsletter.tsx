@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { FormEvent, useState } from 'react';
-import { collection, addDoc, query, where, getDocs, doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 
 export default function Newsletter() {
@@ -9,28 +9,30 @@ export default function Newsletter() {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setStatus("sending");
+    setStatus('sending');
     setErrorMessage(null);
     const form = e.currentTarget;
     const formData = new FormData(form);
     const email = formData.get('email') as string;
-    
-    try {
-      
-      await setDoc(doc(db, 'subscribers', email.toLowerCase()), {
-        email: email,
-        createdAt: Date.now(),
-        status: 'active'
-      }, { merge: true });
-      setStatus("success");
-      form.reset();
 
+    try {
+      await setDoc(
+        doc(db, 'subscribers', email.toLowerCase()),
+        {
+          email: email,
+          createdAt: Date.now(),
+          status: 'active',
+        },
+        { merge: true }
+      );
+      setStatus('success');
+      form.reset();
     } catch (err: any) {
-      console.error("Firebase save subscriber failed:", err);
-      setErrorMessage(err.message || "Failed to subscribe. Please try again.");
-      setStatus("error");
+      console.error('Firebase save subscriber failed:', err);
+      setErrorMessage(err.message || 'Failed to subscribe. Please try again.');
+      setStatus('error');
     }
-    
+
     setTimeout(() => {
       setStatus('idle');
       setErrorMessage(null);
@@ -38,51 +40,67 @@ export default function Newsletter() {
   };
 
   return (
-    <section className="py-24 relative z-10 w-full overflow-hidden bg-[#050505] border-y border-white/5">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          className="bg-[url('https://images.unsplash.com/photo-1541701494587-cb58502866ab?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center rounded-[40px] overflow-hidden relative"
+    <section className="py-20 sm:py-28 relative z-10 w-full overflow-hidden bg-[#111111] border-b border-[#292929]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={{ duration: 0.6 }}
+          className="relative overflow-hidden border border-[#292929] bg-[#191919]"
         >
-          <div className="absolute inset-0 bg-[#030303]/90 backdrop-blur-sm mix-blend-multiply" />
-          <div className="absolute inset-0 bg-gradient-to-br from-amber-600/10 to-orange-900/10" />
-          
-          <div className="relative z-10 p-10 md:p-16 text-center flex flex-col items-center">
-            <h3 className="text-3xl md:text-5xl font-display font-medium mb-4 text-white">
-              The <span className="text-gradient italic">Collector's</span> List
-            </h3>
-            <p className="text-neutral-300 max-w-lg mx-auto mb-8 font-light">
+          <img
+            src="/images/newsletter-atelier-texture.jpg"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover opacity-55"
+          />
+          <div className="absolute inset-0 bg-[#111111]/72" />
+
+          <div className="relative z-10 px-6 sm:px-12 py-14 sm:py-20 text-center flex flex-col items-center">
+            <div className="flex items-center gap-3 mb-5">
+              <span className="w-6 h-px bg-[#D9541E]" aria-hidden="true" />
+              <span className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#F3EEE3]">
+                Studio Dispatch
+              </span>
+              <span className="w-6 h-px bg-[#D9541E]" aria-hidden="true" />
+            </div>
+
+            <h2 className="text-3xl sm:text-5xl font-display font-medium mb-4 text-[#F5F2EC] tracking-[-0.02em]">
+              The <span className="italic text-[#F3EEE3]">Collector&apos;s</span> List
+            </h2>
+            <p className="text-[#A5A5A5] max-w-lg mx-auto mb-9 font-light text-sm sm:text-base leading-relaxed">
               Subscribe for exclusive previews of upcoming collections, rare commission openings, and insights from the studio.
             </p>
-            
-            <form className="w-full max-w-md flex flex-col gap-4 shadow-2xl items-center" onSubmit={handleSubmit}>
-              
-              
-              
-              <div className="w-full flex flex-col sm:flex-row gap-3">
-                <input 
-                  type="email" 
-                  name="email"
-                  placeholder="Enter your email address" 
-                  required
-                  className="flex-1 bg-white/10 backdrop-blur-md border border-white/20 px-6 py-4 rounded-full text-white placeholder-neutral-400 focus:outline-none focus:border-amber-500 transition-all min-w-0"
-                />
-                <button 
-                  type="submit" 
-                  disabled={status === 'sending'}
-                  className="px-8 py-4 bg-amber-500 text-black text-sm font-bold rounded-full uppercase tracking-widest hover:bg-amber-400 transition-colors whitespace-nowrap disabled:opacity-70 disabled:cursor-not-allowed"
-                >
-                  {status === 'sending' ? 'Joining...' : status === 'success' ? 'Added' : 'Join'}
-                </button>
-              </div>
-              
+
+            <form
+              className="w-full max-w-lg flex flex-col sm:flex-row gap-3 items-stretch"
+              onSubmit={handleSubmit}
+            >
+              <input
+                type="email"
+                name="email"
+                placeholder="Enter your email address"
+                required
+                className="flex-1 bg-[#111111]/90 border border-[#292929] focus:border-[#D9541E] px-5 py-4 text-[#F5F2EC] placeholder:text-[#A5A5A5]/65 focus:outline-none transition-colors text-sm min-w-0"
+              />
+              <button
+                type="submit"
+                disabled={status === 'sending'}
+                className="px-9 py-4 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-xs font-semibold uppercase tracking-[0.18em] transition-colors whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {status === 'sending' ? 'Joining...' : status === 'success' ? 'Subscribed' : 'Join'}
+              </button>
             </form>
-            {errorMessage && (
-              <p className="text-red-500 text-xs font-bold uppercase tracking-widest mt-4">
-                {errorMessage}
+
+            {status === 'success' && (
+              <p className="text-[#F3EEE3] text-xs uppercase tracking-[0.16em] mt-4">
+                Welcome to the Collector&apos;s List.
               </p>
+            )}
+            {errorMessage && (
+              <p className="text-red-400 text-xs font-medium mt-4">{errorMessage}</p>
             )}
           </div>
         </motion.div>

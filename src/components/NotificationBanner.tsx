@@ -191,37 +191,37 @@ export default function NotificationBanner() {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
-      <div className="bg-neutral-900 border border-amber-500/30 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-white relative text-center space-y-4 animate-in zoom-in-95">
-        
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#111111]/88 backdrop-blur-sm">
+      <div className="bg-[#191919] border border-[#292929] p-7 sm:p-9 max-w-md w-full shadow-2xl text-[#F5F2EC] relative text-center space-y-5">
         {/* Close Button */}
         <button
+          type="button"
           onClick={handleDismiss}
-          className="absolute top-4 right-4 text-neutral-500 hover:text-white transition-colors p-1"
+          className="absolute top-4 right-4 text-[#A5A5A5] hover:text-[#F5F2EC] transition-colors p-1 cursor-pointer"
           aria-label="Close notification modal"
         >
           <X size={18} />
         </button>
 
         {/* Icon */}
-        <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto shadow-inner">
-          <Bell size={28} />
+        <div className="w-12 h-12 bg-[#111111] border border-[#292929] text-[#D9541E] flex items-center justify-center mx-auto">
+          <Bell size={22} strokeWidth={1.6} />
         </div>
 
         {/* Title & Description */}
         <div>
-          <h3 className="text-lg font-bold text-neutral-100 flex items-center justify-center gap-2">
-            Stay Updated With Your Artwork 🎨
+          <h3 className="text-xl font-display font-medium text-[#F5F2EC]">
+            Stay Updated With Your Artwork
           </h3>
-          <p className="text-xs text-neutral-400 mt-2 leading-relaxed">
+          <p className="text-xs text-[#A5A5A5] mt-2 leading-relaxed font-light">
             Receive real-time Web Push notifications for order updates, payment confirmations, artwork status, shipping alerts, and direct artist updates.
           </p>
         </div>
 
         {/* Denied State Warning */}
         {permission === 'denied' && (
-          <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-300 flex items-start gap-2 text-left">
-            <AlertCircle size={16} className="shrink-0 mt-0.5" />
+          <div className="p-3 bg-red-500/10 border border-red-500/30 text-xs text-red-300 flex items-start gap-2 text-left">
+            <AlertCircle size={15} className="shrink-0 mt-0.5" />
             <span>
               Notifications are blocked in your browser settings. Please click the lock or site settings icon in your browser URL bar to allow notifications.
             </span>
@@ -230,25 +230,27 @@ export default function NotificationBanner() {
 
         {/* Status Feedback */}
         {status && (
-          <div className={`p-3 rounded-xl text-xs flex items-start gap-2 text-left animate-in fade-in ${
-            status.type === 'success' 
-              ? 'bg-green-500/10 border border-green-500/30 text-green-400 font-semibold' 
-              : 'bg-red-500/10 border border-red-500/30 text-red-300'
-          }`}>
+          <div
+            className={`p-3 text-xs flex items-start gap-2 text-left border ${
+              status.type === 'success'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 font-medium'
+                : 'bg-red-500/10 border-red-500/30 text-red-300'
+            }`}
+          >
             {status.type === 'success' ? (
-              <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-green-400" />
+              <CheckCircle2 size={15} className="shrink-0 mt-0.5 text-emerald-400" />
             ) : (
-              <AlertCircle size={16} className="shrink-0 mt-0.5 text-red-400" />
+              <AlertCircle size={15} className="shrink-0 mt-0.5 text-red-400" />
             )}
             <span>{status.message}</span>
           </div>
         )}
 
         {/* Actions */}
-        <div className="space-y-2 pt-2">
+        <div className="space-y-2.5 pt-1">
           {permission === 'granted' && status?.type === 'success' ? (
-            <div className="py-3 px-4 rounded-xl bg-green-500/20 border border-green-500/30 text-green-400 font-bold text-xs flex items-center justify-center gap-2">
-              <CheckCircle2 size={16} /> Notifications Enabled ✓
+            <div className="py-3 px-4 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-semibold text-xs flex items-center justify-center gap-2 uppercase tracking-[0.14em]">
+              <CheckCircle2 size={15} /> Notifications Enabled
             </div>
           ) : (
             <>
@@ -257,7 +259,7 @@ export default function NotificationBanner() {
                 type="button"
                 onClick={handleEnable}
                 disabled={isEnabling}
-                className="w-full py-3 rounded-xl bg-amber-500 text-black font-bold text-xs hover:bg-amber-400 transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 disabled:opacity-50 cursor-pointer"
+                className="w-full py-3.5 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] font-semibold uppercase tracking-[0.16em] text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 {isEnabling ? (
                   <>
@@ -282,14 +284,13 @@ export default function NotificationBanner() {
                 type="button"
                 onClick={handleDismiss}
                 disabled={isEnabling}
-                className="w-full py-2.5 rounded-xl bg-white/5 border border-white/10 text-neutral-400 hover:text-white text-xs transition-colors disabled:opacity-50 cursor-pointer"
+                className="w-full py-2.5 bg-[#111111] border border-[#292929] text-[#A5A5A5] hover:text-[#F5F2EC] text-xs uppercase tracking-[0.14em] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 Not Now
               </button>
             </>
           )}
         </div>
-
       </div>
     </div>
   );

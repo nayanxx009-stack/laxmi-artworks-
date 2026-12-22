@@ -7,10 +7,10 @@ export default function FloatingWidgets() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsVisible(window.scrollY > 300);
+      setIsVisible(window.scrollY > 320);
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -19,18 +19,19 @@ export default function FloatingWidgets() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-[100] flex flex-col gap-4 pointer-events-none">
+    <div className="fixed bottom-6 right-6 z-[90] flex flex-col gap-4 pointer-events-none">
       <AnimatePresence>
         {isVisible && (
           <motion.button
-            initial={{ opacity: 0, y: 20 }}
+            type="button"
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
+            exit={{ opacity: 0, y: 14 }}
             onClick={scrollToTop}
-            className="w-12 h-12 bg-[#111] border border-white/10 rounded-full flex items-center justify-center text-neutral-400 hover:text-amber-500 hover:border-amber-500/50 transition-colors shadow-xl pointer-events-auto"
+            className="w-11 h-11 bg-[#191919] border border-[#292929] flex items-center justify-center text-[#F3EEE3] hover:text-[#F5F2EC] hover:border-[#D9541E] hover:bg-[#D9541E] transition-colors shadow-xl pointer-events-auto cursor-pointer"
             aria-label="Scroll to top"
           >
-            <ArrowUp size={20} />
+            <ArrowUp size={18} strokeWidth={1.6} />
           </motion.button>
         )}
       </AnimatePresence>

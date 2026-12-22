@@ -1,141 +1,239 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect } from 'react';
-import { Expand, Loader2 } from 'lucide-react';
+import { Expand, Loader2, X, ImageOff } from 'lucide-react';
 import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 
-
+interface GalleryItem {
+  id: string;
+  title?: string;
+  cat?: string;
+  img?: string;
+  createdAt?: number;
+}
 
 export default function Gallery() {
   const [filter, setFilter] = useState('All');
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
+  const [brokenIds, setBrokenIds] = useState<Record<string, boolean>>({});
   const categories = ['All', 'Fine Art', 'Sketches', 'Anime', 'Digital'];
 
-  const [items, setItems] = useState<any[]>([]);
+  const [items, setItems] = useState<GalleryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-        const q = query(collection(db, 'gallery'), orderBy('createdAt', 'desc'));
-    const unsubscribe = onSnapshot(q, (snap) => {
-      if (snap.empty) {
+    const q = query(collection(db, 'gallery'), orderBy('createdAt', 'desc'));
+    const unsubscribe = onSnapshot(
+      q,
+      (snap) => {
+        if (snap.empty) {
+          setItems([]);
+        } else {
+          setItems(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<GalleryItem, 'id'>) })));
+        }
+        setLoading(false);
+      },
+      (err) => {
+        if (err.code !== 'unavailable' && !err.message?.includes('offline')) {
+          console.error('Error fetching gallery:', err);
+        }
         setItems([]);
-      } else {
-        setItems(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+        setLoading(false);
       }
-      setLoading(false);
-    }, (err) => {
-      if (err.code !== 'unavailable' && !err.message?.includes('offline')) {
-        console.error("Error fetching gallery:", err);
-      }
-      setItems([]);
-      setLoading(false);
-    });
+    );
     return () => unsubscribe();
   }, []);
 
-  const filteredItems = filter === 'All' ? items : items.filter(item => item.cat === filter);
+  useEffect(() => {
+    if (!selectedItem) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedItem(null);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [selectedItem]);
+
+  const filteredItems = filter === 'All' ? items : items.filter((item) => item.cat === filter);
 
   return (
-    <section id="gallery" className="py-28 relative z-10 w-full overflow-hidden bg-[#030303]">
+    <section id="gallery" className="py-24 sm:py-32 relative z-10 w-full overflow-hidden bg-[#111111] border-b border-[#292929]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-           <h2 className="text-xs font-bold tracking-widest text-amber-500 uppercase mb-4 flex items-center justify-center gap-3">
-             <span className="w-8 h-px bg-amber-500"></span> Exhibition <span className="w-8 h-px bg-amber-500"></span>
-           </h2>
-           <h3 className="text-4xl md:text-6xl font-display font-medium">
-             Selected <span className="text-gradient italic">Masterpieces</span>
-           </h3>
+        {/* Editorial Header & Filter Row */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 mb-14 pb-8 border-b border-[#292929]">
+          <div>
+            <div className="flex items-center gap-3 mb-4">
+              <span className="w-8 h-px bg-[#D9541E]" aria-hidden="true" />
+              <span className="text-[11px] font-medium tracking-[0.24em] text-[#D9541E] uppercase">
+                Exhibition Archive
+              </span>
+            </div>
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-display font-medium text-[#F5F2EC] tracking-[-0.02em]">
+              Selected <span className="italic text-[#F3EEE3]">Masterpieces</span>
+            </h2>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 'some' }}
+            className="flex flex-wrap items-center gap-2 sm:gap-6"
+            role="tablist"
+            aria-label="Filter artworks by category"
+          >
+            {categories.map((cat) => {
+              const active = filter === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setFilter(cat)}
+                  className={`relative pb-2 text-xs uppercase tracking-[0.18em] font-medium transition-colors cursor-pointer whitespace-nowrap px-1 ${
+                    active ? 'text-[#F5F2EC]' : 'text-[#A5A5A5] hover:text-[#F3EEE3]'
+                  }`}
+                >
+                  {cat}
+                  {active && (
+                    <motion.span
+                      layoutId="gallery-active-underline"
+                      className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#D9541E]"
+                      transition={{ duration: 0.25 }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </motion.div>
         </div>
 
-        <motion.div
-           initial={{ opacity: 0, y: 10 }}
-           whileInView={{ opacity: 1, y: 0 }}
-           viewport={{ once: true }}
-           className="flex flex-wrap justify-center gap-4 mb-16"
-        >
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setFilter(cat)}
-              className={`px-6 py-2.5 text-xs uppercase tracking-widest font-bold transition-all duration-300 border rounded-full ${
-                filter === cat 
-                  ? 'bg-amber-500 text-black border-amber-500' 
-                  : 'bg-transparent text-neutral-400 border-white/10 hover:border-amber-500/50 hover:text-white'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </motion.div>
-
+        {/* Gallery Grid */}
         {loading ? (
-          <div className="py-20 flex justify-center text-amber-500">
-            <Loader2 className="w-8 h-8 animate-spin" />
+          <div className="py-24 flex flex-col items-center justify-center gap-3 text-[#A5A5A5]">
+            <Loader2 className="w-7 h-7 animate-spin text-[#D9541E]" />
+            <span className="text-xs uppercase tracking-[0.2em]">Curating Exhibition...</span>
+          </div>
+        ) : filteredItems.length === 0 ? (
+          <div className="py-24 border border-[#292929] bg-[#191919] text-center px-6">
+            <p className="font-display text-2xl text-[#F3EEE3] mb-2">No artworks in this collection yet</p>
+            <p className="text-sm text-[#A5A5A5] font-light">
+              Select another category or explore the full studio archive.
+            </p>
           </div>
         ) : (
-          <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-[350px]">
-            <AnimatePresence>
-              {filteredItems.map((item, index) => (
-                <motion.div
-                  key={item.id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.5 }}
-                  className={`group relative overflow-hidden cursor-pointer rounded-3xl shadow-lg border border-white/5 ${
-                    index === 1 || index === 4 ? 'md:col-span-2 lg:col-span-1' : ''
-                  }`}
-                  onClick={() => setSelectedImage(item.img)}
-                >
-                  <div className="absolute inset-0 border border-white/10 z-20 pointer-events-none group-hover:border-amber-500/50 transition-colors duration-500 rounded-3xl" />
-                  <img 
-                    src={item.img} 
-                    alt={item.title} 
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 grayscale-[30%] group-hover:grayscale-0"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#030303] via-[#030303]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8 z-10">
-                    <span className="text-amber-500 text-xs font-bold uppercase tracking-widest mb-2 flex items-center gap-2">
-                       <span className="w-4 h-px bg-amber-500"></span> {item.cat}
-                    </span>
-                    <h4 className="text-2xl font-display font-medium text-white flex items-center justify-between">
-                      {item.title}
-                      <Expand size={20} className="text-white/50 group-hover:text-amber-500 transition-colors" />
-                    </h4>
-                  </div>
-                </motion.div>
-              ))}
+          <motion.div
+            layout
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
+          >
+            <AnimatePresence mode="popLayout">
+              {filteredItems.map((item, index) => {
+                const isWideFeature = filter === 'All' && index === 0 && filteredItems.length >= 4;
+                const isBroken = !item.img || brokenIds[item.id];
+                return (
+                  <motion.article
+                    key={item.id}
+                    layout
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.35 }}
+                    className={`group cursor-pointer flex flex-col ${
+                      isWideFeature ? 'sm:col-span-2 lg:col-span-2' : ''
+                    }`}
+                    onClick={() => !isBroken && setSelectedItem(item)}
+                  >
+                    <div
+                      className={`relative overflow-hidden bg-[#191919] border border-[#292929] group-hover:border-[#D9541E]/70 transition-colors duration-300 ${
+                        isWideFeature ? 'aspect-[16/10]' : 'aspect-[4/5]'
+                      }`}
+                    >
+                      {isBroken ? (
+                        <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#A5A5A5] p-6">
+                          <ImageOff size={28} strokeWidth={1.25} className="text-[#A5A5A5]/60" />
+                          <span className="font-display text-lg text-[#F3EEE3] text-center">{item.title || 'Artwork'}</span>
+                        </div>
+                      ) : (
+                        <img
+                          src={item.img}
+                          alt={item.title || 'Laxmi Artworks piece'}
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                          onError={() => setBrokenIds((prev) => ({ ...prev, [item.id]: true }))}
+                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                        />
+                      )}
+
+                      {!isBroken && (
+                        <div className="absolute inset-0 bg-[#111111]/0 group-hover:bg-[#111111]/25 transition-colors duration-300 flex items-center justify-center">
+                          <span className="w-11 h-11 bg-[#111111]/90 border border-[#F3EEE3]/30 text-[#F5F2EC] flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                            <Expand size={17} strokeWidth={1.5} />
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Clean Unboxed Editorial Metadata Caption */}
+                    <div className="flex items-baseline justify-between gap-4 pt-4 pb-2 border-b border-[#292929]/70">
+                      <h3 className="text-lg sm:text-xl font-display font-medium text-[#F5F2EC] group-hover:text-[#F3EEE3] transition-colors truncate">
+                        {item.title || 'Untitled Work'}
+                      </h3>
+                      <span className="text-[11px] uppercase tracking-[0.18em] text-[#D9541E] shrink-0">
+                        {item.cat || 'Fine Art'}
+                      </span>
+                    </div>
+                  </motion.article>
+                );
+              })}
             </AnimatePresence>
           </motion.div>
         )}
       </div>
 
+      {/* High-Contrast Editorial Lightbox */}
       <AnimatePresence>
-        {selectedImage && (
-          <motion.div 
+        {selectedItem && selectedItem.img && (
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setSelectedImage(null)}
-            className="fixed inset-0 z-[100] bg-[#030303]/95 backdrop-blur-xl flex items-center justify-center p-4 cursor-zoom-out"
+            onClick={() => setSelectedItem(null)}
+            className="fixed inset-0 z-[100] bg-[#111111]/96 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-8 cursor-zoom-out"
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedItem.title || 'Expanded artwork view'}
           >
-            <motion.img 
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              src={selectedImage} 
-              alt="Expanded view" 
-              referrerPolicy="no-referrer"
-              className="max-w-full max-h-[90vh] object-contain shadow-2xl border border-white/5 pointer-events-auto rounded-3xl"
-              onClick={(e) => e.stopPropagation()}
-            />
-            <button 
-              className="absolute top-8 right-8 text-neutral-400 hover:text-amber-500 bg-white/5 p-3 rounded-full backdrop-blur-md border border-white/10 transition-colors"
-              onClick={() => setSelectedImage(null)}
+            <button
+              type="button"
+              className="absolute top-5 right-5 sm:top-8 sm:right-8 text-[#F5F2EC] hover:text-[#D9541E] bg-[#191919] px-4 py-2 border border-[#292929] hover:border-[#D9541E] transition-colors flex items-center gap-2 text-xs uppercase tracking-[0.16em] cursor-pointer"
+              onClick={() => setSelectedItem(null)}
             >
-              Close
+              <span>Close</span>
+              <X size={16} />
             </button>
+
+            <motion.div
+              initial={{ scale: 0.96, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="max-w-5xl w-full flex flex-col items-center cursor-default"
+            >
+              <img
+                src={selectedItem.img}
+                alt={selectedItem.title || 'Expanded artwork'}
+                referrerPolicy="no-referrer"
+                className="max-w-full max-h-[78vh] object-contain border border-[#292929] bg-[#191919]"
+              />
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-center">
+                <h4 className="font-display text-xl sm:text-2xl text-[#F5F2EC]">
+                  {selectedItem.title || 'Untitled Work'}
+                </h4>
+                <span className="w-1 h-1 rounded-full bg-[#D9541E]" aria-hidden="true" />
+                <span className="text-xs uppercase tracking-[0.2em] text-[#A5A5A5]">
+                  {selectedItem.cat || 'Fine Art'}
+                </span>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

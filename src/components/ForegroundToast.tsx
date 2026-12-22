@@ -86,26 +86,27 @@ export default function ForegroundToast() {
   };
 
   return (
-    <div className="fixed top-20 right-6 z-50 max-w-sm w-[calc(100%-3rem)] bg-neutral-900 border border-amber-500/40 rounded-2xl p-4 shadow-2xl backdrop-blur-lg text-white transition-all animate-in fade-in slide-in-from-top-5">
+    <div className="fixed top-20 right-6 z-50 max-w-sm w-[calc(100%-3rem)] bg-[#191919] border border-[#D9541E]/60 p-4 shadow-2xl text-[#F5F2EC]">
       <div className="flex items-start gap-3">
-        <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 shrink-0 mt-0.5 border border-amber-500/30">
-          <Bell size={18} />
+        <div className="p-2 bg-[#111111] text-[#D9541E] shrink-0 mt-0.5 border border-[#292929]">
+          <Bell size={16} />
         </div>
         <div className="flex-1 cursor-pointer" onClick={handleClick}>
-          <h4 className="font-bold text-sm text-neutral-100 flex items-center justify-between">
-            {toast.title}
-            <ExternalLink size={12} className="text-amber-500/70" />
+          <h4 className="font-display text-sm text-[#F5F2EC] flex items-center justify-between gap-2">
+            <span>{toast.title}</span>
+            <ExternalLink size={12} className="text-[#D9541E] shrink-0" />
           </h4>
-          <p className="text-xs text-neutral-300 mt-1 leading-relaxed line-clamp-2">
+          <p className="text-xs text-[#A5A5A5] mt-1 leading-relaxed line-clamp-2">
             {toast.body}
           </p>
         </div>
         <button
+          type="button"
           onClick={() => setToast(null)}
-          className="text-neutral-500 hover:text-white transition-colors p-1"
+          className="text-[#A5A5A5] hover:text-[#F5F2EC] transition-colors p-1 cursor-pointer"
           aria-label="Dismiss toast"
         >
-          <X size={16} />
+          <X size={15} />
         </button>
       </div>
     </div>

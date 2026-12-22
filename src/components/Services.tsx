@@ -1,87 +1,102 @@
 import { motion } from 'motion/react';
-import { Pencil, User, Sparkles, MonitorPlay, Palette, Brush } from 'lucide-react';
+import { Pencil, User, Sparkles, MonitorPlay, Palette, Brush, ArrowRight } from 'lucide-react';
 
 export default function Services() {
   const services = [
     {
-      title: "Pencil Sketches",
-      description: "Hyper-realistic pencil sketches that capture true emotion, depth, and shadow play.",
+      index: '01',
+      title: 'Pencil Sketches',
+      description: 'Hyper-realistic pencil sketches that capture true emotion, depth, and shadow play.',
       icon: Pencil,
-      style: "border-neutral-700"
     },
     {
-      title: "Portrait Art",
-      description: "Custom portrait drawings perfect for gifting, memories, and personal collections.",
+      index: '02',
+      title: 'Portrait Art',
+      description: 'Custom portrait drawings perfect for gifting, memories, and personal collections.',
       icon: User,
-      style: "border-amber-700/50"
     },
     {
-      title: "Anime Art",
-      description: "Vibrant and stylistic anime illustrations for fans, setups, and original characters.",
+      index: '03',
+      title: 'Anime Art',
+      description: 'Vibrant and stylistic anime illustrations for fans, setups, and original characters.',
       icon: Sparkles,
-      style: "border-orange-700/50"
     },
     {
-      title: "Digital Illustration",
-      description: "Premium digital artwork crafted for modern aesthetics, covers, and commercial use.",
+      index: '04',
+      title: 'Digital Illustration',
+      description: 'Premium digital artwork crafted for modern aesthetics, covers, and commercial use.',
       icon: MonitorPlay,
-      style: "border-blue-700/50"
     },
     {
-      title: "Custom Artwork",
-      description: "Bespoke commissions tailored exactly to your vision, concept, and specific requirements.",
+      index: '05',
+      title: 'Custom Artwork',
+      description: 'Bespoke commissions tailored exactly to your vision, concept, and specific requirements.',
       icon: Palette,
-      style: "border-emerald-700/50"
     },
     {
-      title: "Aesthetic Paintings",
-      description: "Handmade creative paintings on canvas using acrylics, oils, and mixed media.",
+      index: '06',
+      title: 'Aesthetic Paintings',
+      description: 'Handmade creative paintings on canvas using acrylics, oils, and mixed media.',
       icon: Brush,
-      style: "border-rose-700/50"
-    }
+    },
   ];
 
   return (
-    <section id="services" className="py-28 relative z-10 bg-[#030303] border-t border-white/5">
+    <section id="services" className="py-24 sm:py-32 relative z-10 bg-[#F3EEE3] text-[#111111] border-b border-[#111111]/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+        <div className="flex flex-col md:flex-row justify-between md:items-end mb-16 gap-8 pb-8 border-b border-[#111111]/15">
           <div className="max-w-2xl">
-            <h2 className="text-xs font-bold tracking-widest text-amber-500 uppercase mb-4 flex items-center gap-3">
-              <span className="w-8 h-px bg-amber-500"></span>
-              Specialties
+            <div className="flex items-center gap-3 mb-4">
+              <span className="w-8 h-px bg-[#D9541E]" aria-hidden="true" />
+              <span className="text-[11px] font-semibold tracking-[0.24em] text-[#D9541E] uppercase">
+                Studio Disciplines
+              </span>
+            </div>
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-display font-medium text-[#111111] tracking-[-0.02em]">
+              Curated <span className="italic">Services</span>
             </h2>
-            <h3 className="text-4xl md:text-6xl font-display font-medium">
-              Curated <span className="text-gradient italic">Services</span>
-            </h3>
           </div>
-          <p className="text-neutral-400 max-w-sm text-sm lg:text-base mb-2 font-light">
-            A comprehensive suite of artistic capabilities, merging traditional techniques with modern digital tools.
+          <p className="text-[#111111]/70 max-w-sm text-sm sm:text-base font-normal leading-relaxed">
+            A comprehensive suite of artistic capabilities, merging traditional fine-art techniques with contemporary digital tools.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-l border-t border-[#111111]/15">
           {services.map((service, i) => (
             <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 30 }}
+              key={service.index}
+              initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1, duration: 0.6 }}
-              className="group relative h-full bg-gradient-glow"
+              viewport={{ once: true, amount: 'some' }}
+              transition={{ delay: i * 0.05, duration: 0.45 }}
+              className="group relative border-r border-b border-[#111111]/15 p-8 sm:p-10 flex flex-col justify-between bg-[#F3EEE3] hover:bg-[#191919] transition-colors duration-300"
             >
-              <div className={`relative h-full glass-card p-10 flex flex-col items-start z-10 transition-all duration-500 border-l-2 ${service.style} border-y-white/5 border-r-white/5 rounded-3xl shadow-lg group-hover:shadow-[0_0_30px_-5px_rgba(245,158,11,0.15)] group-hover:-translate-y-1`}>
-                <div className="p-3 mb-6 bg-white/5 border border-white/10 text-amber-500 rounded-full">
-                  <service.icon size={26} strokeWidth={1.5} />
+              <div>
+                <div className="flex items-center justify-between mb-10">
+                  <span className="text-xs font-semibold tracking-[0.2em] text-[#D9541E] tabular-nums">
+                    {service.index}
+                  </span>
+                  <service.icon
+                    size={22}
+                    strokeWidth={1.4}
+                    className="text-[#111111]/65 group-hover:text-[#F3EEE3] transition-colors duration-300"
+                  />
                 </div>
-                <h4 className="text-2xl font-medium font-display mb-4 text-white">{service.title}</h4>
-                <p className="text-neutral-400 font-light leading-relaxed text-sm">
+                <h3 className="text-2xl font-display font-medium text-[#111111] group-hover:text-[#F5F2EC] mb-4 transition-colors duration-300">
+                  {service.title}
+                </h3>
+                <p className="text-[#111111]/70 group-hover:text-[#A5A5A5] font-normal leading-relaxed text-sm transition-colors duration-300">
                   {service.description}
                 </p>
-                <a href="#contact" className="mt-8 flex items-center text-xs font-bold uppercase tracking-widest text-amber-500 opacity-0 group-hover:opacity-100 transition-opacity before:absolute before:inset-0">
-                  Inquire Now <span className="ml-2">→</span>
-                </a>
               </div>
+
+              <a
+                href="#contact"
+                className="mt-10 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#111111] group-hover:text-[#D9541E] transition-colors duration-300 before:absolute before:inset-0"
+              >
+                <span>Inquire</span>
+                <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+              </a>
             </motion.div>
           ))}
         </div>
