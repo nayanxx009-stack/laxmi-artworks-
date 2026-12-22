@@ -50,6 +50,22 @@ function isFailedPaymentStatus(rawStatus: unknown): boolean {
   return normalized === 'FAILED' || normalized === 'PAYMENT_FAILED' || normalized === 'PAYMENT FAILED';
 }
 
+function withClientTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${label} timed out`)), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
 const UPI_ID = '7086358990@fam';
 const PAYEE_NAME = 'Laxmi Artworks';
 const SESSION_STORAGE_KEY = 'laxmi_art_payment_session';
@@ -172,9 +188,10 @@ export default function Contact() {
     };
   }, [showPaymentModal, showSuccessPopup]);
   
-  // Real-time verification status: 'PAYMENT_PENDING' | 'Verifying' | 'Paid' | 'Order Confirmed' | 'Failed'
-  const [paymentState, setPaymentState] = useState<'idle' | 'PAYMENT_PENDING' | 'Verifying' | 'Paid' | 'Order Confirmed' | 'Failed'>('idle');
+  // Real-time verification status: 'PAYMENT_PENDING' | 'Verifying' | 'PendingVerification' | 'Paid' | 'Order Confirmed' | 'Failed'
+  const [paymentState, setPaymentState] = useState<'idle' | 'PAYMENT_PENDING' | 'Verifying' | 'PendingVerification' | 'Paid' | 'Order Confirmed' | 'Failed'>('idle');
   const [statusNote, setStatusNote] = useState<string>('');
+  const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   
   // UI toggles
   const [showUtrSection, setShowUtrSection] = useState(false);
@@ -188,6 +205,9 @@ export default function Contact() {
   const confirmedOrderRef = useRef<string | null>(null);
   const latestOrderIdRef = useRef<string>('');
   const latestAmountRef = useRef<number>(1);
+  const isVerifyingRequestRef = useRef<boolean>(false);
+  const clientTimedOutRef = useRef<boolean>(false);
+  const verifyAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     latestOrderIdRef.current = generatedArtCode || generatedOrderId;
@@ -216,7 +236,7 @@ export default function Contact() {
     return `upi://pay?pa=${pa}&pn=${pn}&am=${amount}&cu=INR&tn=${tn}&tr=${tr}`;
   };
 
-  // STEP 4: Restore payment session on mount if returning
+  // STEP 4: Restore payment session on mount if returning (and immediately check if already paid)
   useEffect(() => {
     try {
       const savedSession = localStorage.getItem(SESSION_STORAGE_KEY);
@@ -230,6 +250,39 @@ export default function Contact() {
           setPaymentAmount(session.amount || 1);
           setPaymentState('PAYMENT_PENDING');
           setShowPaymentModal(true);
+
+          // Fast check for already-paid order so reopening never shows an indefinite spinner
+          (async () => {
+            try {
+              if (session.orderId) {
+                const orderSnap = await withClientTimeout(getDoc(doc(db, 'orders', session.orderId)), 6000, 'Order restore check');
+                if (orderSnap.exists() && isConfirmedPaymentStatus(orderSnap.data()?.paymentStatus)) {
+                  const data = orderSnap.data();
+                  confirmOrderOnce(data.artCode || data.orderId || session.orderId, typeof data.amount === 'number' ? data.amount : session.amount);
+                  return;
+                }
+              }
+              if (session.docId) {
+                const paySnap = await withClientTimeout(getDoc(doc(db, 'payments', session.docId)), 6000, 'Payment restore check');
+                if (paySnap.exists()) {
+                  const data = paySnap.data();
+                  if (isConfirmedPaymentStatus(data.verificationStatus) || isConfirmedPaymentStatus(data.paymentStatus)) {
+                    confirmOrderOnce(data.artCode || data.orderId || session.orderId, typeof data.amount === 'number' ? data.amount : session.amount);
+                  } else if (isFailedPaymentStatus(data.verificationStatus) || isFailedPaymentStatus(data.paymentStatus)) {
+                    setPaymentState('Failed');
+                    setStatusNote(data.verificationNote || 'Payment verification failed. Please retry or check your UTR.');
+                  } else if (String(data.verificationStatus || '').trim().toUpperCase() === 'VERIFYING') {
+                    // Restored session that was mid-verification: show safe pending state with manual retry button
+                    clientTimedOutRef.current = true;
+                    setPaymentState('PendingVerification');
+                    setStatusNote(data.verificationNote || 'Payment verification is still pending. Tap Check Status Again to refresh.');
+                  }
+                }
+              }
+            } catch (_) {
+              // Listener & manual Check Status Again remain available
+            }
+          })();
         } else {
           localStorage.removeItem(SESSION_STORAGE_KEY);
         }
@@ -237,6 +290,13 @@ export default function Contact() {
     } catch (e) {
       console.error("Could not restore payment session:", e);
     }
+  }, []);
+
+  // Cleanup any in-flight verification request on unmount
+  useEffect(() => {
+    return () => {
+      verifyAbortRef.current?.abort();
+    };
   }, []);
 
   // Idempotent transition to full-screen confirmation once payment is genuinely verified & recorded
@@ -289,22 +349,38 @@ export default function Contact() {
 
         if (isConfirmedPaymentStatus(vStatus) || isConfirmedPaymentStatus(pStatus)) {
           // Immediately transition once payment is genuinely verified/accepted (never stay stuck on QR modal)
+          clientTimedOutRef.current = false;
+          verifyAbortRef.current?.abort();
+          setIsCheckingStatus(false);
+          isVerifyingRequestRef.current = false;
           confirmOrderOnce(docOrderId, docAmount);
         } else if (isFailedPaymentStatus(vStatus) || isFailedPaymentStatus(pStatus)) {
+          clientTimedOutRef.current = false;
+          setIsCheckingStatus(false);
+          isVerifyingRequestRef.current = false;
           setPaymentState('Failed');
         } else if (String(vStatus || '').trim().toUpperCase() === 'VERIFYING') {
-          setPaymentState('Verifying');
+          // Do not bounce a timed-out/pending client right back into an infinite spinner on stale snapshots
+          if (!clientTimedOutRef.current && isVerifyingRequestRef.current) {
+            setPaymentState('Verifying');
+          } else {
+            setPaymentState((prev) =>
+              prev === 'Order Confirmed' || prev === 'Paid' ? prev : 'PendingVerification'
+            );
+          }
         } else if (
           String(vStatus || '').trim().toUpperCase() === 'WAITING FOR PAYMENT' ||
           String(pStatus || '').trim().toUpperCase() === 'PAYMENT_PENDING' ||
           String(vStatus || '').trim().toUpperCase() === 'PENDING'
         ) {
-          setPaymentState('PAYMENT_PENDING');
+          setPaymentState((prev) =>
+            prev === 'Verifying' || prev === 'PendingVerification' ? prev : 'PAYMENT_PENDING'
+          );
         }
       },
       (err) => {
         console.error('Payment status listener error:', err);
-        setStatusNote('Connection interrupted while checking payment status. Retrying...');
+        setStatusNote('Connection interrupted while checking payment status. You can retry safely.');
       }
     );
 
@@ -339,72 +415,214 @@ export default function Contact() {
     return () => unsub();
   }, [generatedOrderId, showPaymentModal]);
 
+  // Safety fuse: guarantee 'Verifying' spinner can NEVER run indefinitely even on missed events
+  useEffect(() => {
+    if (paymentState !== 'Verifying') return;
+    const timer = setTimeout(() => {
+      if (confirmedOrderRef.current) return;
+      clientTimedOutRef.current = true;
+      isVerifyingRequestRef.current = false;
+      setIsCheckingStatus(false);
+      setPaymentState((prev) => (prev === 'Verifying' ? 'PendingVerification' : prev));
+      setStatusNote(
+        (prev) =>
+          prev ||
+          'Verification is taking longer than expected. If you have completed the payment, tap Check Status Again.'
+      );
+    }, 22000);
+    return () => clearTimeout(timer);
+  }, [paymentState]);
+
+  // Unified, bounded, retry-safe payment verification check
+  const requestVerificationCheck = async (options?: {
+    skipPreCheck?: boolean;
+    overrideDocId?: string | null;
+    overrideOrderId?: string;
+  }) => {
+    const activePayDocId = options?.overrideDocId !== undefined ? options.overrideDocId : paymentDocId;
+    const activeOrderId = options?.overrideOrderId || latestOrderIdRef.current || generatedOrderId;
+
+    if (!activePayDocId && !activeOrderId) return;
+    if (isVerifyingRequestRef.current || confirmedOrderRef.current) return;
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setPaymentState('Failed');
+      setStatusNote('No internet connection detected. Please reconnect and tap Retry Verification.');
+      return;
+    }
+
+    isVerifyingRequestRef.current = true;
+    clientTimedOutRef.current = false;
+    setIsCheckingStatus(true);
+    setPaymentState('Verifying');
+    setStatusNote('');
+
+    const controller = new AbortController();
+    verifyAbortRef.current = controller;
+    const abortTimer = setTimeout(() => controller.abort(), 18000);
+
+    try {
+      // 1. Check Firestore directly first (fast path for already-paid orders — zero duplicates)
+      if (!options?.skipPreCheck) {
+        if (activeOrderId) {
+          try {
+            const orderSnap = await withClientTimeout(
+              getDoc(doc(db, 'orders', activeOrderId)),
+              5000,
+              'Order lookup'
+            );
+            if (orderSnap.exists()) {
+              const orderData = orderSnap.data();
+              if (isConfirmedPaymentStatus(orderData.paymentStatus)) {
+                confirmOrderOnce(
+                  orderData.artCode || orderData.orderId || activeOrderId,
+                  typeof orderData.amount === 'number' ? orderData.amount : undefined
+                );
+                return;
+              }
+              if (isFailedPaymentStatus(orderData.paymentStatus)) {
+                setPaymentState('Failed');
+                setStatusNote('Payment verification failed. Please check your UTR or retry.');
+                return;
+              }
+            }
+          } catch (_) {
+            // Continue to backend endpoint if client Firestore read failed
+          }
+        }
+
+        if (activePayDocId) {
+          try {
+            const paySnap = await withClientTimeout(
+              getDoc(doc(db, 'payments', activePayDocId)),
+              5000,
+              'Payment lookup'
+            );
+            if (paySnap.exists()) {
+              const pData = paySnap.data();
+              if (isConfirmedPaymentStatus(pData.verificationStatus) || isConfirmedPaymentStatus(pData.paymentStatus)) {
+                confirmOrderOnce(
+                  pData.artCode || pData.orderId || activeOrderId,
+                  typeof pData.amount === 'number' ? pData.amount : undefined
+                );
+                return;
+              }
+              if (isFailedPaymentStatus(pData.verificationStatus) || isFailedPaymentStatus(pData.paymentStatus)) {
+                setPaymentState('Failed');
+                setStatusNote(pData.verificationNote || 'Payment verification failed. Please retry or check your UTR.');
+                return;
+              }
+            }
+          } catch (_) {
+            // Continue to backend endpoint if client Firestore read failed
+          }
+        }
+      }
+
+      // 2. Call authoritative backend verification endpoint with AbortController timeout
+      const res = await fetch('/api/verify-payment-now', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentDocId: activePayDocId || undefined, orderId: activeOrderId || undefined }),
+        signal: controller.signal
+      });
+
+      let payload: any = null;
+      try {
+        payload = await res.json();
+      } catch {
+        payload = null;
+      }
+
+      if (confirmedOrderRef.current) return;
+
+      if (!res.ok) {
+        if (res.status === 504) {
+          clientTimedOutRef.current = true;
+          setPaymentState('PendingVerification');
+          setStatusNote(
+            payload?.message ||
+              'Verification timed out. If payment was completed, please tap Check Status Again.'
+          );
+        } else {
+          setPaymentState('Failed');
+          setStatusNote(
+            payload?.error ||
+              payload?.message ||
+              `Verification service returned an error (${res.status}). Please retry safely.`
+          );
+        }
+        return;
+      }
+
+      const resultStatus = String(payload?.status || '').trim().toLowerCase();
+
+      if (resultStatus === 'confirmed' || isConfirmedPaymentStatus(payload?.paymentStatus)) {
+        confirmOrderOnce(
+          payload?.orderId || activeOrderId,
+          typeof payload?.amount === 'number' ? payload.amount : undefined
+        );
+        return;
+      }
+
+      if (resultStatus === 'failed') {
+        setPaymentState('Failed');
+        setStatusNote(
+          payload?.message || 'Payment verification failed. Please check your 12-digit UTR and retry.'
+        );
+        return;
+      }
+
+      // Never treat pending or timeout as paid — stop spinner & allow safe retry
+      if (payload?.timedOut) {
+        clientTimedOutRef.current = true;
+      }
+      setPaymentState('PendingVerification');
+      setStatusNote(
+        payload?.message ||
+          'Payment confirmation has not arrived yet. Please tap Check Status Again in a moment.'
+      );
+    } catch (err: any) {
+      if (confirmedOrderRef.current) return;
+
+      if (err?.name === 'AbortError') {
+        clientTimedOutRef.current = true;
+        setPaymentState('PendingVerification');
+        setStatusNote(
+          'Verification check timed out. If you completed the payment, please tap Check Status Again.'
+        );
+      } else {
+        setPaymentState('Failed');
+        setStatusNote(
+          'Unable to reach the verification server. Please check your internet connection and tap Retry Verification.'
+        );
+      }
+    } finally {
+      clearTimeout(abortTimer);
+      verifyAbortRef.current = null;
+      isVerifyingRequestRef.current = false;
+      setIsCheckingStatus(false);
+    }
+  };
+
   // STEP 5: Visibility change handler when user returns from UPI app
   useEffect(() => {
     const handleVisibilityChange = async () => {
       if (
         document.visibilityState !== 'visible' ||
         !paymentDocId ||
+        confirmedOrderRef.current ||
         (paymentState !== 'PAYMENT_PENDING' && paymentState !== 'idle')
       ) {
         return;
       }
 
-      try {
-        // Read latest status first so we NEVER overwrite an already-confirmed payment back to 'Verifying'
-        const snap = await getDoc(doc(db, 'payments', paymentDocId));
-        if (snap.exists()) {
-          const data = snap.data();
-          const vStatus = data.verificationStatus;
-          const pStatus = data.paymentStatus;
-          const docOrderId = data.artCode || data.orderId || latestOrderIdRef.current;
-          const docAmount = typeof data.amount === 'number' ? data.amount : undefined;
-
-          if (isConfirmedPaymentStatus(vStatus) || isConfirmedPaymentStatus(pStatus)) {
-            confirmOrderOnce(docOrderId, docAmount);
-            return;
-          }
-          if (isFailedPaymentStatus(vStatus) || isFailedPaymentStatus(pStatus)) {
-            setPaymentState('Failed');
-            return;
-          }
-        }
-
-        // Also check the order document directly before setting Verifying
-        if (latestOrderIdRef.current) {
-          const orderSnap = await getDoc(doc(db, 'orders', latestOrderIdRef.current));
-          if (orderSnap.exists()) {
-            const orderData = orderSnap.data();
-            if (isConfirmedPaymentStatus(orderData.paymentStatus)) {
-              confirmOrderOnce(
-                orderData.artCode || orderData.orderId || latestOrderIdRef.current,
-                typeof orderData.amount === 'number' ? orderData.amount : undefined
-              );
-              return;
-            }
-          }
-        }
-
-        setPaymentState('Verifying');
-        await updateDoc(doc(db, 'payments', paymentDocId), {
-          verificationStatus: 'Verifying',
-          paymentStatus: 'PAYMENT_PENDING'
-        });
-
-        // Trigger on-demand backend verification check
-        fetch('/api/verify-payment-now', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ paymentDocId, orderId: generatedOrderId })
-        }).catch(() => {});
-      } catch (err) {
-        console.error('Visibility payment check failed:', err);
-      }
+      await requestVerificationCheck();
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [paymentState, paymentDocId, generatedArtCode, generatedOrderId]);
+  }, [paymentState, paymentDocId, generatedOrderId]);
 
   // STEP 1 & 3: Create Payment Session & Launch UPI
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -569,13 +787,25 @@ export default function Contact() {
   // STEP 5: Manual UTR Verification
   const handleManualSubmit = async () => {
     const cleanUtr = manualUTR.replace(/\D/g, '').trim();
-    if (cleanUtr.length < 6 || !paymentDocId || utrSubmitting) return;
+    if (cleanUtr.length < 6 || !paymentDocId || utrSubmitting || isVerifyingRequestRef.current) return;
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setPaymentState('Failed');
+      setStatusNote('No internet connection detected. Please reconnect and try submitting your UTR again.');
+      return;
+    }
+
     setUtrSubmitting(true);
     setStatusNote('');
+    clientTimedOutRef.current = false;
 
     try {
-      // Check current status first so we never downgrade an already-confirmed payment
-      const snap = await getDoc(doc(db, 'payments', paymentDocId));
+      // Check current status first so we never downgrade or duplicate an already-confirmed payment
+      const snap = await withClientTimeout(
+        getDoc(doc(db, 'payments', paymentDocId)),
+        6000,
+        'Read payment status'
+      );
       if (snap.exists()) {
         const current = snap.data();
         if (isConfirmedPaymentStatus(current.verificationStatus) || isConfirmedPaymentStatus(current.paymentStatus)) {
@@ -588,17 +818,14 @@ export default function Contact() {
       }
 
       const currentPay = snap.exists() ? snap.data() : null;
-      await updateDoc(doc(db, 'payments', paymentDocId), {
-        verificationStatus: 'Verifying',
-        paymentStatus: 'PAYMENT_PENDING',
-        manualUTR: cleanUtr
-      });
-
-      // Record order for manual admin verification ONLY once a valid UTR is submitted,
-      // and never downgrade an order already marked Paid/Verified by the backend.
       const targetOrderId = String(currentPay?.orderId || generatedOrderId || '').trim();
+
       if (targetOrderId) {
-        const existingOrderSnap = await getDoc(doc(db, 'orders', targetOrderId));
+        const existingOrderSnap = await withClientTimeout(
+          getDoc(doc(db, 'orders', targetOrderId)),
+          6000,
+          'Read order status'
+        );
         const existingOrderStatus = existingOrderSnap.exists()
           ? existingOrderSnap.data()?.paymentStatus
           : null;
@@ -611,45 +838,59 @@ export default function Contact() {
         }
         const payForm = currentPay?.formData || {};
         const refUrl = currentPay?.referencePhotoUrl || payForm.referencePhotoUrl;
-        await setDoc(
-          doc(db, 'orders', targetOrderId),
-          {
-            orderId: targetOrderId,
-            artCode: currentPay?.artCode || generatedArtCode || targetOrderId,
-            paymentId: currentPay?.paymentId || paymentDocId,
-            userId: payForm.userId || (user ? user.uid : 'guest'),
-            name: payForm.name || formData.name || 'Customer',
-            email: String(payForm.email || formData.email || '').toLowerCase(),
-            phone: payForm.phone || formData.phone || '',
-            medium: payForm.category || formData.category || 'Custom Artwork',
-            subject: payForm.category || formData.category || 'Custom Artwork',
-            size: payForm.size || formData.size || '',
-            message: payForm.message || formData.message || '',
-            amount: typeof currentPay?.amount === 'number' ? currentPay.amount : paymentAmount,
-            manualUTR: cleanUtr,
-            paymentStatus: 'Pending Verification',
-            status: 'Pending Verification',
-            createdAt: currentPay?.timestamp || Date.now(),
-            ...(refUrl ? { referencePhotoUrl: refUrl } : {})
-          },
-          { merge: true }
+        await withClientTimeout(
+          setDoc(
+            doc(db, 'orders', targetOrderId),
+            {
+              orderId: targetOrderId,
+              artCode: currentPay?.artCode || generatedArtCode || targetOrderId,
+              paymentId: currentPay?.paymentId || paymentDocId,
+              userId: payForm.userId || (user ? user.uid : 'guest'),
+              name: payForm.name || formData.name || 'Customer',
+              email: String(payForm.email || formData.email || '').toLowerCase(),
+              phone: payForm.phone || formData.phone || '',
+              medium: payForm.category || formData.category || 'Custom Artwork',
+              subject: payForm.category || formData.category || 'Custom Artwork',
+              size: payForm.size || formData.size || '',
+              message: payForm.message || formData.message || '',
+              amount: typeof currentPay?.amount === 'number' ? currentPay.amount : paymentAmount,
+              manualUTR: cleanUtr,
+              paymentStatus: 'Pending Verification',
+              status: 'Pending Verification',
+              createdAt: currentPay?.timestamp || Date.now(),
+              ...(refUrl ? { referencePhotoUrl: refUrl } : {})
+            },
+            { merge: true }
+          ),
+          6000,
+          'Save verification order'
         );
       }
 
-      setPaymentState('Verifying');
+      await withClientTimeout(
+        updateDoc(doc(db, 'payments', paymentDocId), {
+          verificationStatus: 'Verifying',
+          paymentStatus: 'PAYMENT_PENDING',
+          manualUTR: cleanUtr
+        }),
+        6000,
+        'Save UTR'
+      );
 
-      // Trigger immediate verification check on backend (do NOT assume success before backend confirms)
-      const res = await fetch('/api/verify-payment-now', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ paymentDocId, orderId: generatedOrderId })
+      // Run bounded backend verification (always resolves to confirmed, pending, or failed)
+      await requestVerificationCheck({
+        skipPreCheck: true,
+        overrideDocId: paymentDocId,
+        overrideOrderId: targetOrderId
       });
-      if (!res.ok) {
-        setStatusNote('Verification scan could not be started right now. Please wait a moment and try again.');
-      }
-    } catch (e) {
-      console.error(e);
-      setStatusNote("Could not submit UTR. Please check your connection and try again.");
+    } catch (e: any) {
+      console.error('Manual UTR verification error:', e);
+      const isTimeout = String(e?.message || '').toLowerCase().includes('timed out');
+      setStatusNote(
+        isTimeout
+          ? 'Saving your UTR timed out. Please check your connection and try again.'
+          : 'Could not submit UTR. Please check your connection and try again.'
+      );
       setPaymentState('Failed');
     } finally {
       setUtrSubmitting(false);
@@ -670,20 +911,23 @@ export default function Contact() {
   };
 
   const handleCancelPayment = () => {
-    if (paymentState !== 'Verifying' && paymentState !== 'Paid' && paymentState !== 'Order Confirmed') {
-      const cancellingPayId = paymentDocId;
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-      setShowPaymentModal(false);
-      setStatus('idle');
-      setPaymentDocId(null);
-      setPaymentState('PAYMENT_PENDING');
-      if (cancellingPayId) {
-        updateDoc(doc(db, 'payments', cancellingPayId), {
-          verificationStatus: 'Cancelled',
-          paymentStatus: 'PAYMENT_CANCELLED',
-          verificationNote: 'Cancelled by customer before payment'
-        }).catch(() => {});
-      }
+    if (isCheckingStatus || paymentState === 'Paid' || paymentState === 'Order Confirmed') return;
+    verifyAbortRef.current?.abort();
+    isVerifyingRequestRef.current = false;
+    clientTimedOutRef.current = false;
+    const cancellingPayId = paymentDocId;
+    const wasPendingVerification = paymentState === 'PendingVerification';
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    setShowPaymentModal(false);
+    setStatus('idle');
+    setPaymentDocId(null);
+    setPaymentState('PAYMENT_PENDING');
+    if (cancellingPayId && !wasPendingVerification) {
+      updateDoc(doc(db, 'payments', cancellingPayId), {
+        verificationStatus: 'Cancelled',
+        paymentStatus: 'PAYMENT_CANCELLED',
+        verificationNote: 'Cancelled by customer before payment'
+      }).catch(() => {});
     }
   };
 
@@ -848,10 +1092,10 @@ export default function Contact() {
                         <button
                           type="button"
                           onClick={handleManualSubmit}
-                          disabled={utrSubmitting || manualUTR.trim().length < 6}
+                          disabled={utrSubmitting || isCheckingStatus || manualUTR.trim().length < 6}
                           className="bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] font-semibold uppercase tracking-[0.12em] px-4 py-2.5 text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer"
                         >
-                          {utrSubmitting ? <RefreshCw size={12} className="animate-spin" /> : null}
+                          {(utrSubmitting || isCheckingStatus) ? <RefreshCw size={12} className="animate-spin" /> : null}
                           Verify
                         </button>
                       </div>
@@ -869,8 +1113,33 @@ export default function Contact() {
                       Verifying your payment...
                     </p>
                     <p className="text-[11px] text-[#A6A39A] leading-relaxed">
-                      Confirming transaction status with the backend. Please keep this screen open.
+                      Confirming transaction status with the backend. This usually takes a few seconds.
                     </p>
+                  </div>
+                )}
+
+                {paymentState === 'PendingVerification' && (
+                  <div className="p-4 bg-[#C85A32]/10 border border-[#C85A32]/40 space-y-3 text-left">
+                    <div className="flex items-start gap-3">
+                      <AlertCircle className="text-[#C85A32] shrink-0 mt-0.5" size={18} />
+                      <div className="space-y-1">
+                        <p className="text-xs font-semibold text-[#E9E3D5] uppercase tracking-[0.12em]">
+                          PAYMENT VERIFICATION PENDING
+                        </p>
+                        <p className="text-[11px] text-[#A6A39A] leading-relaxed">
+                          {statusNote || 'Payment confirmation has not arrived yet. If you have completed the payment, you can safely check status again.'}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isCheckingStatus}
+                      onClick={() => requestVerificationCheck()}
+                      className="w-full py-2.5 px-4 bg-[#191917] hover:bg-[#C85A32] border border-[#C85A32]/50 text-[#F2EFE6] text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                    >
+                      <RefreshCw size={13} className={isCheckingStatus ? 'animate-spin' : ''} />
+                      <span>Check Status Again</span>
+                    </button>
                   </div>
                 )}
 
@@ -887,14 +1156,27 @@ export default function Contact() {
                 )}
 
                 {paymentState === 'Failed' && (
-                  <div className="p-4 bg-red-500/10 border border-red-500/30 flex items-start gap-3 text-left">
-                    <AlertCircle className="text-red-400 shrink-0 mt-0.5" size={18} />
-                    <div className="space-y-1">
-                      <p className="text-xs font-semibold text-red-400">Payment Pending Verification</p>
-                      <p className="text-[11px] text-[#A6A39A]">
-                        {statusNote || 'If payment was made, enter the 12-digit UTR above or tap Pay with UPI to retry.'}
-                      </p>
+                  <div className="p-4 bg-red-500/10 border border-red-500/30 space-y-3 text-left">
+                    <div className="flex items-start gap-3">
+                      <AlertCircle className="text-red-400 shrink-0 mt-0.5" size={18} />
+                      <div className="space-y-1">
+                        <p className="text-xs font-semibold text-red-400 uppercase tracking-[0.12em]">
+                          Verification Could Not Complete
+                        </p>
+                        <p className="text-[11px] text-[#A6A39A] leading-relaxed">
+                          {statusNote || 'If payment was made, enter the 12-digit UTR above or tap Retry Verification.'}
+                        </p>
+                      </div>
                     </div>
+                    <button
+                      type="button"
+                      disabled={isCheckingStatus}
+                      onClick={() => requestVerificationCheck()}
+                      className="w-full py-2.5 px-4 bg-[#191917] hover:border-red-400 border border-red-500/40 text-[#F2EFE6] text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                    >
+                      <RefreshCw size={13} className={isCheckingStatus ? 'animate-spin' : ''} />
+                      <span>Retry Verification</span>
+                    </button>
                   </div>
                 )}
 
@@ -914,7 +1196,7 @@ export default function Contact() {
                 <button
                   type="button"
                   onClick={handleCancelPayment}
-                  className={`text-[#A6A39A] text-xs hover:text-[#F2EFE6] transition-colors cursor-pointer ${['Verifying', 'Paid', 'Order Confirmed'].includes(paymentState) ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''}`}
+                  className={`text-[#A6A39A] text-xs hover:text-[#F2EFE6] transition-colors cursor-pointer ${isCheckingStatus || ['Paid', 'Order Confirmed'].includes(paymentState) ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''}`}
                 >
                   Cancel &amp; Return
                 </button>
