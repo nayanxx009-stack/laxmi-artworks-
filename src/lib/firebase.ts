@@ -6,10 +6,16 @@ import {
   memoryLocalCache,
   doc,
   getDocFromServer,
+  setLogLevel,
 } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import { getMessaging, isSupported } from 'firebase/messaging';
 import firebaseConfig from '../../firebase-applet-config.json';
+
+// Suppress harmless Firestore SDK internal warnings such as "BloomFilterError: Invalid hash count: 0"
+// (the SDK automatically discards invalid existence filters and falls back to a full re-query).
+// Real Firestore errors (permission-denied, unavailable, quota-exceeded, etc.) still surface at 'error' level.
+setLogLevel('error');
 
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
