@@ -1,6 +1,7 @@
 import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { useSiteConfig } from '../lib/SiteContext';
 
 export default function Hero() {
@@ -76,19 +77,19 @@ export default function Hero() {
             transition={{ duration: 0.7, delay: 0.28 }}
             className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center"
           >
-            <a
-              href="#gallery"
+            <Link
+              to="/portfolio"
               className="group px-8 py-4 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-xs font-semibold uppercase tracking-[0.18em] transition-colors flex items-center justify-center gap-3"
             >
               <span>View Portfolio</span>
               <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
-            </a>
-            <a
-              href="#contact"
+            </Link>
+            <Link
+              to="/commission"
               className="px-8 py-4 border border-[#F3EEE3]/40 hover:border-[#F3EEE3] hover:bg-[#F3EEE3] text-[#F3EEE3] hover:text-[#111111] text-xs font-semibold uppercase tracking-[0.18em] transition-colors flex items-center justify-center"
             >
-              Commission Inquiry
-            </a>
+              Commission Artwork
+            </Link>
           </motion.div>
         </div>
       </div>

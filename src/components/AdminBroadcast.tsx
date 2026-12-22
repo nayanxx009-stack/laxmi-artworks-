@@ -685,17 +685,17 @@ ${JSON.stringify(reportData, null, 2)}
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       {/* Top Navigation & Stats Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-neutral-900 border border-white/10 p-6 rounded-3xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#191919] border border-[#292929] p-6 rounded-3xl">
         <div>
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
+            <div className="p-2.5 rounded-2xl bg-[#D9541E]/10 text-[#D9541E] border border-[#D9541E]/20">
               <Activity size={24} />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
+              <h2 className="text-xl font-bold text-[#F5F2EC] flex items-center gap-2">
                 FCM Delivery Diagnostics & Broadcast
               </h2>
-              <p className="text-xs text-neutral-400 mt-0.5">
+              <p className="text-xs text-[#A5A5A5] mt-0.5">
                 Real-time runtime verification of Service Worker delivery, Admin SDK, and Chrome Android push channels.
               </p>
             </div>
@@ -704,14 +704,14 @@ ${JSON.stringify(reportData, null, 2)}
 
         {/* Tab Toggle & Stats */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex p-1 bg-black/40 border border-white/10 rounded-2xl">
+          <div className="flex p-1 bg-[#111111]/40 border border-[#292929] rounded-2xl">
             <button
               id="tab-diagnostics"
               onClick={() => setActiveTab('diagnostics')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                 activeTab === 'diagnostics' 
-                  ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20' 
-                  : 'text-neutral-400 hover:text-white'
+                  ? 'bg-[#D9541E] text-[#F5F2EC] shadow-lg shadow-[#D9541E]/20' 
+                  : 'text-[#A5A5A5] hover:text-[#F5F2EC]'
               }`}
             >
               <Wrench size={14} /> Live Diagnostics
@@ -721,20 +721,20 @@ ${JSON.stringify(reportData, null, 2)}
               onClick={() => setActiveTab('broadcast')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                 activeTab === 'broadcast' 
-                  ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20' 
-                  : 'text-neutral-400 hover:text-white'
+                  ? 'bg-[#D9541E] text-[#F5F2EC] shadow-lg shadow-[#D9541E]/20' 
+                  : 'text-[#A5A5A5] hover:text-[#F5F2EC]'
               }`}
             >
               <Bell size={14} /> Send Broadcast
             </button>
           </div>
 
-          <div className="flex items-center gap-3 bg-black/40 border border-white/5 px-4 py-2.5 rounded-2xl">
-            <Smartphone size={16} className="text-amber-500" />
+          <div className="flex items-center gap-3 bg-[#111111]/40 border border-[#292929] px-4 py-2.5 rounded-2xl">
+            <Smartphone size={16} className="text-[#D9541E]" />
             <div>
-              <span className="text-[9px] uppercase tracking-wider text-neutral-500 font-bold block">Subscribed</span>
-              <div className="text-xs font-bold text-neutral-200 flex items-center gap-1.5">
-                {loadingStats ? <RefreshCw className="animate-spin text-amber-500" size={10} /> : tokenCount} devices
+              <span className="text-[9px] uppercase tracking-wider text-[#A5A5A5] font-bold block">Subscribed</span>
+              <div className="text-xs font-bold text-[#F5F2EC] flex items-center gap-1.5">
+                {loadingStats ? <RefreshCw className="animate-spin text-[#D9541E]" size={10} /> : tokenCount} devices
               </div>
             </div>
           </div>
@@ -746,7 +746,7 @@ ${JSON.stringify(reportData, null, 2)}
         <div className="space-y-6 animate-in fade-in">
           
           {/* Action Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-neutral-900 border border-white/10 p-4 rounded-2xl">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#191919] border border-[#292929] p-4 rounded-2xl">
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Immediate Probe Button */}
               <button
@@ -754,7 +754,7 @@ ${JSON.stringify(reportData, null, 2)}
                 type="button"
                 onClick={() => handleRunDeliveryDiagnostic('immediate')}
                 disabled={probeSending || diagRunning || countdown !== null}
-                className="px-5 py-2.5 rounded-xl bg-amber-500 text-black font-bold text-xs hover:bg-amber-400 transition-all flex items-center gap-2 shadow-lg shadow-amber-500/20 disabled:opacity-50"
+                className="px-5 py-2.5 rounded-xl bg-[#D9541E] text-[#F5F2EC] font-bold text-xs hover:bg-[#c04717] transition-all flex items-center gap-2 shadow-lg shadow-[#D9541E]/20 disabled:opacity-50"
                 title="Dispatches a real push notification to your device via backend Firebase Admin SDK immediately"
               >
                 {probeSending ? <RefreshCw className="animate-spin" size={14} /> : <Zap size={14} />}
@@ -767,7 +767,7 @@ ${JSON.stringify(reportData, null, 2)}
                 type="button"
                 onClick={() => startDelayedProbe(5)}
                 disabled={probeSending || diagRunning || countdown !== null}
-                className="px-4 py-2.5 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-300 hover:bg-purple-500/20 text-xs font-bold transition-all flex items-center gap-2 disabled:opacity-50"
+                className="px-4 py-2.5 rounded-xl bg-[#D9541E]/10 border border-[#D9541E]/30 text-[#F3EEE3] hover:bg-[#D9541E]/10 text-xs font-bold transition-all flex items-center gap-2 disabled:opacity-50"
                 title="Counts down 5 seconds so you can switch tabs or minimize the browser to test true background delivery"
               >
                 {countdown !== null ? <Clock className="animate-spin" size={14} /> : <Clock size={14} />}
@@ -779,10 +779,10 @@ ${JSON.stringify(reportData, null, 2)}
                 id="btn-ping-sw"
                 type="button"
                 onClick={pingServiceWorker}
-                className="px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-neutral-300 hover:text-white hover:bg-white/10 text-xs font-bold transition-all flex items-center gap-1.5"
+                className="px-3.5 py-2.5 rounded-xl bg-[#F3EEE3]/5 border border-[#292929] text-[#F3EEE3] hover:text-[#F5F2EC] hover:bg-[#F3EEE3]/10 text-xs font-bold transition-all flex items-center gap-1.5"
                 title="Ping Service Worker controller directly"
               >
-                <Wifi size={14} className={swPingStatus?.active ? 'text-green-400' : 'text-neutral-400'} />
+                <Wifi size={14} className={swPingStatus?.active ? 'text-green-400' : 'text-[#A5A5A5]'} />
                 Ping SW
               </button>
 
@@ -790,7 +790,7 @@ ${JSON.stringify(reportData, null, 2)}
                 id="btn-test-sw-notification"
                 type="button"
                 onClick={testSWDirectNotification}
-                className="px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-neutral-300 hover:text-white hover:bg-white/10 text-xs font-bold transition-all flex items-center gap-1.5"
+                className="px-3.5 py-2.5 rounded-xl bg-[#F3EEE3]/5 border border-[#292929] text-[#F3EEE3] hover:text-[#F5F2EC] hover:bg-[#F3EEE3]/10 text-xs font-bold transition-all flex items-center gap-1.5"
                 title="Test native browser notification display directly from Service Worker context"
               >
                 <Monitor size={14} />
@@ -802,7 +802,7 @@ ${JSON.stringify(reportData, null, 2)}
                 type="button"
                 onClick={handleRegenerateToken}
                 disabled={regeneratingToken || probeSending}
-                className="px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-neutral-300 hover:text-white hover:bg-white/10 text-xs font-bold transition-all flex items-center gap-1.5 disabled:opacity-50"
+                className="px-3.5 py-2.5 rounded-xl bg-[#F3EEE3]/5 border border-[#292929] text-[#F3EEE3] hover:text-[#F5F2EC] hover:bg-[#F3EEE3]/10 text-xs font-bold transition-all flex items-center gap-1.5 disabled:opacity-50"
               >
                 {regeneratingToken ? <RefreshCw className="animate-spin" size={14} /> : <RotateCcw size={14} />}
                 {regeneratingToken ? 'Regenerating...' : 'Regenerate Token'}
@@ -815,17 +815,17 @@ ${JSON.stringify(reportData, null, 2)}
                 type="button"
                 onClick={refreshDiagnostics}
                 disabled={diagRunning}
-                className="p-2.5 rounded-xl bg-black/40 border border-white/10 text-neutral-400 hover:text-amber-400 transition-colors"
+                className="p-2.5 rounded-xl bg-[#111111]/40 border border-[#292929] text-[#A5A5A5] hover:text-[#D9541E] transition-colors"
                 title="Refresh Status"
               >
-                <RefreshCw size={14} className={diagRunning ? 'animate-spin text-amber-500' : ''} />
+                <RefreshCw size={14} className={diagRunning ? 'animate-spin text-[#D9541E]' : ''} />
               </button>
 
               <button
                 id="btn-copy-report"
                 type="button"
                 onClick={handleCopyDiagnosticReport}
-                className="px-4 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 text-xs font-bold transition-all flex items-center gap-1.5"
+                className="px-4 py-2.5 rounded-xl bg-[#D9541E]/10 border border-[#D9541E]/30 text-[#D9541E] hover:bg-[#D9541E]/20 text-xs font-bold transition-all flex items-center gap-1.5"
               >
                 {copiedReport ? <Check size={14} className="text-green-400" /> : <Copy size={14} />}
                 {copiedReport ? 'Report Copied!' : 'COPY DIAGNOSTIC REPORT'}
@@ -835,36 +835,36 @@ ${JSON.stringify(reportData, null, 2)}
 
           {/* Countdown Banner if active */}
           {countdown !== null && (
-            <div className="p-4 bg-purple-500/10 border border-purple-500/30 rounded-2xl flex items-center justify-between text-purple-300 animate-pulse">
+            <div className="p-4 bg-[#D9541E]/10 border border-[#D9541E]/30 rounded-2xl flex items-center justify-between text-[#F3EEE3] animate-pulse">
               <div className="flex items-center gap-3">
-                <Clock size={20} className="shrink-0 text-purple-400" />
+                <Clock size={20} className="shrink-0 text-[#F3EEE3]" />
                 <div>
-                  <h4 className="font-bold text-sm text-white">Background Probe Countdown Active: {countdown}s</h4>
-                  <p className="text-xs text-purple-200/80">Switch to another tab or minimize this browser window right now. The probe will fire in {countdown} seconds.</p>
+                  <h4 className="font-bold text-sm text-[#F5F2EC]">Background Probe Countdown Active: {countdown}s</h4>
+                  <p className="text-xs text-[#A5A5A5]">Switch to another tab or minimize this browser window right now. The probe will fire in {countdown} seconds.</p>
                 </div>
               </div>
-              <span className="text-2xl font-mono font-bold text-purple-400">{countdown}</span>
+              <span className="text-2xl font-mono font-bold text-[#F3EEE3]">{countdown}</span>
             </div>
           )}
 
           {/* Real-time Delivery Status Board (All 6 Stages) */}
-          <div className="bg-neutral-900 border border-white/10 p-6 rounded-3xl space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-white/5 pb-3 gap-2">
+          <div className="bg-[#191919] border border-[#292929] p-6 rounded-3xl space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#292929] pb-3 gap-2">
               <div className="flex items-center gap-2">
-                <Radio className="text-amber-400 animate-pulse" size={16} />
-                <h3 className="text-sm font-bold text-white">
+                <Radio className="text-[#D9541E] animate-pulse" size={16} />
+                <h3 className="text-sm font-bold text-[#F5F2EC]">
                   Runtime Probe Lifecycle (Real End-to-End Verification)
                 </h3>
               </div>
               <div className="flex items-center gap-3 text-[11px] font-mono">
-                <span className="text-neutral-400">
-                  Mode: <strong className="text-amber-400">{activeDiag?.testMode || 'None'}</strong>
+                <span className="text-[#A5A5A5]">
+                  Mode: <strong className="text-[#D9541E]">{activeDiag?.testMode || 'None'}</strong>
                 </span>
-                <span className="text-neutral-400">
-                  Tab: <strong className={activeDiag?.tabVisibilityAtTrigger === 'visible' ? 'text-blue-400' : 'text-purple-400'}>{activeDiag?.tabVisibilityAtTrigger || (typeof document !== 'undefined' ? document.visibilityState : 'visible')}</strong>
+                <span className="text-[#A5A5A5]">
+                  Tab: <strong className={activeDiag?.tabVisibilityAtTrigger === 'visible' ? 'text-[#F3EEE3]' : 'text-[#F3EEE3]'}>{activeDiag?.tabVisibilityAtTrigger || (typeof document !== 'undefined' ? document.visibilityState : 'visible')}</strong>
                 </span>
-                <span className="text-neutral-400">
-                  ID: <strong className="text-amber-400">{activeDiag?.diagnosticId || 'Awaiting Probe'}</strong>
+                <span className="text-[#A5A5A5]">
+                  ID: <strong className="text-[#D9541E]">{activeDiag?.diagnosticId || 'Awaiting Probe'}</strong>
                 </span>
               </div>
             </div>
@@ -875,12 +875,12 @@ ${JSON.stringify(reportData, null, 2)}
               {/* STAGE 1: Backend API Request Accepted */}
               <div className={`p-4 rounded-2xl border transition-all ${
                 !activeDiag 
-                  ? 'bg-black/30 border-white/5 text-neutral-500'
+                  ? 'bg-[#111111]/30 border-[#292929] text-[#A5A5A5]'
                   : activeDiag.backendStatus === 'REQUEST_ACCEPTED'
                     ? 'bg-green-500/10 border-green-500/30 text-green-400'
                     : activeDiag.backendStatus === 'REQUEST_FAILED'
                       ? 'bg-red-500/10 border-red-500/30 text-red-400'
-                      : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                      : 'bg-[#D9541E]/10 border-[#D9541E]/30 text-[#F3EEE3]'
               }`}>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] uppercase font-bold tracking-wider opacity-75">STAGE 1: Backend API</span>
@@ -890,7 +890,7 @@ ${JSON.stringify(reportData, null, 2)}
                 <div className="text-xs font-bold uppercase tracking-wider">
                   {activeDiag?.backendStatus === 'REQUEST_ACCEPTED' ? 'PASS — REQUEST ACCEPTED' : activeDiag?.backendStatus || 'Awaiting Probe'}
                 </div>
-                <p className="text-[11px] mt-1.5 text-neutral-300 leading-relaxed">
+                <p className="text-[11px] mt-1.5 text-[#F3EEE3] leading-relaxed">
                   {activeDiag?.backendStatus === 'REQUEST_ACCEPTED' 
                     ? `POST /api/send-push accepted by Express backend at ${activeDiag.triggeredAt}.` 
                     : activeDiag?.backendStatus === 'REQUEST_FAILED'
@@ -902,12 +902,12 @@ ${JSON.stringify(reportData, null, 2)}
               {/* STAGE 2: FCM Message Sent to Selected Target */}
               <div className={`p-4 rounded-2xl border transition-all ${
                 !activeDiag 
-                  ? 'bg-black/30 border-white/5 text-neutral-500'
+                  ? 'bg-[#111111]/30 border-[#292929] text-[#A5A5A5]'
                   : activeDiag.fcmSentToTarget
                     ? 'bg-green-500/10 border-green-500/30 text-green-400'
                     : activeDiag.backendStatus === 'REQUEST_ACCEPTED'
-                      ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
-                      : 'bg-black/30 border-white/5 text-neutral-500'
+                      ? 'bg-[#D9541E]/10 border-[#D9541E]/30 text-[#F3EEE3]'
+                      : 'bg-[#111111]/30 border-[#292929] text-[#A5A5A5]'
               }`}>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] uppercase font-bold tracking-wider opacity-75">STAGE 2: FCM Target Dispatch</span>
@@ -916,7 +916,7 @@ ${JSON.stringify(reportData, null, 2)}
                 <div className="text-xs font-bold uppercase tracking-wider">
                   {activeDiag?.fcmSentToTarget ? 'PASS — FCM MESSAGE SENT' : 'AWAITING_FCM_DISPATCH'}
                 </div>
-                <p className="text-[11px] mt-1.5 text-neutral-300 leading-relaxed">
+                <p className="text-[11px] mt-1.5 text-[#F3EEE3] leading-relaxed">
                   {activeDiag?.fcmSentToTarget 
                     ? `Firebase Admin SDK transmitted message. Message ID: ${activeDiag.firebaseMessageId?.slice(-14) || 'OK'}` 
                     : 'Awaiting FCM Admin SDK multicast or direct send response...'}
@@ -926,14 +926,14 @@ ${JSON.stringify(reportData, null, 2)}
               {/* STAGE 3: Service Worker Receives Background Push Event */}
               <div className={`p-4 rounded-2xl border transition-all ${
                 !activeDiag 
-                  ? 'bg-black/30 border-white/5 text-neutral-500'
+                  ? 'bg-[#111111]/30 border-[#292929] text-[#A5A5A5]'
                   : activeDiag.swReceived
                     ? 'bg-green-500/10 border-green-500/30 text-green-400'
                     : activeDiag.fgReceived
-                      ? 'bg-blue-500/10 border-blue-500/30 text-blue-300'
+                      ? 'bg-[#F3EEE3]/10 border-[#F3EEE3]/25 text-[#F3EEE3]'
                       : activeDiag.fcmSentToTarget
-                        ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
-                        : 'bg-black/30 border-white/5 text-neutral-500'
+                        ? 'bg-[#D9541E]/10 border-[#D9541E]/30 text-[#F3EEE3]'
+                        : 'bg-[#111111]/30 border-[#292929] text-[#A5A5A5]'
               }`}>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] uppercase font-bold tracking-wider opacity-75">STAGE 3: SW Push Event</span>
@@ -947,7 +947,7 @@ ${JSON.stringify(reportData, null, 2)}
                       ? 'DELEGATED (TAB IS FOREGROUND)' 
                       : 'AWAITING_SW_EVENT'}
                 </div>
-                <p className="text-[11px] mt-1.5 text-neutral-300 leading-relaxed">
+                <p className="text-[11px] mt-1.5 text-[#F3EEE3] leading-relaxed">
                   {activeDiag?.swReceived 
                     ? `Raw push event captured by /firebase-messaging-sw.js at ${activeDiag.swReceivedAt}.` 
                     : activeDiag?.fgReceived
@@ -959,16 +959,16 @@ ${JSON.stringify(reportData, null, 2)}
               {/* STAGE 4: Service Worker Displays Browser Notification */}
               <div className={`p-4 rounded-2xl border transition-all ${
                 !activeDiag 
-                  ? 'bg-black/30 border-white/5 text-neutral-500'
+                  ? 'bg-[#111111]/30 border-[#292929] text-[#A5A5A5]'
                   : activeDiag.swShown
                     ? activeDiag.swShownSuccess 
                       ? 'bg-green-500/10 border-green-500/30 text-green-400'
                       : 'bg-red-500/10 border-red-500/30 text-red-400'
                     : activeDiag.fgReceived
-                      ? 'bg-blue-500/10 border-blue-500/30 text-blue-300'
+                      ? 'bg-[#F3EEE3]/10 border-[#F3EEE3]/25 text-[#F3EEE3]'
                       : activeDiag.fcmSentToTarget
-                        ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
-                        : 'bg-black/30 border-white/5 text-neutral-500'
+                        ? 'bg-[#D9541E]/10 border-[#D9541E]/30 text-[#F3EEE3]'
+                        : 'bg-[#111111]/30 border-[#292929] text-[#A5A5A5]'
               }`}>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] uppercase font-bold tracking-wider opacity-75">STAGE 4: Notification Display</span>
@@ -982,7 +982,7 @@ ${JSON.stringify(reportData, null, 2)}
                       ? 'IN-APP (FOREGROUND ACTIVE)'
                       : 'AWAITING_CONFIRMATION'}
                 </div>
-                <p className="text-[11px] mt-1.5 text-neutral-300 leading-relaxed">
+                <p className="text-[11px] mt-1.5 text-[#F3EEE3] leading-relaxed">
                   {activeDiag?.swShown && activeDiag.swShownSuccess
                     ? `self.registration.showNotification() resolved successfully at ${activeDiag.swShownAt}!`
                     : activeDiag?.swShown && !activeDiag.swShownSuccess
@@ -996,10 +996,10 @@ ${JSON.stringify(reportData, null, 2)}
               {/* STAGE 5: Notification Click Received */}
               <div className={`p-4 rounded-2xl border transition-all ${
                 !activeDiag 
-                  ? 'bg-black/30 border-white/5 text-neutral-500'
+                  ? 'bg-[#111111]/30 border-[#292929] text-[#A5A5A5]'
                   : activeDiag.notificationClicked
                     ? 'bg-green-500/10 border-green-500/30 text-green-400'
-                    : 'bg-black/30 border-white/5 text-neutral-500'
+                    : 'bg-[#111111]/30 border-[#292929] text-[#A5A5A5]'
               }`}>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] uppercase font-bold tracking-wider opacity-75">STAGE 5: Notification Click</span>
@@ -1008,7 +1008,7 @@ ${JSON.stringify(reportData, null, 2)}
                 <div className="text-xs font-bold uppercase tracking-wider">
                   {activeDiag?.notificationClicked ? 'PASS — CLICK RECEIVED' : 'AWAITING_USER_CLICK'}
                 </div>
-                <p className="text-[11px] mt-1.5 text-neutral-300 leading-relaxed">
+                <p className="text-[11px] mt-1.5 text-[#F3EEE3] leading-relaxed">
                   {activeDiag?.notificationClicked 
                     ? `Notification click handled at ${activeDiag.notificationClickedAt} (Action: ${activeDiag.clickAction || 'default'}).` 
                     : 'Click the browser/Android notification banner to trigger notificationclick event.'}
@@ -1018,10 +1018,10 @@ ${JSON.stringify(reportData, null, 2)}
               {/* STAGE 6: Correct Production URL Opened */}
               <div className={`p-4 rounded-2xl border transition-all ${
                 !activeDiag 
-                  ? 'bg-black/30 border-white/5 text-neutral-500'
+                  ? 'bg-[#111111]/30 border-[#292929] text-[#A5A5A5]'
                   : activeDiag.targetUrlOpened
                     ? 'bg-green-500/10 border-green-500/30 text-green-400'
-                    : 'bg-black/30 border-white/5 text-neutral-500'
+                    : 'bg-[#111111]/30 border-[#292929] text-[#A5A5A5]'
               }`}>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] uppercase font-bold tracking-wider opacity-75">STAGE 6: URL Navigation</span>
@@ -1030,7 +1030,7 @@ ${JSON.stringify(reportData, null, 2)}
                 <div className="text-xs font-bold uppercase tracking-wider">
                   {activeDiag?.targetUrlOpened ? 'PASS — URL OPENED' : 'AWAITING_NAVIGATION'}
                 </div>
-                <p className="text-[11px] mt-1.5 text-neutral-300 leading-relaxed">
+                <p className="text-[11px] mt-1.5 text-[#F3EEE3] leading-relaxed">
                   {activeDiag?.targetUrlOpened 
                     ? `Window focused/opened with target URL (${activeDiag.openedUrl || '/'}) at ${activeDiag.targetUrlOpenedAt}.` 
                     : 'Service worker focuses or opens client window with deep link payload.'}
@@ -1041,13 +1041,13 @@ ${JSON.stringify(reportData, null, 2)}
 
             {/* Foreground Listener status note */}
             {activeDiag?.fgReceived && (
-              <div className="p-3.5 bg-blue-500/10 border border-blue-500/30 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-blue-300">
+              <div className="p-3.5 bg-[#F3EEE3]/10 border border-[#F3EEE3]/25 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#F3EEE3]">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-blue-400 shrink-0" />
+                  <CheckCircle2 size={16} className="text-[#F3EEE3] shrink-0" />
                   <span className="font-bold">FCM FOREGROUND MESSAGE RECEIVED</span>
-                  <span className="text-blue-300/80">({activeDiag.fgReceivedAt})</span>
+                  <span className="text-[#F3EEE3]/80">({activeDiag.fgReceivedAt})</span>
                 </div>
-                <span className="text-[11px] text-blue-200/70">
+                <span className="text-[11px] text-[#A5A5A5]">
                   Page was in foreground state ({activeDiag.tabVisibilityAtTrigger}). Message intercepted by onMessage listener.
                 </span>
               </div>
@@ -1055,75 +1055,75 @@ ${JSON.stringify(reportData, null, 2)}
           </div>
 
           {/* Core Runtime Parameters Grid */}
-          <div className="bg-neutral-900 border border-white/10 p-6 rounded-3xl space-y-4">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <KeyRound className="text-amber-400" size={16} /> Runtime Environment Parameters
+          <div className="bg-[#191919] border border-[#292929] p-6 rounded-3xl space-y-4">
+            <h3 className="text-sm font-bold text-[#F5F2EC] flex items-center gap-2">
+              <KeyRound className="text-[#D9541E]" size={16} /> Runtime Environment Parameters
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
               
               {/* window.location.origin */}
-              <div className="p-3.5 bg-black/40 border border-white/5 rounded-2xl space-y-1">
-                <span className="text-[10px] uppercase font-bold text-neutral-500 block">window.location.origin</span>
-                <div className="font-mono text-amber-400 break-all font-semibold">
+              <div className="p-3.5 bg-[#111111]/40 border border-[#292929] rounded-2xl space-y-1">
+                <span className="text-[10px] uppercase font-bold text-[#A5A5A5] block">window.location.origin</span>
+                <div className="font-mono text-[#D9541E] break-all font-semibold">
                   {typeof window !== 'undefined' ? window.location.origin : 'N/A'}
                 </div>
               </div>
 
               {/* Notification.permission */}
-              <div className="p-3.5 bg-black/40 border border-white/5 rounded-2xl space-y-1">
-                <span className="text-[10px] uppercase font-bold text-neutral-500 block">Notification.permission</span>
+              <div className="p-3.5 bg-[#111111]/40 border border-[#292929] rounded-2xl space-y-1">
+                <span className="text-[10px] uppercase font-bold text-[#A5A5A5] block">Notification.permission</span>
                 <div className={`font-bold uppercase ${
-                  diagReport?.permission === 'granted' ? 'text-green-400' : 'text-amber-400'
+                  diagReport?.permission === 'granted' ? 'text-green-400' : 'text-[#D9541E]'
                 }`}>
                   {diagReport?.permission || 'unsupported'}
                 </div>
               </div>
 
               {/* Service Worker Scope */}
-              <div className="p-3.5 bg-black/40 border border-white/5 rounded-2xl space-y-1">
-                <span className="text-[10px] uppercase font-bold text-neutral-500 block">SW Registration Scope</span>
-                <div className="font-mono text-neutral-200 break-all">
+              <div className="p-3.5 bg-[#111111]/40 border border-[#292929] rounded-2xl space-y-1">
+                <span className="text-[10px] uppercase font-bold text-[#A5A5A5] block">SW Registration Scope</span>
+                <div className="font-mono text-[#F5F2EC] break-all">
                   {diagReport?.serviceWorkerScope || '/'}
                 </div>
               </div>
 
               {/* SW Controller State */}
-              <div className="p-3.5 bg-black/40 border border-white/5 rounded-2xl space-y-1">
-                <span className="text-[10px] uppercase font-bold text-neutral-500 block">SW Version & Controller</span>
-                <div className="font-mono text-neutral-300 truncate" title={diagReport?.swControllerScriptURL || 'None'}>
+              <div className="p-3.5 bg-[#111111]/40 border border-[#292929] rounded-2xl space-y-1">
+                <span className="text-[10px] uppercase font-bold text-[#A5A5A5] block">SW Version & Controller</span>
+                <div className="font-mono text-[#F3EEE3] truncate" title={diagReport?.swControllerScriptURL || 'None'}>
                   {swPingStatus?.version ? `v${swPingStatus.version} (Active)` : (diagReport?.swControllerScriptURL ? diagReport.swControllerScriptURL.split('/').pop() : 'Active')}
                 </div>
               </div>
 
               {/* Active Script URL */}
-              <div className="p-3.5 bg-black/40 border border-white/5 rounded-2xl space-y-1">
-                <span className="text-[10px] uppercase font-bold text-neutral-500 block">Active SW Script URL</span>
-                <div className="font-mono text-neutral-300 truncate" title={diagReport?.serviceWorkerActiveScriptURL || 'N/A'}>
+              <div className="p-3.5 bg-[#111111]/40 border border-[#292929] rounded-2xl space-y-1">
+                <span className="text-[10px] uppercase font-bold text-[#A5A5A5] block">Active SW Script URL</span>
+                <div className="font-mono text-[#F3EEE3] truncate" title={diagReport?.serviceWorkerActiveScriptURL || 'N/A'}>
                   {diagReport?.serviceWorkerActiveScriptURL || '/firebase-messaging-sw.js'}
                 </div>
               </div>
 
               {/* Firebase Project ID */}
-              <div className="p-3.5 bg-black/40 border border-white/5 rounded-2xl space-y-1">
-                <span className="text-[10px] uppercase font-bold text-neutral-500 block">Firebase Project ID</span>
-                <div className="font-mono text-amber-400 font-semibold">
+              <div className="p-3.5 bg-[#111111]/40 border border-[#292929] rounded-2xl space-y-1">
+                <span className="text-[10px] uppercase font-bold text-[#A5A5A5] block">Firebase Project ID</span>
+                <div className="font-mono text-[#D9541E] font-semibold">
                   {diagReport?.projectId || "laxmi-artworks"}
                 </div>
               </div>
 
               {/* Messaging Sender ID */}
-              <div className="p-3.5 bg-black/40 border border-white/5 rounded-2xl space-y-1">
-                <span className="text-[10px] uppercase font-bold text-neutral-500 block">Messaging Sender ID</span>
-                <div className="font-mono text-neutral-200">
+              <div className="p-3.5 bg-[#111111]/40 border border-[#292929] rounded-2xl space-y-1">
+                <span className="text-[10px] uppercase font-bold text-[#A5A5A5] block">Messaging Sender ID</span>
+                <div className="font-mono text-[#F5F2EC]">
                   {diagReport?.messagingSenderId || "598865578283"}
                 </div>
               </div>
 
               {/* Token Creation Time */}
-              <div className="p-3.5 bg-black/40 border border-white/5 rounded-2xl space-y-1">
-                <span className="text-[10px] uppercase font-bold text-neutral-500 block">Token Created At</span>
-                <div className="text-neutral-300">
+              <div className="p-3.5 bg-[#111111]/40 border border-[#292929] rounded-2xl space-y-1">
+                <span className="text-[10px] uppercase font-bold text-[#A5A5A5] block">Token Created At</span>
+                <div className="text-[#F3EEE3]">
                   {diagReport?.tokenCreatedAt || 'Current Session'}
                 </div>
               </div>
@@ -1131,9 +1131,9 @@ ${JSON.stringify(reportData, null, 2)}
             </div>
 
             {/* Current Active FCM Token (Full Display) */}
-            <div className="p-4 bg-black/40 border border-white/5 rounded-2xl space-y-2">
+            <div className="p-4 bg-[#111111]/40 border border-[#292929] rounded-2xl space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase font-bold text-neutral-400">Current Target FCM Token</span>
+                <span className="text-[10px] uppercase font-bold text-[#A5A5A5]">Current Target FCM Token</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -1144,33 +1144,33 @@ ${JSON.stringify(reportData, null, 2)}
                       setTimeout(() => setCopiedToken(false), 2000);
                     }
                   }}
-                  className="px-2.5 py-1 bg-white/5 hover:bg-white/10 text-neutral-300 text-[10px] font-bold rounded-lg transition-all flex items-center gap-1"
+                  className="px-2.5 py-1 bg-[#F3EEE3]/5 hover:bg-[#F3EEE3]/10 text-[#F3EEE3] text-[10px] font-bold rounded-lg transition-all flex items-center gap-1"
                 >
                   {copiedToken ? <Check size={12} className="text-green-400" /> : <Copy size={12} />}
                   {copiedToken ? 'Copied Token' : 'Copy Full Token'}
                 </button>
               </div>
-              <div className="p-2.5 bg-neutral-950 border border-white/5 rounded-xl font-mono text-[11px] text-green-400 break-all select-all">
+              <div className="p-2.5 bg-[#111111] border border-[#292929] rounded-xl font-mono text-[11px] text-green-400 break-all select-all">
                 {diagReport?.currentToken || localStorage.getItem('fcm_last_token') || 'No FCM token registered in current session'}
               </div>
             </div>
 
             {/* Server-Side Admin SDK & Service Account Verification */}
-            <div className="p-4 bg-black/40 border border-white/5 rounded-2xl space-y-2 text-xs">
-              <span className="text-[10px] uppercase font-bold text-neutral-400 block">Backend Firebase Admin SDK Configuration</span>
+            <div className="p-4 bg-[#111111]/40 border border-[#292929] rounded-2xl space-y-2 text-xs">
+              <span className="text-[10px] uppercase font-bold text-[#A5A5A5] block">Backend Firebase Admin SDK Configuration</span>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="p-2.5 bg-neutral-900/80 border border-white/5 rounded-xl">
-                  <span className="text-neutral-500 text-[10px] uppercase font-bold block">Admin SDK Project</span>
-                  <span className="font-mono text-amber-400 font-bold">{diagReport?.serverTargetProjectId || 'laxmi-artworks'}</span>
+                <div className="p-2.5 bg-[#191919]/80 border border-[#292929] rounded-xl">
+                  <span className="text-[#A5A5A5] text-[10px] uppercase font-bold block">Admin SDK Project</span>
+                  <span className="font-mono text-[#D9541E] font-bold">{diagReport?.serverTargetProjectId || 'laxmi-artworks'}</span>
                 </div>
-                <div className="p-2.5 bg-neutral-900/80 border border-white/5 rounded-xl">
-                  <span className="text-neutral-500 text-[10px] uppercase font-bold block">Service Account</span>
-                  <span className="font-mono text-neutral-300 truncate block" title={diagReport?.serverServiceAccountEmail || 'ADC'}>
+                <div className="p-2.5 bg-[#191919]/80 border border-[#292929] rounded-xl">
+                  <span className="text-[#A5A5A5] text-[10px] uppercase font-bold block">Service Account</span>
+                  <span className="font-mono text-[#F3EEE3] truncate block" title={diagReport?.serverServiceAccountEmail || 'ADC'}>
                     {diagReport?.serverServiceAccountEmail || 'Application Default Credentials'}
                   </span>
                 </div>
-                <div className="p-2.5 bg-neutral-900/80 border border-white/5 rounded-xl">
-                  <span className="text-neutral-500 text-[10px] uppercase font-bold block">FCM HTTP v1 API & IAM Status</span>
+                <div className="p-2.5 bg-[#191919]/80 border border-[#292929] rounded-xl">
+                  <span className="text-[#A5A5A5] text-[10px] uppercase font-bold block">FCM HTTP v1 API & IAM Status</span>
                   <span className="font-mono text-green-400 font-bold">{diagReport?.serverFcmHttpApiStatus || 'Authorized'}</span>
                 </div>
               </div>
@@ -1179,40 +1179,40 @@ ${JSON.stringify(reportData, null, 2)}
           </div>
 
           {/* Live Diagnostic Event Stream Log */}
-          <div className="bg-neutral-900 border border-white/10 p-6 rounded-3xl space-y-3">
+          <div className="bg-[#191919] border border-[#292929] p-6 rounded-3xl space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Terminal className="text-neutral-400" size={16} /> Live Diagnostic Event Log
+              <h3 className="text-sm font-bold text-[#F5F2EC] flex items-center gap-2">
+                <Terminal className="text-[#A5A5A5]" size={16} /> Live Diagnostic Event Log
               </h3>
               <button
                 type="button"
                 onClick={() => setDiagLog([])}
-                className="text-[11px] text-neutral-500 hover:text-neutral-300"
+                className="text-[11px] text-[#A5A5A5] hover:text-[#F3EEE3]"
               >
                 Clear Log
               </button>
             </div>
 
-            <div className="p-3 bg-black/60 border border-white/5 rounded-2xl font-mono text-[11px] max-h-60 overflow-y-auto space-y-1.5">
+            <div className="p-3 bg-[#111111]/60 border border-[#292929] rounded-2xl font-mono text-[11px] max-h-60 overflow-y-auto space-y-1.5">
               {diagLog.length === 0 ? (
-                <div className="text-neutral-600 italic py-2">No events logged yet. Click "Dispatch Probe" to test.</div>
+                <div className="text-[#A5A5A5]/70 italic py-2">No events logged yet. Click "Dispatch Probe" to test.</div>
               ) : (
                 diagLog.map((log, idx) => (
                   <div key={idx} className="flex items-start gap-2 leading-relaxed">
-                    <span className="text-neutral-500 shrink-0">[{log.timestamp}]</span>
+                    <span className="text-[#A5A5A5] shrink-0">[{log.timestamp}]</span>
                     <span className={`shrink-0 uppercase font-bold text-[9px] px-1 py-0.5 rounded ${
                       log.level === 'success' ? 'bg-green-500/20 text-green-400' :
                       log.level === 'error' ? 'bg-red-500/20 text-red-400' :
-                      log.level === 'warn' ? 'bg-amber-500/20 text-amber-400' :
-                      'bg-white/10 text-neutral-300'
+                      log.level === 'warn' ? 'bg-[#D9541E]/20 text-[#D9541E]' :
+                      'bg-[#F3EEE3]/10 text-[#F3EEE3]'
                     }`}>
                       {log.level}
                     </span>
                     <span className={`${
                       log.level === 'success' ? 'text-green-300' :
                       log.level === 'error' ? 'text-red-300' :
-                      log.level === 'warn' ? 'text-amber-300' :
-                      'text-neutral-300'
+                      log.level === 'warn' ? 'text-[#F3EEE3]' :
+                      'text-[#F3EEE3]'
                     }`}>
                       {log.message}
                     </span>
@@ -1227,7 +1227,7 @@ ${JSON.stringify(reportData, null, 2)}
 
       {/* TAB 2: BROADCAST NOTIFICATION */}
       {activeTab === 'broadcast' && (
-        <div className="bg-neutral-900 border border-white/10 p-6 rounded-3xl space-y-5 animate-in fade-in">
+        <div className="bg-[#191919] border border-[#292929] p-6 rounded-3xl space-y-5 animate-in fade-in">
           
           {broadcastResult && (
             <div className={`p-4 rounded-2xl border flex flex-col gap-3 ${
@@ -1237,25 +1237,25 @@ ${JSON.stringify(reportData, null, 2)}
                 {broadcastResult.success ? <CheckCircle2 size={20} className="shrink-0 mt-0.5" /> : <AlertCircle size={20} className="shrink-0 mt-0.5" />}
                 <div>
                   <h4 className="font-bold text-sm">{broadcastResult.success ? 'Broadcast Accepted' : 'Broadcast Error'}</h4>
-                  <p className="text-xs mt-1 text-neutral-300">{broadcastResult.message}</p>
+                  <p className="text-xs mt-1 text-[#F3EEE3]">{broadcastResult.message}</p>
                 </div>
               </div>
 
               {/* Detailed Device Breakdown Table for Part 9 */}
               {broadcastResult.details?.deviceResults && broadcastResult.details.deviceResults.length > 0 && (
-                <div className="mt-3 space-y-2 bg-black/40 border border-white/10 p-4 rounded-2xl">
+                <div className="mt-3 space-y-2 bg-[#111111]/40 border border-[#292929] p-4 rounded-2xl">
                   <div className="flex items-center justify-between">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-neutral-300">
+                    <h5 className="text-xs font-bold uppercase tracking-wider text-[#F3EEE3]">
                       Target Device Audit Breakdown ({broadcastResult.details.deviceResults.length} devices)
                     </h5>
-                    <span className="text-[11px] text-neutral-400">
+                    <span className="text-[11px] text-[#A5A5A5]">
                       {broadcastResult.details.successCount} Delivered • {broadcastResult.details.failureCount} Failed
                     </span>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="border-b border-white/10 text-neutral-500 uppercase text-[10px]">
+                        <tr className="border-b border-[#292929] text-[#A5A5A5] uppercase text-[10px]">
                           <th className="py-2 px-3">Target Device Token</th>
                           <th className="py-2 px-3">Status</th>
                           <th className="py-2 px-3">Error Code</th>
@@ -1263,10 +1263,10 @@ ${JSON.stringify(reportData, null, 2)}
                           <th className="py-2 px-3">Cleanup Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/5">
+                      <tbody className="divide-y divide-[#292929]">
                         {broadcastResult.details.deviceResults.map((dev: any, idx: number) => (
-                          <tr key={idx} className="hover:bg-white/[0.02]">
-                            <td className="py-2.5 px-3 font-mono text-[11px] text-neutral-300">{dev.tokenPreview}</td>
+                          <tr key={idx} className="hover:bg-[#F3EEE3]/[0.02]">
+                            <td className="py-2.5 px-3 font-mono text-[11px] text-[#F3EEE3]">{dev.tokenPreview}</td>
                             <td className="py-2.5 px-3">
                               {dev.success ? (
                                 <span className="px-2 py-0.5 rounded bg-green-500/20 text-green-400 font-bold text-[10px]">
@@ -1278,9 +1278,9 @@ ${JSON.stringify(reportData, null, 2)}
                                 </span>
                               )}
                             </td>
-                            <td className="py-2.5 px-3 font-mono text-[10px] text-amber-400">{dev.errorCode || 'None'}</td>
-                            <td className="py-2.5 px-3 text-neutral-400 max-w-xs truncate" title={dev.errorMessage || ''}>{dev.errorMessage || (dev.success ? 'Message accepted by FCM gateway' : 'Unknown')}</td>
-                            <td className="py-2.5 px-3 text-[11px] text-neutral-300 font-medium">{dev.cleanupAction}</td>
+                            <td className="py-2.5 px-3 font-mono text-[10px] text-[#D9541E]">{dev.errorCode || 'None'}</td>
+                            <td className="py-2.5 px-3 text-[#A5A5A5] max-w-xs truncate" title={dev.errorMessage || ''}>{dev.errorMessage || (dev.success ? 'Message accepted by FCM gateway' : 'Unknown')}</td>
+                            <td className="py-2.5 px-3 text-[11px] text-[#F3EEE3] font-medium">{dev.cleanupAction}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1292,7 +1292,7 @@ ${JSON.stringify(reportData, null, 2)}
           )}
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#A5A5A5] mb-2">
               Notification Title *
             </label>
             <input
@@ -1300,12 +1300,12 @@ ${JSON.stringify(reportData, null, 2)}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Special Artwork Exhibition 🎨"
-              className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+              className="w-full bg-[#111111]/50 border border-[#292929] rounded-xl px-4 py-3 text-sm text-[#F5F2EC] focus:outline-none focus:border-[#D9541E]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#A5A5A5] mb-2">
               Notification Message / Body *
             </label>
             <textarea
@@ -1313,13 +1313,13 @@ ${JSON.stringify(reportData, null, 2)}
               onChange={(e) => setBody(e.target.value)}
               rows={3}
               placeholder="e.g. Explore our brand new handmade oil paintings collection with special 20% commission discount!"
-              className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500 resize-none"
+              className="w-full bg-[#111111]/50 border border-[#292929] rounded-xl px-4 py-3 text-sm text-[#F5F2EC] focus:outline-none focus:border-[#D9541E] resize-none"
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#A5A5A5] mb-2">
                 Deep Link / Target URL
               </label>
               <input
@@ -1327,18 +1327,18 @@ ${JSON.stringify(reportData, null, 2)}
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="e.g. /#gallery or /?chat=open or /"
-                className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+                className="w-full bg-[#111111]/50 border border-[#292929] rounded-xl px-4 py-3 text-sm text-[#F5F2EC] focus:outline-none focus:border-[#D9541E]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#A5A5A5] mb-2">
                 Delivery Mechanism
               </label>
               <select
                 value={targetType}
                 onChange={(e) => setTargetType(e.target.value as any)}
-                className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+                className="w-full bg-[#111111]/50 border border-[#292929] rounded-xl px-4 py-3 text-sm text-[#F5F2EC] focus:outline-none focus:border-[#D9541E]"
               >
                 <option value="topic">FCM Topic Broadcast ("all_users")</option>
                 <option value="tokens">Multicast to All Subscribed Device Tokens</option>
@@ -1347,12 +1347,12 @@ ${JSON.stringify(reportData, null, 2)}
           </div>
 
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-white/5">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#292929]">
             <button
               type="button"
               onClick={() => handleRunDeliveryDiagnostic('immediate')}
               disabled={probeSending}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-neutral-300 hover:text-white hover:bg-white/10 text-xs font-bold transition-colors disabled:opacity-50"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#F3EEE3]/5 border border-[#292929] text-[#F3EEE3] hover:text-[#F5F2EC] hover:bg-[#F3EEE3]/10 text-xs font-bold transition-colors disabled:opacity-50"
             >
               {probeSending ? 'Sending Test...' : 'Send Test Diagnostic Probe First'}
             </button>
@@ -1367,7 +1367,7 @@ ${JSON.stringify(reportData, null, 2)}
                 setShowConfirm(true);
               }}
               disabled={isSending || !title.trim() || !body.trim()}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-500 text-black font-bold text-xs hover:bg-amber-400 transition-colors flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 disabled:opacity-50"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#D9541E] text-[#F5F2EC] font-bold text-xs hover:bg-[#c04717] transition-colors flex items-center justify-center gap-2 shadow-lg shadow-[#D9541E]/20 disabled:opacity-50"
             >
               <Send size={14} />
               {isSending ? 'Sending Broadcast...' : 'Broadcast Notification'}
@@ -1378,29 +1378,29 @@ ${JSON.stringify(reportData, null, 2)}
 
       {/* Confirmation Modal */}
       {showConfirm && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-neutral-900 border border-white/10 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <ShieldCheck className="text-amber-500" size={20} /> Confirm Web Push Broadcast
+        <div className="fixed inset-0 z-50 bg-[#111111]/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-[#191919] border border-[#292929] rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <h3 className="text-lg font-bold text-[#F5F2EC] flex items-center gap-2">
+              <ShieldCheck className="text-[#D9541E]" size={20} /> Confirm Web Push Broadcast
             </h3>
-            <p className="text-xs text-neutral-300 leading-relaxed">
+            <p className="text-xs text-[#F3EEE3] leading-relaxed">
               Are you sure you want to broadcast this notification to all subscribed users across Android phones and desktop browsers?
             </p>
-            <div className="p-3 bg-black/40 border border-white/5 rounded-xl text-xs space-y-1">
-              <p className="font-bold text-amber-400">{title}</p>
-              <p className="text-neutral-300">{body}</p>
-              <p className="text-[10px] text-neutral-500">Target URL: {url}</p>
+            <div className="p-3 bg-[#111111]/40 border border-[#292929] rounded-xl text-xs space-y-1">
+              <p className="font-bold text-[#D9541E]">{title}</p>
+              <p className="text-[#F3EEE3]">{body}</p>
+              <p className="text-[10px] text-[#A5A5A5]">Target URL: {url}</p>
             </div>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 onClick={() => setShowConfirm(false)}
-                className="px-4 py-2 rounded-xl bg-white/5 text-neutral-400 text-xs hover:text-white"
+                className="px-4 py-2 rounded-xl bg-[#F3EEE3]/5 text-[#A5A5A5] text-xs hover:text-[#F5F2EC]"
               >
                 Cancel
               </button>
               <button
                 onClick={handleBroadcast}
-                className="px-5 py-2.5 rounded-xl bg-amber-500 text-black font-bold text-xs hover:bg-amber-400"
+                className="px-5 py-2.5 rounded-xl bg-[#D9541E] text-[#F5F2EC] font-bold text-xs hover:bg-[#c04717]"
               >
                 Yes, Send Now
               </button>

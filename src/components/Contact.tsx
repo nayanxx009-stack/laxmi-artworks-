@@ -22,6 +22,7 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 import { FormEvent, useState, useEffect, useRef, ChangeEvent } from "react";
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { db } from '../lib/firebase';
 import { collection, doc, updateDoc, setDoc, onSnapshot } from 'firebase/firestore';
@@ -32,18 +33,47 @@ const UPI_ID = '7086358990@fam';
 const PAYEE_NAME = 'Laxmi Artworks';
 const SESSION_STORAGE_KEY = 'laxmi_art_payment_session';
 
+const ARTWORK_CATEGORIES = [
+  'Pencil Sketch',
+  'Portrait Art',
+  'Anime Art',
+  'Digital Illustration',
+  'Custom Artwork',
+  'Aesthetic Painting',
+];
+
+const CANVAS_SIZES = [
+  'A4 (8 × 12 in)',
+  'A3 (12 × 16 in)',
+  'A2 (16 × 24 in)',
+  '16 × 20 in Canvas',
+  '18 × 24 in Canvas',
+  'Custom Size',
+];
+
 export default function Contact() {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const prefilledCategory = searchParams.get('category') || '';
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
   
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
+    category: ARTWORK_CATEGORIES.includes(prefilledCategory) ? prefilledCategory : 'Portrait Art',
+    size: 'A3 (12 × 16 in)',
     subject: '',
     message: ''
   });
+
+  useEffect(() => {
+    if (prefilledCategory && ARTWORK_CATEGORIES.includes(prefilledCategory)) {
+      setFormData((prev) => ({ ...prev, category: prefilledCategory }));
+    }
+  }, [prefilledCategory]);
 
   // Reference Photo State
   const [referenceFile, setReferenceFile] = useState<File | null>(null);
@@ -111,6 +141,15 @@ export default function Contact() {
   const [generatedArtCode, setGeneratedArtCode] = useState("");
   const [paymentAmount, setPaymentAmount] = useState(1);
   const [paymentDocId, setPaymentDocId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!showPaymentModal && !showSuccessPopup) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [showPaymentModal, showSuccessPopup]);
   
   // Real-time verification status: 'PAYMENT_PENDING' | 'Verifying' | 'Paid' | 'Order Confirmed' | 'Failed'
   const [paymentState, setPaymentState] = useState<'idle' | 'PAYMENT_PENDING' | 'Verifying' | 'Paid' | 'Order Confirmed' | 'Failed'>('idle');
@@ -183,7 +222,15 @@ export default function Contact() {
           setShowPaymentModal(false);
           setShowSuccessPopup(true);
           localStorage.removeItem(SESSION_STORAGE_KEY);
-          setFormData({ name: '', phone: '', email: '', subject: '', message: '' });
+          setFormData({
+            name: '',
+            phone: '',
+            email: '',
+            category: 'Portrait Art',
+            size: 'A3 (12 × 16 in)',
+            subject: '',
+            message: ''
+          });
           handleRemoveReferenceFile();
         } else if (vStatus === 'Paid' || pStatus === 'PAYMENT_VERIFIED') {
           setPaymentState('Paid');
@@ -238,6 +285,7 @@ export default function Contact() {
       return;
     }
     setFieldErrors({});
+    setFormError(null);
     setStatus('sending');
     setReferenceError(null);
 
@@ -288,6 +336,8 @@ export default function Contact() {
         name: object.name,
         email: object.email.toLowerCase(),
         phone: object.phone,
+        category: object.category || formData.category,
+        size: object.size || formData.size,
         message: object.message,
         userId: user ? user.uid : "guest_" + Date.now(),
         ...(referencePhotoUrl ? { referencePhotoUrl } : {})
@@ -310,6 +360,9 @@ export default function Contact() {
         name: object.name,
         email: object.email.toLowerCase(),
         phone: object.phone,
+        medium: object.category || formData.category,
+        subject: object.category || formData.category,
+        size: object.size || formData.size,
         message: object.message,
         amount,
         paymentStatus: 'Payment Submitted',
@@ -370,7 +423,7 @@ export default function Contact() {
     } catch (err) {
       console.error("Failed to initiate payment:", err);
       setStatus('idle');
-      alert("Something went wrong initializing payment. Please try again.");
+      setFormError("Something went wrong initializing your commission booking. Please try again.");
     }
   };
 
@@ -404,7 +457,8 @@ export default function Contact() {
       fetch('/api/verify-payment-now', { method: 'POST' }).catch(() => {});
     } catch (e) {
       console.error(e);
-      alert("Could not submit UTR. Please try again.");
+      setStatusNote("Could not submit UTR. Please check your connection and try again.");
+      setPaymentState('Failed');
     } finally {
       setUtrSubmitting(false);
     }
@@ -716,13 +770,13 @@ export default function Contact() {
                   Your commission priority slot has been secured. Our studio has received your inquiry and will begin concept drafting.
                 </p>
 
-                <button
-                  type="button"
+                <Link
+                  to={`/track-order?id=${encodeURIComponent(generatedArtCode || generatedOrderId)}`}
                   onClick={() => setShowSuccessPopup(false)}
-                  className="w-full py-3.5 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] font-semibold tracking-[0.16em] uppercase text-xs transition-colors cursor-pointer"
+                  className="block w-full py-3.5 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] font-semibold tracking-[0.16em] uppercase text-xs transition-colors cursor-pointer"
                 >
-                  Close &amp; Track Order
-                </button>
+                  Track Your Order
+                </Link>
               </motion.div>
             </motion.div>
           </>
@@ -848,6 +902,50 @@ export default function Contact() {
                   <p className="text-red-400 text-xs mt-1.5">{fieldErrors.email}</p>
                 )}
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#F3EEE3] mb-2">
+                    Artwork Category
+                  </label>
+                  <select
+                    name="category"
+                    value={formData.category}
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    className="w-full bg-[#111111] border border-[#292929] px-4 py-3.5 text-[#F5F2EC] focus:outline-none focus:border-[#D9541E] transition-colors text-sm"
+                  >
+                    {ARTWORK_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat} className="bg-[#111111] text-[#F5F2EC]">
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#F3EEE3] mb-2">
+                    Preferred Canvas / Size
+                  </label>
+                  <select
+                    name="size"
+                    value={formData.size}
+                    onChange={(e) => setFormData({ ...formData, size: e.target.value })}
+                    className="w-full bg-[#111111] border border-[#292929] px-4 py-3.5 text-[#F5F2EC] focus:outline-none focus:border-[#D9541E] transition-colors text-sm"
+                  >
+                    {CANVAS_SIZES.map((sz) => (
+                      <option key={sz} value={sz} className="bg-[#111111] text-[#F5F2EC]">
+                        {sz}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {formError && (
+                <div className="p-3.5 bg-red-500/10 border border-red-500/30 text-xs text-red-300 flex items-center gap-2">
+                  <AlertCircle size={15} className="shrink-0" />
+                  <span>{formError}</span>
+                </div>
+              )}
 
               <div>
                 <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#F3EEE3] mb-2">

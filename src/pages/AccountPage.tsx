@@ -1,0 +1,236 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  User as UserIcon,
+  LogOut,
+  Bell,
+  Package,
+  ArrowRight,
+  ShieldCheck,
+  RefreshCw,
+} from 'lucide-react';
+import { collection, limit, onSnapshot, query, where } from 'firebase/firestore';
+import SiteLayout from '../components/SiteLayout';
+import PageHeader from '../components/PageHeader';
+import NotificationPreferencesModal from '../components/NotificationPreferencesModal';
+import { useAuth } from '../lib/auth';
+import { db } from '../lib/firebase';
+
+interface AccountOrder {
+  id: string;
+  orderId?: string;
+  medium?: string;
+  size?: string;
+  message?: string;
+  status?: string;
+  paymentStatus?: string;
+  createdAt?: number;
+  trackingId?: string;
+}
+
+export default function AccountPage() {
+  const { user, role, logout } = useAuth();
+  const [orders, setOrders] = useState<AccountOrder[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [prefsOpen, setPrefsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!user?.email) {
+      setOrders([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    const q = query(
+      collection(db, 'orders'),
+      where('email', '==', user.email.toLowerCase()),
+      limit(30)
+    );
+
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        const list = snap.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<AccountOrder, 'id'>),
+        }));
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        setOrders(list);
+        setLoading(false);
+      },
+      (err) => {
+        console.error('Failed to load account orders:', err);
+        setOrders([]);
+        setLoading(false);
+      }
+    );
+
+    return () => unsub();
+  }, [user?.email]);
+
+  return (
+    <SiteLayout>
+      <PageHeader
+        eyebrow="Collector Account"
+        title="My"
+        titleItalic="Account"
+        subtitle="Review your commissioned artworks, monitor live studio status, and manage notification preferences."
+      />
+
+      <section className="py-16 sm:py-24 bg-[#111111] border-b border-[#292929]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          {/* Profile Column */}
+          <aside className="lg:col-span-4 bg-[#191919] border border-[#292929] p-7 sm:p-8 space-y-6">
+            <div className="flex items-center gap-4">
+              {user?.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={user.displayName || 'Collector avatar'}
+                  referrerPolicy="no-referrer"
+                  className="w-14 h-14 rounded-full object-cover border border-[#292929] shrink-0"
+                />
+              ) : (
+                <div className="w-14 h-14 rounded-full bg-[#111111] border border-[#292929] flex items-center justify-center text-[#F3EEE3] shrink-0">
+                  <UserIcon size={22} />
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="font-display text-xl text-[#F5F2EC] truncate">
+                  {user?.displayName || 'Art Collector'}
+                </p>
+                <p className="text-xs text-[#A5A5A5] truncate mt-0.5">{user?.email}</p>
+              </div>
+            </div>
+
+            <div className="pt-5 border-t border-[#292929] space-y-3">
+              <button
+                type="button"
+                onClick={() => setPrefsOpen(true)}
+                className="w-full py-3 px-4 bg-[#111111] border border-[#292929] hover:border-[#D9541E] text-[#F3EEE3] text-xs font-medium uppercase tracking-[0.15em] flex items-center gap-2.5 transition-colors cursor-pointer"
+              >
+                <Bell size={14} className="text-[#D9541E]" />
+                <span>Notification Preferences</span>
+              </button>
+
+              {role === 'admin' && (
+                <Link
+                  to="/admin/dashboard"
+                  className="w-full py-3 px-4 bg-[#111111] border border-[#D9541E]/50 hover:border-[#D9541E] text-[#F3EEE3] text-xs font-medium uppercase tracking-[0.15em] flex items-center gap-2.5 transition-colors"
+                >
+                  <ShieldCheck size={14} className="text-[#D9541E]" />
+                  <span>Open Admin Dashboard</span>
+                </Link>
+              )}
+
+              <Link
+                to="/commission"
+                className="w-full py-3.5 px-4 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-xs font-semibold uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-colors"
+              >
+                <span>New Commission</span>
+                <ArrowRight size={14} />
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => logout()}
+                className="w-full py-3 px-4 border border-[#292929] text-red-400 hover:bg-red-500/10 text-xs font-medium uppercase tracking-[0.15em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <LogOut size={14} />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </aside>
+
+          {/* Orders History Column */}
+          <div className="lg:col-span-8 space-y-6">
+            <div className="flex items-center justify-between pb-4 border-b border-[#292929]">
+              <h2 className="font-display text-2xl sm:text-3xl text-[#F5F2EC]">
+                Order <span className="italic text-[#F3EEE3]">History</span>
+              </h2>
+              <span className="text-xs uppercase tracking-[0.18em] text-[#A5A5A5] tabular-nums">
+                {orders.length} {orders.length === 1 ? 'Order' : 'Orders'}
+              </span>
+            </div>
+
+            {loading ? (
+              <div className="py-20 bg-[#191919] border border-[#292929] text-center">
+                <RefreshCw className="w-6 h-6 animate-spin text-[#D9541E] mx-auto mb-3" />
+                <p className="text-sm text-[#A5A5A5]">Loading your order history...</p>
+              </div>
+            ) : orders.length === 0 ? (
+              <div className="py-16 px-6 bg-[#191919] border border-[#292929] text-center space-y-4">
+                <Package size={36} strokeWidth={1.25} className="text-[#A5A5A5]/60 mx-auto" />
+                <h3 className="font-display text-2xl text-[#F5F2EC]">No commissions yet</h3>
+                <p className="text-sm text-[#A5A5A5] max-w-md mx-auto font-light">
+                  Orders placed using <span className="text-[#F3EEE3]">{user?.email}</span> will automatically appear here with live studio tracking.
+                </p>
+                <Link
+                  to="/commission"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-xs font-semibold uppercase tracking-[0.18em] transition-colors mt-2"
+                >
+                  <span>Start a Commission</span>
+                  <ArrowRight size={14} />
+                </Link>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {orders.map((ord) => {
+                  const id = ord.orderId || ord.id;
+                  return (
+                    <article
+                      key={ord.id}
+                      className="bg-[#191919] border border-[#292929] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
+                    >
+                      <div className="space-y-1.5 min-w-0">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <span className="font-mono text-xs font-bold text-[#F3EEE3] bg-[#111111] border border-[#292929] px-2.5 py-1">
+                            {id}
+                          </span>
+                          {ord.createdAt && (
+                            <span className="text-xs text-[#A5A5A5] tabular-nums">
+                              {new Date(ord.createdAt).toLocaleDateString('en-IN', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="font-display text-xl text-[#F5F2EC] pt-1">
+                          {ord.medium || 'Custom Artwork Commission'}
+                          {ord.size ? ` — ${ord.size}` : ''}
+                        </h3>
+                        {ord.message && (
+                          <p className="text-xs text-[#A5A5A5] font-light line-clamp-2 max-w-xl">
+                            {ord.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#111111] border border-[#D9541E]/50 text-[11px] font-medium text-[#F3EEE3]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#D9541E]" />
+                          {ord.status || 'Drafting & Concept'}
+                        </span>
+                        <Link
+                          to={`/track-order?id=${encodeURIComponent(id)}`}
+                          className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D9541E] hover:text-[#F3EEE3] inline-flex items-center gap-1.5 transition-colors"
+                        >
+                          <span>Track Order</span>
+                          <ArrowRight size={13} />
+                        </Link>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <NotificationPreferencesModal isOpen={prefsOpen} onClose={() => setPrefsOpen(false)} />
+    </SiteLayout>
+  );
+}

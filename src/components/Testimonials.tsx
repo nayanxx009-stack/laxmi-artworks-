@@ -18,7 +18,7 @@ interface Review {
   adminReply?: string;
 }
 
-export default function Testimonials() {
+export default function Testimonials({ limitCount }: { limitCount?: number }) {
   const { user } = useAuth();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
@@ -90,11 +90,15 @@ export default function Testimonials() {
     setTimeout(() => setShowSuccessToast(false), 5000);
   };
 
-  const displayReviews = reviews.filter(
+  const allDisplayReviews = reviews.filter(
     (rev, idx, arr) =>
       rev.status?.toLowerCase() === 'approved' &&
       arr.findIndex((r) => r.comment === rev.comment && r.userName === rev.userName) === idx
   );
+  const displayReviews =
+    typeof limitCount === 'number' && limitCount > 0
+      ? allDisplayReviews.slice(0, limitCount)
+      : allDisplayReviews;
 
   return (
     <section className="py-24 sm:py-32 relative z-10 w-full overflow-hidden bg-[#F3EEE3] text-[#111111] border-b border-[#111111]/10">

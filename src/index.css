@@ -94,8 +94,19 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* Utility to hide scrollbars cleanly on touch-scrollable tab strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Refined thin scrollbars across both vertical & horizontal scroll containers */
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: #111111;
@@ -107,3 +118,9 @@ h1, h2, h3, h4, h5, h6 {
 ::-webkit-scrollbar-thumb:hover {
   background: #D9541E;
 }
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #292929 #111111;
+}
+

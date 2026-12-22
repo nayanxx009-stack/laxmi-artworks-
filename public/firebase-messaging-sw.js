@@ -12,7 +12,7 @@ if (!firebase.apps || !firebase.apps.length) {
     projectId: "laxmi-artworks",
     storageBucket: "laxmi-artworks.firebasestorage.app",
     messagingSenderId: "598865578283",
-    appId: "1:598865578283:web:edb8d8eb2eef1c9129dd6e"
+    appId: "1:598865578283:web:839507b9e958fac229dd6e"
   });
 }
 

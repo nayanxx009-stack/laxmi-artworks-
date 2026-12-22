@@ -29,7 +29,8 @@ export default function NotificationBanner() {
     setPermission(currentPerm);
     console.log(`[FCM] Notification.permission = ${currentPerm}`);
 
-    const isAdminRoute = location.pathname.startsWith('/secret-admin');
+    const isAdminRoute =
+      location.pathname.startsWith('/secret-admin') || location.pathname.startsWith('/admin');
 
     // 1. Manual trigger listener
     const handleOpenModal = () => {

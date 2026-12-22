@@ -1,7 +1,8 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect } from 'react';
-import { Expand, Loader2, X, ImageOff } from 'lucide-react';
-import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { Expand, Loader2, X, ImageOff, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { collection, onSnapshot, orderBy, query, limit } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 
 interface GalleryItem {
@@ -12,7 +13,12 @@ interface GalleryItem {
   createdAt?: number;
 }
 
-export default function Gallery() {
+interface GalleryProps {
+  previewLimit?: number;
+  hideHeader?: boolean;
+}
+
+export default function Gallery({ previewLimit, hideHeader = false }: GalleryProps) {
   const [filter, setFilter] = useState('All');
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
   const [brokenIds, setBrokenIds] = useState<Record<string, boolean>>({});
@@ -22,7 +28,7 @@ export default function Gallery() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const q = query(collection(db, 'gallery'), orderBy('createdAt', 'desc'));
+    const q = query(collection(db, 'gallery'), orderBy('createdAt', 'desc'), limit(60));
     const unsubscribe = onSnapshot(
       q,
       (snap) => {
@@ -46,40 +52,91 @@ export default function Gallery() {
 
   useEffect(() => {
     if (!selectedItem) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedItem(null);
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKey);
+    };
   }, [selectedItem]);
 
+  const isPreview = typeof previewLimit === 'number' && previewLimit > 0;
   const filteredItems = filter === 'All' ? items : items.filter((item) => item.cat === filter);
+  const displayedItems = isPreview ? filteredItems.slice(0, previewLimit) : filteredItems;
 
   return (
-    <section id="gallery" className="py-24 sm:py-32 relative z-10 w-full overflow-hidden bg-[#111111] border-b border-[#292929]">
+    <section
+      id="gallery"
+      className={`${
+        hideHeader ? 'py-16 sm:py-24' : 'py-24 sm:py-32'
+      } relative z-10 w-full overflow-hidden bg-[#111111] border-b border-[#292929]`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Editorial Header & Filter Row */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 mb-14 pb-8 border-b border-[#292929]">
-          <div>
-            <div className="flex items-center gap-3 mb-4">
-              <span className="w-8 h-px bg-[#D9541E]" aria-hidden="true" />
-              <span className="text-[11px] font-medium tracking-[0.24em] text-[#D9541E] uppercase">
-                Exhibition Archive
-              </span>
+        {!hideHeader ? (
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 mb-14 pb-8 border-b border-[#292929]">
+            <div>
+              <div className="flex items-center gap-3 mb-4">
+                <span className="w-8 h-px bg-[#D9541E]" aria-hidden="true" />
+                <span className="text-[11px] font-medium tracking-[0.24em] text-[#D9541E] uppercase">
+                  Exhibition Archive
+                </span>
+              </div>
+              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-display font-medium text-[#F5F2EC] tracking-[-0.02em]">
+                Selected <span className="italic text-[#F3EEE3]">Masterpieces</span>
+              </h2>
             </div>
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-display font-medium text-[#F5F2EC] tracking-[-0.02em]">
-              Selected <span className="italic text-[#F3EEE3]">Masterpieces</span>
-            </h2>
-          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 'some' }}
-            className="flex flex-wrap items-center gap-2 sm:gap-6"
-            role="tablist"
-            aria-label="Filter artworks by category"
-          >
+            {isPreview ? (
+              <Link
+                to="/portfolio"
+                className="group inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F3EEE3] hover:text-[#D9541E] transition-colors self-start lg:self-auto pb-1 border-b border-[#292929] hover:border-[#D9541E]"
+              >
+                <span>View Full Portfolio</span>
+                <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+              </Link>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 'some' }}
+                className="flex flex-wrap items-center gap-2 sm:gap-6"
+                role="tablist"
+                aria-label="Filter artworks by category"
+              >
+                {categories.map((cat) => {
+                  const active = filter === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setFilter(cat)}
+                      className={`relative pb-2 text-xs uppercase tracking-[0.18em] font-medium transition-colors cursor-pointer whitespace-nowrap px-1 ${
+                        active ? 'text-[#F5F2EC]' : 'text-[#A5A5A5] hover:text-[#F3EEE3]'
+                      }`}
+                    >
+                      {cat}
+                      {active && (
+                        <motion.span
+                          layoutId="gallery-active-underline"
+                          className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#D9541E]"
+                          transition={{ duration: 0.25 }}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </motion.div>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-4 sm:gap-8 mb-12 pb-6 border-b border-[#292929]" role="tablist" aria-label="Filter artworks by category">
             {categories.map((cat) => {
               const active = filter === cat;
               return (
@@ -96,7 +153,7 @@ export default function Gallery() {
                   {cat}
                   {active && (
                     <motion.span
-                      layoutId="gallery-active-underline"
+                      layoutId="portfolio-page-underline"
                       className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#D9541E]"
                       transition={{ duration: 0.25 }}
                     />
@@ -104,8 +161,8 @@ export default function Gallery() {
                 </button>
               );
             })}
-          </motion.div>
-        </div>
+          </div>
+        )}
 
         {/* Gallery Grid */}
         {loading ? (
@@ -113,7 +170,7 @@ export default function Gallery() {
             <Loader2 className="w-7 h-7 animate-spin text-[#D9541E]" />
             <span className="text-xs uppercase tracking-[0.2em]">Curating Exhibition...</span>
           </div>
-        ) : filteredItems.length === 0 ? (
+        ) : displayedItems.length === 0 ? (
           <div className="py-24 border border-[#292929] bg-[#191919] text-center px-6">
             <p className="font-display text-2xl text-[#F3EEE3] mb-2">No artworks in this collection yet</p>
             <p className="text-sm text-[#A5A5A5] font-light">
@@ -123,11 +180,14 @@ export default function Gallery() {
         ) : (
           <motion.div
             layout
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
+            className={`grid grid-cols-1 sm:grid-cols-2 ${
+              isPreview ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
+            } gap-6 lg:gap-8`}
           >
             <AnimatePresence mode="popLayout">
-              {filteredItems.map((item, index) => {
-                const isWideFeature = filter === 'All' && index === 0 && filteredItems.length >= 4;
+              {displayedItems.map((item, index) => {
+                const isWideFeature =
+                  !isPreview && filter === 'All' && index === 0 && displayedItems.length >= 4;
                 const isBroken = !item.img || brokenIds[item.id];
                 return (
                   <motion.article
@@ -150,7 +210,9 @@ export default function Gallery() {
                       {isBroken ? (
                         <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#A5A5A5] p-6">
                           <ImageOff size={28} strokeWidth={1.25} className="text-[#A5A5A5]/60" />
-                          <span className="font-display text-lg text-[#F3EEE3] text-center">{item.title || 'Artwork'}</span>
+                          <span className="font-display text-lg text-[#F3EEE3] text-center">
+                            {item.title || 'Artwork'}
+                          </span>
                         </div>
                       ) : (
                         <img
@@ -172,9 +234,8 @@ export default function Gallery() {
                       )}
                     </div>
 
-                    {/* Clean Unboxed Editorial Metadata Caption */}
                     <div className="flex items-baseline justify-between gap-4 pt-4 pb-2 border-b border-[#292929]/70">
-                      <h3 className="text-lg sm:text-xl font-display font-medium text-[#F5F2EC] group-hover:text-[#F3EEE3] transition-colors truncate">
+                      <h3 className="text-lg font-display font-medium text-[#F5F2EC] group-hover:text-[#F3EEE3] transition-colors truncate">
                         {item.title || 'Untitled Work'}
                       </h3>
                       <span className="text-[11px] uppercase tracking-[0.18em] text-[#D9541E] shrink-0">
@@ -186,6 +247,18 @@ export default function Gallery() {
               })}
             </AnimatePresence>
           </motion.div>
+        )}
+
+        {isPreview && items.length > (previewLimit || 0) && (
+          <div className="mt-12 text-center sm:hidden">
+            <Link
+              to="/portfolio"
+              className="inline-flex items-center gap-2 px-7 py-3.5 border border-[#292929] text-[#F3EEE3] text-[11px] font-semibold uppercase tracking-[0.2em]"
+            >
+              <span>View Full Portfolio</span>
+              <ArrowRight size={14} />
+            </Link>
+          </div>
         )}
       </div>
 

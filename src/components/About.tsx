@@ -1,7 +1,14 @@
 import { motion } from 'motion/react';
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useSiteConfig } from '../lib/SiteContext';
 
-export default function About() {
+interface AboutProps {
+  compact?: boolean;
+  hideHeader?: boolean;
+}
+
+export default function About({ compact = false, hideHeader = false }: AboutProps) {
   const { aboutText } = useSiteConfig();
 
   const stats = [
@@ -10,8 +17,16 @@ export default function About() {
     { label: 'Years Experience', value: '5+' },
   ];
 
+  const introExcerpt =
+    aboutText.length > 260 ? aboutText.slice(0, 260).trim().replace(/[.,;:\s]+$/, '') + '…' : aboutText;
+
   return (
-    <section id="about" className="py-24 sm:py-32 relative z-10 w-full overflow-hidden bg-[#191919] border-b border-[#292929]">
+    <section
+      id="about"
+      className={`${
+        hideHeader ? 'py-16 sm:py-24' : 'py-24 sm:py-32'
+      } relative z-10 w-full overflow-hidden bg-[#191919] border-b border-[#292929]`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
           {/* Portrait Column */}
@@ -22,7 +37,11 @@ export default function About() {
             transition={{ duration: 0.7 }}
             className="lg:col-span-5 order-2 lg:order-1 flex flex-col"
           >
-            <div className="relative flex-1 min-h-[420px] sm:min-h-[500px] border border-[#292929] bg-[#111111] overflow-hidden group">
+            <div
+              className={`relative flex-1 ${
+                compact ? 'min-h-[340px] sm:min-h-[420px]' : 'min-h-[420px] sm:min-h-[520px]'
+              } border border-[#292929] bg-[#111111] overflow-hidden group`}
+            >
               <img
                 src="/images/artist-studio-portrait.jpg"
                 alt="Lead artist working on a charcoal portrait inside the Laxmi Artworks studio"
@@ -53,19 +72,33 @@ export default function About() {
             className="lg:col-span-7 order-1 lg:order-2 flex flex-col justify-between py-2"
           >
             <div>
-              <div className="flex items-center gap-3 mb-4">
-                <span className="w-8 h-px bg-[#D9541E]" aria-hidden="true" />
-                <span className="text-[11px] font-medium tracking-[0.24em] text-[#D9541E] uppercase">
-                  The Artist
-                </span>
-              </div>
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-display font-medium text-[#F5F2EC] tracking-[-0.02em] leading-[1.08] mb-8">
-                Mastering the <span className="italic text-[#F3EEE3]">Craft</span> of visual storytelling.
-              </h2>
+              {!hideHeader && (
+                <>
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="w-8 h-px bg-[#D9541E]" aria-hidden="true" />
+                    <span className="text-[11px] font-medium tracking-[0.24em] text-[#D9541E] uppercase">
+                      The Studio
+                    </span>
+                  </div>
+                  <h2 className="text-4xl sm:text-5xl lg:text-6xl font-display font-medium text-[#F5F2EC] tracking-[-0.02em] leading-[1.08] mb-8">
+                    Mastering the <span className="italic text-[#F3EEE3]">Craft</span> of visual storytelling.
+                  </h2>
+                </>
+              )}
 
-              <div className="space-y-6 text-[#A5A5A5] text-base sm:text-lg font-light leading-relaxed mb-12 whitespace-pre-wrap max-w-2xl">
-                {aboutText}
+              <div className="space-y-6 text-[#A5A5A5] text-base sm:text-lg font-light leading-relaxed mb-8 whitespace-pre-wrap max-w-2xl">
+                {compact ? introExcerpt : aboutText}
               </div>
+
+              {compact && (
+                <Link
+                  to="/about"
+                  className="group inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F3EEE3] hover:text-[#D9541E] transition-colors pb-1 border-b border-[#292929] hover:border-[#D9541E] mb-10"
+                >
+                  <span>Read Studio Story</span>
+                  <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                </Link>
+              )}
             </div>
 
             <div className="grid grid-cols-3 gap-6 sm:gap-10 pt-8 border-t border-[#292929]">

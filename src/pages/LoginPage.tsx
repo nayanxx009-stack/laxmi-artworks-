@@ -2,10 +2,17 @@ import { motion } from 'motion/react';
 import { Mail, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import React, { useState } from 'react';
 import { useAuth } from '../lib/auth';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+
+function getSafeNextPath(next: string | null) {
+  if (!next || !next.startsWith('/') || next.startsWith('//')) return '/account';
+  return next;
+}
 
 export default function LoginPage() {
   const { loginWithGoogle, loginWithEmail, resetPassword } = useAuth();
+  const [searchParams] = useSearchParams();
+  const nextPath = getSafeNextPath(searchParams.get('next'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
@@ -25,7 +32,7 @@ export default function LoginPage() {
       if (userCred && userCred.user && !userCred.user.emailVerified) {
         setError('Please verify your email address. Check your inbox for the verification link.');
       } else {
-        navigate('/');
+        navigate(nextPath, { replace: true });
       }
     } catch (err: any) {
       if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
@@ -42,7 +49,7 @@ export default function LoginPage() {
     setError('');
     try {
       await loginWithGoogle(remember);
-      navigate('/');
+      navigate(nextPath, { replace: true });
     } catch (err: any) {
       if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request' || err.message?.includes('cross-origin')) {
         setError("Sign-in popup was closed. Please try again, or open the app in a new tab if you're in a preview.");

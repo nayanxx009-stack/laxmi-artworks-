@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Download, Upload, Database, CheckCircle2 } from 'lucide-react';
 import { collection, getDocs, setDoc, doc } from 'firebase/firestore';
+import { motion } from 'motion/react';
 import { db } from '../lib/firebase';
 
 export default function AdminBackup() {
@@ -18,7 +19,7 @@ export default function AdminBackup() {
         setStatus(`Fetching ${colName}...`);
         const snapshot = await getDocs(collection(db, colName));
         backupData[colName] = [];
-        snapshot.forEach(docSnap => {
+        snapshot.forEach((docSnap) => {
           backupData[colName].push({ id: docSnap.id, ...docSnap.data() });
         });
       }
@@ -31,6 +32,7 @@ export default function AdminBackup() {
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+      URL.revokeObjectURL(url);
 
       setStatus('Backup downloaded successfully!');
     } catch (err: any) {
@@ -76,46 +78,70 @@ export default function AdminBackup() {
   };
 
   return (
-    <div className="p-6 text-white space-y-8 max-w-2xl mx-auto">
-      <div className="text-center mb-10">
-        <Database className="w-16 h-16 text-amber-500 mx-auto mb-4" />
-        <h2 className="text-3xl font-display font-medium mb-2">System Backup</h2>
-        <p className="text-neutral-400">Download a full snapshot of your database or restore from a previous backup.</p>
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
+      className="p-6 sm:p-10 text-[#F5F2EC] space-y-8 max-w-2xl mx-auto"
+    >
+      <div className="text-center mb-8">
+        <div className="w-14 h-14 bg-[#111111] border border-[#292929] flex items-center justify-center mx-auto mb-4 text-[#D9541E]">
+          <Database size={26} strokeWidth={1.5} />
+        </div>
+        <h2 className="text-3xl font-display font-medium text-[#F5F2EC] mb-2">
+          System <span className="italic text-[#F3EEE3]">Backup</span>
+        </h2>
+        <p className="text-[#A5A5A5] text-sm font-light">
+          Download a full JSON snapshot of your database or restore from a previous backup.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <button
+          type="button"
           onClick={handleBackup}
           disabled={isProcessing}
-          className="bg-neutral-900 border border-white/10 hover:border-amber-500/50 p-8 rounded-3xl flex flex-col items-center justify-center gap-4 transition-all hover:bg-neutral-800 group disabled:opacity-50"
+          className="bg-[#111111] border border-[#292929] hover:border-[#D9541E] p-8 flex flex-col items-center justify-center gap-4 transition-colors group disabled:opacity-50 cursor-pointer"
         >
-          <div className="w-14 h-14 bg-amber-500/10 rounded-full flex items-center justify-center text-amber-500 group-hover:bg-amber-500 group-hover:text-black transition-colors">
-            <Download size={24} />
+          <div className="w-12 h-12 bg-[#191919] border border-[#292929] flex items-center justify-center text-[#D9541E] group-hover:bg-[#D9541E] group-hover:text-[#F5F2EC] transition-colors">
+            <Download size={20} strokeWidth={1.6} />
           </div>
           <div className="text-center">
-            <h3 className="font-bold uppercase tracking-widest text-sm mb-1">Download Backup</h3>
-            <p className="text-xs text-neutral-500">Save data as JSON</p>
+            <h3 className="font-semibold uppercase tracking-[0.16em] text-xs text-[#F5F2EC] mb-1">
+              Download Backup
+            </h3>
+            <p className="text-xs text-[#A5A5A5] font-light">Save data as JSON</p>
           </div>
         </button>
 
-        <label className={`bg-neutral-900 border border-white/10 hover:border-blue-500/50 p-8 rounded-3xl flex flex-col items-center justify-center gap-4 transition-all hover:bg-neutral-800 group ${isProcessing ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
-          <div className="w-14 h-14 bg-blue-500/10 rounded-full flex items-center justify-center text-blue-500 group-hover:bg-blue-500 group-hover:text-black transition-colors">
-            <Upload size={24} />
+        <label
+          className={`bg-[#111111] border border-[#292929] hover:border-[#F3EEE3]/50 p-8 flex flex-col items-center justify-center gap-4 transition-colors group ${
+            isProcessing ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+          }`}
+        >
+          <div className="w-12 h-12 bg-[#191919] border border-[#292929] flex items-center justify-center text-[#F3EEE3] group-hover:bg-[#F3EEE3] group-hover:text-[#111111] transition-colors">
+            <Upload size={20} strokeWidth={1.6} />
           </div>
           <div className="text-center">
-            <h3 className="font-bold uppercase tracking-widest text-sm mb-1">Restore Backup</h3>
-            <p className="text-xs text-neutral-500">Upload JSON file</p>
+            <h3 className="font-semibold uppercase tracking-[0.16em] text-xs text-[#F5F2EC] mb-1">
+              Restore Backup
+            </h3>
+            <p className="text-xs text-[#A5A5A5] font-light">Upload JSON file</p>
           </div>
           <input type="file" accept=".json" onChange={handleRestore} disabled={isProcessing} className="hidden" />
         </label>
       </div>
 
       {status && (
-        <div className="mt-8 bg-neutral-900 p-4 rounded-xl border border-white/10 text-center flex items-center justify-center gap-3">
-          {status.includes('success') ? <CheckCircle2 className="text-green-500" size={20} /> : <div className="w-5 h-5 border-2 border-neutral-700 border-t-amber-500 rounded-full animate-spin"></div>}
-          <span className="text-sm text-neutral-300 font-medium">{status}</span>
+        <div className="bg-[#111111] p-4 border border-[#292929] text-center flex items-center justify-center gap-3">
+          {status.includes('success') ? (
+            <CheckCircle2 className="text-emerald-400" size={18} />
+          ) : (
+            <div className="w-4 h-4 border-2 border-[#292929] border-t-[#D9541E] rounded-full animate-spin" />
+          )}
+          <span className="text-xs text-[#F3EEE3] font-medium">{status}</span>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

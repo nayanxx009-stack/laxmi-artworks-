@@ -34,14 +34,14 @@ try {
 
 const firebaseConfig = {
   "projectId": "laxmi-artworks",
-  "appId": "1:598865578283:web:edb8d8eb2eef1c9129dd6e",
+  "appId": "1:598865578283:web:839507b9e958fac229dd6e",
   "apiKey": "AIzaSyCY2OXKl8QB-4-YqHNiLWRVcLXwn-xP-mY",
   "authDomain": "laxmi-artworks.firebaseapp.com",
   "firestoreDatabaseId": "ai-studio-laxmiartworks-323eeacf-ef7f-4ebf-be48-501590306148",
   "storageBucket": "laxmi-artworks.firebasestorage.app",
   "messagingSenderId": "598865578283",
   "measurementId": "",
-  "oAuthClientId": "",
+  "oAuthClientId": "598865578283-34ng8icagj3aafde48iagq9hmdta08qb.apps.googleusercontent.com",
   "recaptchaSiteKey": ""
 };
 const firebaseApp = initializeApp(firebaseConfig);

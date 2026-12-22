@@ -232,18 +232,36 @@ export const useAuth = () => useContext(AuthContext);
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
   const { user, role, loading } = useAuth();
-  
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#030303] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
+      <div className="min-h-screen bg-[#111111] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-[#D9541E] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
-  
+
   if (!user || role !== 'admin') {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/admin/login" replace />;
   }
-  
+
+  return <>{children}</>;
+}
+
+export function CustomerProtectedRoute({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#111111] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-[#D9541E] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login?next=/account" replace />;
+  }
+
   return <>{children}</>;
 }

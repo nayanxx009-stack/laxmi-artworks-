@@ -20,7 +20,7 @@ export default function SignupPage() {
     
     try {
       await signupWithEmail(email, password);
-      navigate('/');
+      navigate('/account', { replace: true });
     } catch (err: any) {
       if (err.code === 'auth/email-already-in-use') {
         setError('An account with this email already exists. Please sign in.');
@@ -38,7 +38,7 @@ export default function SignupPage() {
     setError('');
     try {
       await loginWithGoogle(true);
-      navigate('/');
+      navigate('/account', { replace: true });
     } catch (err: any) {
       if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request' || err.message?.includes('cross-origin')) {
         setError("Sign-in popup was closed. Please try again, or open the app in a new tab if you're in a preview.");

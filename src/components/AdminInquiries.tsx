@@ -1,23 +1,24 @@
 import { useState, useEffect } from 'react';
-import { collection, query, orderBy, onSnapshot, deleteDoc, doc, updateDoc } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot, deleteDoc, doc, updateDoc, limit } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { Trash2, Mail, ExternalLink, CheckCircle } from 'lucide-react';
+import { Trash2, Mail } from 'lucide-react';
+import { motion } from 'motion/react';
 
 export default function AdminInquiries() {
   const [inquiries, setInquiries] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const q = query(collection(db, 'inquiries'), orderBy('createdAt', 'desc'));
+    const q = query(collection(db, 'inquiries'), orderBy('createdAt', 'desc'), limit(100));
     const unsub = onSnapshot(q, (snapshot) => {
-      setInquiries(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
+      setInquiries(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
       setLoading(false);
     });
     return () => unsub();
   }, []);
 
   const handleDelete = async (id: string) => {
-    if (window.confirm("Are you sure you want to delete this inquiry?")) {
+    if (window.confirm('Are you sure you want to delete this inquiry?')) {
       await deleteDoc(doc(db, 'inquiries', id));
     }
   };
@@ -26,13 +27,20 @@ export default function AdminInquiries() {
     await updateDoc(doc(db, 'inquiries', id), { status });
   };
 
-  if (loading) return <div className="p-8 text-neutral-500">Loading inquiries...</div>;
+  if (loading) {
+    return <div className="p-8 text-[#A5A5A5] text-sm">Loading inquiries...</div>;
+  }
 
   return (
-    <div className="w-full">
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22 }}
+      className="w-full overflow-x-auto"
+    >
       <table className="w-full text-left border-collapse min-w-[800px]">
         <thead>
-          <tr className="bg-black/20 text-xs uppercase tracking-wider text-neutral-500 font-semibold border-b border-white/5">
+          <tr className="bg-[#111111] text-[10px] uppercase tracking-[0.2em] text-[#A5A5A5] font-semibold border-b border-[#292929]">
             <th className="p-5 pl-6">Customer</th>
             <th className="p-5">Message</th>
             <th className="p-5">Date</th>
@@ -40,28 +48,39 @@ export default function AdminInquiries() {
             <th className="p-5 pr-6 text-right">Actions</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-white/5 text-sm">
+        <tbody className="divide-y divide-[#292929] text-sm">
           {inquiries.length === 0 && (
-            <tr><td colSpan={5} className="p-6 text-center text-neutral-500">No inquiries found.</td></tr>
+            <tr>
+              <td colSpan={5} className="p-10 text-center text-[#A5A5A5] text-sm font-light">
+                No inquiries found.
+              </td>
+            </tr>
           )}
           {inquiries.map((inq) => (
-            <tr key={inq.id} className="hover:bg-white/[0.02] transition-colors group">
+            <tr key={inq.id} className="hover:bg-[#111111]/60 transition-colors">
               <td className="p-5 pl-6 align-top">
-                <div className="font-bold text-white mb-1">{inq.name}</div>
-                <a href={`mailto:${inq.email}`} className="text-amber-500 hover:underline text-xs flex items-center gap-1 mb-1"><Mail size={12}/> {inq.email}</a>
-                {inq.phone && <div className="text-neutral-500 text-xs">{inq.phone}</div>}
+                <div className="font-medium text-[#F5F2EC] mb-1">{inq.name}</div>
+                <a
+                  href={`mailto:${inq.email}`}
+                  className="text-[#D9541E] hover:underline text-xs flex items-center gap-1.5 mb-1"
+                >
+                  <Mail size={12} /> {inq.email}
+                </a>
+                {inq.phone && <div className="text-[#A5A5A5] text-xs tabular-nums">{inq.phone}</div>}
               </td>
               <td className="p-5 align-top max-w-xs">
-                <p className="text-neutral-300 text-sm whitespace-pre-wrap">{inq.message || 'No message provided'}</p>
+                <p className="text-[#F3EEE3]/85 text-sm font-light whitespace-pre-wrap">
+                  {inq.message || 'No message provided'}
+                </p>
               </td>
-              <td className="p-5 align-top whitespace-nowrap text-neutral-400">
+              <td className="p-5 align-top whitespace-nowrap text-[#A5A5A5] text-xs tabular-nums">
                 {inq.createdAt ? new Date(inq.createdAt).toLocaleString() : 'N/A'}
               </td>
               <td className="p-5 align-top">
                 <select
                   value={inq.status || 'New'}
                   onChange={(e) => handleStatusChange(inq.id, e.target.value)}
-                  className="bg-neutral-900 border border-white/10 rounded-lg px-3 py-1.5 text-xs focus:border-amber-500 outline-none"
+                  className="bg-[#111111] border border-[#292929] px-3 py-1.5 text-xs text-[#F5F2EC] focus:border-[#D9541E] outline-none"
                 >
                   <option value="New">New</option>
                   <option value="Read">Read</option>
@@ -70,25 +89,26 @@ export default function AdminInquiries() {
                 </select>
               </td>
               <td className="p-5 pr-6 align-top text-right space-x-2">
-                <a 
+                <a
                   href={`mailto:${inq.email}?subject=Reply to your Inquiry&body=Hi ${inq.name},`}
-                  className="inline-flex p-2 bg-neutral-900 text-amber-500 rounded-lg hover:bg-neutral-800 transition"
+                  className="inline-flex p-2 bg-[#111111] border border-[#292929] text-[#D9541E] hover:border-[#D9541E] transition-colors"
                   title="Reply via Email"
                 >
-                  <Mail size={16} />
+                  <Mail size={15} />
                 </a>
-                <button 
+                <button
+                  type="button"
                   onClick={() => handleDelete(inq.id)}
-                  className="inline-flex p-2 bg-neutral-900 text-red-400 rounded-lg hover:bg-neutral-800 transition"
+                  className="inline-flex p-2 bg-[#111111] border border-[#292929] text-red-400 hover:border-red-500/60 transition-colors cursor-pointer"
                   title="Delete Inquiry"
                 >
-                  <Trash2 size={16} />
+                  <Trash2 size={15} />
                 </button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+    </motion.div>
   );
 }
