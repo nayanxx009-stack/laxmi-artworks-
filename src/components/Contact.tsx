@@ -720,66 +720,14 @@ export default function Contact() {
         )}
       </AnimatePresence>
 
-      {/* STEP 7: Payment Confirmed Success Modal */}
+      {/* STEP 7: Full-Screen Luxury Order Confirmation Celebration */}
       <AnimatePresence>
         {showSuccessPopup && (
-          <>
-            <OrderSuccessCelebration key={generatedArtCode || generatedOrderId || 'order-celebration'} />
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111110]/88 backdrop-blur-md"
-              onClick={() => setShowSuccessPopup(false)}
-            >
-              <motion.div
-                initial={{ scale: 0.94, opacity: 0, y: 16 }}
-                animate={{ scale: 1, opacity: 1, y: 0 }}
-                exit={{ scale: 0.94, opacity: 0, y: 16 }}
-                onClick={(e) => e.stopPropagation()}
-                className="bg-[#191917] border border-[#F2EFE6]/12 p-8 md:p-10 shadow-2xl max-w-md w-full text-center relative"
-              >
-                <button
-                  type="button"
-                  onClick={() => setShowSuccessPopup(false)}
-                  className="absolute top-4 right-4 text-[#A6A39A] hover:text-[#F2EFE6] transition-colors cursor-pointer"
-                  aria-label="Close success modal"
-                >
-                  <X size={20} />
-                </button>
-
-                <div className="w-16 h-16 bg-emerald-500/10 border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto mb-5 text-emerald-400">
-                  <CheckCircle2 size={34} />
-                </div>
-
-                <h3 className="text-2xl font-display font-medium text-[#F2EFE6] mb-1">Payment Confirmed</h3>
-                <p className="text-[#C85A32] font-semibold uppercase tracking-[0.18em] text-xs mb-6">Order Accepted</p>
-
-                <div className="bg-[#111110] border border-[#F2EFE6]/12 p-4 text-left mb-6 space-y-2 text-xs">
-                  <div className="flex justify-between items-center border-b border-[#F2EFE6]/12 pb-2">
-                    <span className="text-[#A6A39A]">ART CODE:</span>
-                    <span className="font-mono font-bold text-[#E9E3D5] text-sm">{generatedArtCode || generatedOrderId}</span>
-                  </div>
-                  <div className="flex justify-between items-center pt-1">
-                    <span className="text-[#A6A39A]">Amount Paid:</span>
-                    <span className="font-bold text-[#F2EFE6] tabular-nums">₹{paymentAmount}</span>
-                  </div>
-                </div>
-
-                <p className="text-[#A6A39A] font-light text-xs leading-relaxed mb-6">
-                  Your commission priority slot has been secured. Our studio has received your inquiry and will begin concept drafting.
-                </p>
-
-                <Link
-                  to={`/track-order?id=${encodeURIComponent(generatedArtCode || generatedOrderId)}`}
-                  onClick={() => setShowSuccessPopup(false)}
-                  className="block w-full py-3.5 bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] font-semibold tracking-[0.16em] uppercase text-xs transition-colors cursor-pointer"
-                >
-                  Track Your Order
-                </Link>
-              </motion.div>
-            </motion.div>
-          </>
+          <OrderSuccessCelebration
+            orderId={generatedArtCode || generatedOrderId}
+            amountPaid={paymentAmount}
+            onClose={() => setShowSuccessPopup(false)}
+          />
         )}
       </AnimatePresence>
 

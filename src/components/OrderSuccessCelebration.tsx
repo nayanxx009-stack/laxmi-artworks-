@@ -1,35 +1,28 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Check, Copy, Home } from 'lucide-react';
 
-// Enhanced vibrant, high-gloss celebration palette
-const VIBRANT_CONFETTI_COLORS = [
-  '#0066FF', // Electric Blue
-  '#00D2FF', // Vivid Cyan
-  '#06B6D4', // Deep Cyan
-  '#7928CA', // Electric Purple
-  '#8B5CF6', // Violet
-  '#A855F7', // Bright Orchid
-  '#FF007F', // Hot Pink / Magenta
-  '#EC4899', // Rose Pink
-  '#FF1744', // Vivid Ruby Red
-  '#EF4444', // Bright Red
-  '#FF6D00', // Neon Orange
-  '#F97316', // Tangerine
-  '#FFD600', // Gold Yellow
-  '#FACC15', // Bright Amber
-  '#00E676', // Electric Mint Green
-  '#10B981', // Emerald Green
-  '#FFFFFF', // Glossy Pearl White
+interface OrderSuccessCelebrationProps {
+  orderId: string;
+  amountPaid?: number | string;
+  onClose?: () => void;
+}
+
+// Luxury editorial celebration palette: burnt orange, warm ivory, champagne gold, subtle white
+const LUXURY_CONFETTI_COLORS = [
+  '#C85A32', // Burnt Orange
+  '#D87049', // Warm Terracotta
+  '#C6A46A', // Champagne Gold
+  '#DFC48F', // Pale Gold Foil
+  '#F2EBDD', // Warm Ivory
+  '#E9E3D5', // Soft Cream
+  '#FAF8F4', // Subtle Pearl White
 ];
 
-type ParticleShape =
-  | 'med-rect'
-  | 'large-rect'
-  | 'square'
-  | 'strip'
-  | 'ribbon-curl'
-  | 'irregular';
+type ParticleShape = 'rect' | 'square' | 'strip' | 'diamond';
 
-interface ConfettiPiece {
+interface ConfettiParticle {
   x: number;
   y: number;
   vx: number;
@@ -41,7 +34,7 @@ interface ConfettiPiece {
   height: number;
   color: string;
   shape: ParticleShape;
-  depth: number; // 0.5 (far) -> 1.7 (foreground)
+  depth: number;
   rotationX: number;
   rotationY: number;
   rotationZ: number;
@@ -51,20 +44,37 @@ interface ConfettiPiece {
   wobble: number;
   wobbleSpeed: number;
   wobbleAmp: number;
-  isGlossy: boolean;
+  isMetallic: boolean;
   opacity: number;
-  curlPhase: number;
-  curlFreq: number;
+}
+
+const CELEBRATED_STORAGE_PREFIX = 'laxmi_order_celebrated_';
+const CONFETTI_START_DELAY_MS = 2200; // Immediately after heading reveals (1.5s–2.2s)
+const CONFETTI_FALL_DURATION_MS = 4000; // 2.2s -> ~6.2s total window
+
+function hasOrderCelebrated(orderId: string): boolean {
+  if (!orderId || typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(`${CELEBRATED_STORAGE_PREFIX}${orderId}`) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markOrderCelebrated(orderId: string): void {
+  if (!orderId || typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(`${CELEBRATED_STORAGE_PREFIX}${orderId}`, '1');
+  } catch {
+    // Ignore storage quota/privacy mode errors
+  }
 }
 
 /**
- * Synthesizes a non-copyrighted, multi-layered celebratory sound:
- * 1. Soft cannon pop/thud
- * 2. Quick upward whoosh of air
- * 3. Fluttering paper burst texture
- * 4. Gentle, cheerful melodic chime tail (warm music-box harmonics)
+ * Subtle, warm luxury chime synced with the heading & confetti reveal.
+ * Fails silently if autoplay is blocked by the browser.
  */
-function playSynchronizedCelebrationSound() {
+function playSubtleLuxuryChime() {
   try {
     const AudioContextClass =
       window.AudioContext ||
@@ -72,141 +82,91 @@ function playSynchronizedCelebrationSound() {
     if (!AudioContextClass) return;
 
     const ctx = new AudioContextClass();
-
     if (ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
     }
 
     const now = ctx.currentTime;
     const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.65, now);
+    masterGain.gain.setValueAtTime(0.32, now);
     masterGain.connect(ctx.destination);
 
-    // 1. Cannon Pop / Thud (0.0s - 0.12s)
-    const popOsc = ctx.createOscillator();
-    const popGain = ctx.createGain();
-    popOsc.type = 'sine';
-    popOsc.frequency.setValueAtTime(180, now);
-    popOsc.frequency.exponentialRampToValueAtTime(38, now + 0.12);
-    popGain.gain.setValueAtTime(0.35, now);
-    popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-    popOsc.connect(popGain);
-    popGain.connect(masterGain);
-    popOsc.start(now);
-    popOsc.stop(now + 0.13);
-
-    // 2. Upward Cannon Whoosh (White Noise through swept Bandpass Filter: 0.02s - 0.38s)
-    const sampleRate = ctx.sampleRate;
-    const whooshDuration = 0.4;
-    const whooshBufferSize = Math.floor(sampleRate * whooshDuration);
-    const whooshBuffer = ctx.createBuffer(1, whooshBufferSize, sampleRate);
-    const whooshData = whooshBuffer.getChannelData(0);
-    for (let i = 0; i < whooshBufferSize; i++) {
-      whooshData[i] = (Math.random() * 2 - 1) * Math.sin((i / whooshBufferSize) * Math.PI);
-    }
-    const whooshSource = ctx.createBufferSource();
-    whooshSource.buffer = whooshBuffer;
-
-    const whooshFilter = ctx.createBiquadFilter();
-    whooshFilter.type = 'bandpass';
-    whooshFilter.Q.value = 2.2;
-    whooshFilter.frequency.setValueAtTime(260, now + 0.02);
-    whooshFilter.frequency.exponentialRampToValueAtTime(1900, now + 0.28);
-
-    const whooshGain = ctx.createGain();
-    whooshGain.gain.setValueAtTime(0.001, now);
-    whooshGain.gain.linearRampToValueAtTime(0.18, now + 0.08);
-    whooshGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-
-    whooshSource.connect(whooshFilter);
-    whooshFilter.connect(whooshGain);
-    whooshGain.connect(masterGain);
-    whooshSource.start(now + 0.02);
-
-    // 3. Crisp Paper Flutter Burst (High-pass filtered noise crinkle: 0.08s - 0.5s)
-    const crinkleDuration = 0.42;
-    const crinkleSize = Math.floor(sampleRate * crinkleDuration);
-    const crinkleBuffer = ctx.createBuffer(1, crinkleSize, sampleRate);
-    const crinkleData = crinkleBuffer.getChannelData(0);
-    for (let i = 0; i < crinkleSize; i++) {
-      const envelope = Math.exp(-i / (crinkleSize * 0.25));
-      crinkleData[i] = (Math.random() * 2 - 1) * envelope;
-    }
-    const crinkleSource = ctx.createBufferSource();
-    crinkleSource.buffer = crinkleBuffer;
-
-    const crinkleFilter = ctx.createBiquadFilter();
-    crinkleFilter.type = 'highpass';
-    crinkleFilter.frequency.setValueAtTime(2200, now + 0.08);
-
-    const crinkleGain = ctx.createGain();
-    crinkleGain.gain.setValueAtTime(0.09, now + 0.08);
-    crinkleGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
-
-    crinkleSource.connect(crinkleFilter);
-    crinkleFilter.connect(crinkleGain);
-    crinkleGain.connect(masterGain);
-    crinkleSource.start(now + 0.08);
-
-    // 4. Cheerful celebration sparkle chime tail (Warm harmonic arpeggio: C5, E5, G5, B5, C6)
-    const chimeNotes = [523.25, 659.25, 783.99, 987.77, 1046.5];
-    chimeNotes.forEach((freq, index) => {
-      const noteTime = now + 0.16 + index * 0.075;
+    // Warm champagne major-9th arpeggio (gentle gallery chime)
+    const notes = [392.0, 493.88, 587.33, 739.99, 880.0];
+    notes.forEach((freq, idx) => {
+      const start = now + idx * 0.085;
       const osc = ctx.createOscillator();
       const noteGain = ctx.createGain();
 
-      osc.type = 'triangle'; // Soft, warm bell-like chime
-      osc.frequency.setValueAtTime(freq, noteTime);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
 
-      const noteDuration = 0.55;
-      noteGain.gain.setValueAtTime(0.0001, noteTime);
-      noteGain.gain.linearRampToValueAtTime(0.065, noteTime + 0.025);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, noteTime + noteDuration);
+      noteGain.gain.setValueAtTime(0.0001, start);
+      noteGain.gain.linearRampToValueAtTime(0.075, start + 0.03);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.9);
 
       osc.connect(noteGain);
       noteGain.connect(masterGain);
 
-      osc.start(noteTime);
-      osc.stop(noteTime + noteDuration + 0.05);
+      osc.start(start);
+      osc.stop(start + 0.95);
     });
 
-    // Clean up AudioContext safely
-    setTimeout(() => {
+    window.setTimeout(() => {
       if (ctx.state !== 'closed') {
         ctx.close().catch(() => {});
       }
     }, 1800);
-  } catch (err) {
-    // Graceful fallback: audio autoplay restriction or unsupported platform
-    console.debug('[OrderCelebration] Sound playback skipped:', err);
+  } catch {
+    // Safe silent fallback
   }
 }
 
-export default function OrderSuccessCelebration() {
+function getPrefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+export default function OrderSuccessCelebration({
+  orderId,
+  amountPaid,
+  onClose,
+}: OrderSuccessCelebrationProps) {
+  const navigate = useNavigate();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const hasTriggeredRef = useRef(false);
+  const [copied, setCopied] = useState(false);
+
+  const [reducedMotion] = useState<boolean>(() => getPrefersReducedMotion());
+  const [alreadyCelebrated] = useState<boolean>(() => hasOrderCelebrated(orderId));
+
+  // If reduced motion OR this exact order ID already played its celebration once,
+  // display the final serene confirmation state immediately without repeating animations.
+  const skipAnimation = reducedMotion || alreadyCelebrated;
 
   useEffect(() => {
-    // Guard against multi-triggering on re-render
-    if (hasTriggeredRef.current) return;
-    hasTriggeredRef.current = true;
+    // Lock background scroll while the full-screen confirmation screen is visible
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
 
-    // Check prefers-reduced-motion
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, []);
 
-    // Trigger synchronized celebratory audio exactly with visual burst
-    playSynchronizedCelebrationSound();
+  useEffect(() => {
+    if (skipAnimation) return;
+
+    // Persist immediately so refreshing/reopening this confirmed order never repeats the burst
+    markOrderCelebrated(orderId);
 
     const canvas = canvasRef.current;
     if (!canvas) return;
-
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Device Pixel Ratio for crystal clear high-DPI/mobile screen rendering
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let viewWidth = window.innerWidth;
     let viewHeight = window.innerHeight;
@@ -224,308 +184,419 @@ export default function OrderSuccessCelebration() {
     configureCanvasSize();
     window.addEventListener('resize', configureCanvasSize);
 
-    const animationStartTime = performance.now();
-    const TOTAL_DURATION_MS = 7800; // 7.8 seconds full duration
-    let animationFrameId: number;
+    let animationFrameId = 0;
+    let burstTimerId = 0;
 
-    // If user prefers reduced motion, show a soft, gentle celebration shimmer
-    if (prefersReducedMotion) {
-      const shimmerCount = 28;
-      const shimmers = Array.from({ length: shimmerCount }).map((_, i) => ({
-        x: viewWidth * 0.2 + Math.random() * (viewWidth * 0.6),
-        y: viewHeight * 0.25 + Math.random() * (viewHeight * 0.4),
-        r: 3 + Math.random() * 4,
-        color: VIBRANT_CONFETTI_COLORS[i % VIBRANT_CONFETTI_COLORS.length],
-        pulse: Math.random() * Math.PI * 2,
-      }));
+    const startConfettiBurst = () => {
+      playSubtleLuxuryChime();
 
-      const renderReduced = (t: number) => {
-        const elapsed = t - animationStartTime;
-        if (elapsed > 3200) {
+      const particleCount = viewWidth < 640 ? 190 : 280;
+      const particles: ConfettiParticle[] = [];
+      const shapes: ParticleShape[] = ['rect', 'rect', 'square', 'strip', 'diamond'];
+
+      // Dual symmetrical luxury fan burst + subtle upper center bloom
+      const burstOrigins = [
+        { x: viewWidth * 0.5, y: viewHeight * 0.36, spread: 2.35, count: Math.floor(particleCount * 0.56) },
+        { x: viewWidth * 0.18, y: viewHeight * 0.62, spread: 1.15, count: Math.floor(particleCount * 0.22) },
+        { x: viewWidth * 0.82, y: viewHeight * 0.62, spread: 1.15, count: particleCount - Math.floor(particleCount * 0.56) - Math.floor(particleCount * 0.22) },
+      ];
+
+      burstOrigins.forEach((origin, originIdx) => {
+        for (let i = 0; i < origin.count; i++) {
+          let baseAngle = -Math.PI / 2;
+          if (originIdx === 1) baseAngle = -Math.PI / 2.6; // Sweeps up-right from left
+          if (originIdx === 2) baseAngle = -Math.PI / 1.62; // Sweeps up-left from right
+
+          const angle = baseAngle + (Math.random() - 0.5) * origin.spread;
+          const depth = 0.65 + Math.random() * 0.9;
+          const scaleFactor = Math.min(Math.max(Math.min(viewWidth, viewHeight) / 760, 0.78), 1.2);
+          const speed = (originIdx === 0 ? 7 + Math.random() * 14 : 9 + Math.random() * 13) * scaleFactor;
+
+          const shape = shapes[Math.floor(Math.random() * shapes.length)];
+          const color = LUXURY_CONFETTI_COLORS[Math.floor(Math.random() * LUXURY_CONFETTI_COLORS.length)];
+          const isMetallic = color === '#C6A46A' || color === '#DFC48F' || color === '#F2EBDD' || Math.random() < 0.35;
+
+          let w = 7;
+          let h = 4;
+          if (shape === 'rect') {
+            w = (6 + Math.random() * 6) * depth;
+            h = (3.5 + Math.random() * 3) * depth;
+          } else if (shape === 'square') {
+            const sz = (4.5 + Math.random() * 4.5) * depth;
+            w = sz;
+            h = sz;
+          } else if (shape === 'strip') {
+            w = (2.2 + Math.random() * 2) * depth;
+            h = (11 + Math.random() * 9) * depth;
+          } else if (shape === 'diamond') {
+            const sz = (5 + Math.random() * 4) * depth;
+            w = sz;
+            h = sz;
+          }
+
+          particles.push({
+            x: origin.x + (Math.random() - 0.5) * (originIdx === 0 ? 50 : 24),
+            y: origin.y + (Math.random() - 0.5) * 24,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (originIdx === 0 ? 1.5 : 2.5),
+            terminalVy: 1.15 + Math.random() * 1.45,
+            gravity: 0.16 + Math.random() * 0.11,
+            drag: 0.972 - Math.random() * 0.008,
+            width: w,
+            height: h,
+            color,
+            shape,
+            depth,
+            rotationX: Math.random() * Math.PI * 2,
+            rotationY: Math.random() * Math.PI * 2,
+            rotationZ: Math.random() * Math.PI * 2,
+            rotSpeedX: (Math.random() - 0.5) * 0.18,
+            rotSpeedY: (Math.random() - 0.5) * 0.2,
+            rotSpeedZ: (Math.random() - 0.5) * 0.1,
+            wobble: Math.random() * Math.PI * 2,
+            wobbleSpeed: 0.03 + Math.random() * 0.045,
+            wobbleAmp: 0.55 + Math.random() * 1.25,
+            isMetallic,
+            opacity: 0.72 + Math.random() * 0.26,
+          });
+        }
+      });
+
+      const burstStart = performance.now();
+
+      const renderFrame = (now: number) => {
+        const elapsed = now - burstStart;
+        if (elapsed >= CONFETTI_FALL_DURATION_MS) {
           ctx.clearRect(0, 0, viewWidth, viewHeight);
           return;
         }
 
         ctx.clearRect(0, 0, viewWidth, viewHeight);
-        const fade = elapsed < 2200 ? 1 : Math.max(0, 1 - (elapsed - 2200) / 1000);
 
-        shimmers.forEach((s, idx) => {
-          ctx.save();
-          ctx.globalAlpha = (0.35 + Math.sin(t * 0.004 + s.pulse) * 0.3) * fade;
-          ctx.fillStyle = s.color;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y + Math.sin(t * 0.002 + idx) * 6, s.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        });
+        // Smooth fade out during the final 1.25s so particles dissolve gently
+        const fadeStart = CONFETTI_FALL_DURATION_MS - 1250;
+        const globalFade = elapsed > fadeStart ? Math.max(0, 1 - (elapsed - fadeStart) / 1250) : 1;
 
-        animationFrameId = requestAnimationFrame(renderReduced);
-      };
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
 
-      animationFrameId = requestAnimationFrame(renderReduced);
-      return () => {
-        cancelAnimationFrame(animationFrameId);
-        window.removeEventListener('resize', configureCanvasSize);
-      };
-    }
-
-    // =========================================================================
-    // 1. EXACT START — BOTTOM CONFETTI CANNON
-    // Originates strictly from the bottom-center of the viewport
-    // =========================================================================
-    const cannonOriginX = viewWidth * 0.5;
-    const cannonOriginY = viewHeight; // Screen bottom-center
-
-    // 340 large, highly visible confetti pieces
-    const TOTAL_PARTICLES = 340;
-    const particles: ConfettiPiece[] = [];
-
-    const availableShapes: ParticleShape[] = [
-      'large-rect',
-      'med-rect',
-      'med-rect',
-      'strip',
-      'square',
-      'ribbon-curl',
-      'irregular',
-    ];
-
-    for (let i = 0; i < TOTAL_PARTICLES; i++) {
-      // Wide fan angle from bottom-center:
-      // -90 deg is straight upward
-      // Fan extends from -165 deg (far left) to -15 deg (far right)
-      // This ensures powerful launch directly reaching top-left, top-center, top-right, left and right edges!
-      const fanSpread = (Math.random() - 0.5) * 2.5; // -1.25 rad to +1.25 rad
-      const launchAngle = -Math.PI / 2 + fanSpread;
-
-      // Depth variation: 0.55 (far background) to 1.75 (large foreground in front of screen)
-      const depth = 0.55 + Math.random() * 1.2;
-
-      // Viewport-adaptive initial launch velocity
-      // Higher speeds for side angles to reach top-left and top-right corners easily
-      const cornerBonus = Math.abs(fanSpread) * 8;
-      const baseSpeed = 19 + Math.random() * 22 + cornerBonus;
-      // Responsive scale to viewport height
-      const speedScale = Math.min(Math.max(viewHeight / 850, 0.85), 1.35);
-      const speed = baseSpeed * speedScale;
-
-      const shape = availableShapes[Math.floor(Math.random() * availableShapes.length)];
-      const color = VIBRANT_CONFETTI_COLORS[Math.floor(Math.random() * VIBRANT_CONFETTI_COLORS.length)];
-      const isGlossy = Math.random() < 0.48; // ~48% glossy metallic shine
-
-      // Noticeably larger dimensions for high visibility
-      let w = 12;
-      let h = 8;
-
-      switch (shape) {
-        case 'large-rect':
-          w = (16 + Math.random() * 8) * depth;
-          h = (9 + Math.random() * 6) * depth;
-          break;
-        case 'med-rect':
-          w = (11 + Math.random() * 5) * depth;
-          h = (6 + Math.random() * 4) * depth;
-          break;
-        case 'square': {
-          const sz = (10 + Math.random() * 6) * depth;
-          w = sz;
-          h = sz;
-          break;
-        }
-        case 'strip':
-          w = (5 + Math.random() * 3) * depth;
-          h = (24 + Math.random() * 16) * depth; // Thin streamer strip
-          break;
-        case 'ribbon-curl':
-          w = (6 + Math.random() * 3) * depth;
-          h = (28 + Math.random() * 18) * depth; // Curled festive ribbon
-          break;
-        case 'irregular':
-          w = (12 + Math.random() * 8) * depth;
-          h = (10 + Math.random() * 8) * depth;
-          break;
-      }
-
-      // Physics tuning:
-      // Real paper confetti floats gracefully: very low terminal downward velocity
-      const terminalVy = 1.1 + Math.random() * 1.8 + (1 / depth) * 0.3;
-      const gravity = 0.22 + Math.random() * 0.14;
-      const drag = 0.984 - Math.random() * 0.007;
-
-      particles.push({
-        x: cannonOriginX + (Math.random() - 0.5) * 40,
-        y: cannonOriginY - Math.random() * 15,
-        vx: Math.cos(launchAngle) * speed,
-        vy: Math.sin(launchAngle) * speed,
-        terminalVy,
-        gravity,
-        drag,
-        width: w,
-        height: h,
-        color,
-        shape,
-        depth,
-        rotationX: Math.random() * Math.PI * 2,
-        rotationY: Math.random() * Math.PI * 2,
-        rotationZ: Math.random() * Math.PI * 2,
-        rotSpeedX: (Math.random() - 0.5) * 0.28,
-        rotSpeedY: (Math.random() - 0.5) * 0.32,
-        rotSpeedZ: (Math.random() - 0.5) * 0.16,
-        wobble: Math.random() * Math.PI * 2,
-        wobbleSpeed: 0.035 + Math.random() * 0.065,
-        wobbleAmp: 0.8 + Math.random() * 1.8,
-        isGlossy,
-        opacity: 0.88 + Math.random() * 0.12,
-        curlPhase: Math.random() * Math.PI * 2,
-        curlFreq: 2.2 + Math.random() * 2,
-      });
-    }
-
-    // =========================================================================
-    // ANIMATION LOOP (requestAnimationFrame)
-    // 0.0s - 1.2s: Powerful Bottom Blast
-    // 1.0s - 2.5s: Rapid Spread to all corners & edges
-    // 2.0s - 7.0s: Slow Graceful 3D Paper Tumbling & Air Wobble
-    // 7.0s - 7.8s: Smooth Natural Fade Out
-    // =========================================================================
-    const render = (currentTime: number) => {
-      const elapsed = currentTime - animationStartTime;
-      const progress = elapsed / TOTAL_DURATION_MS;
-
-      if (progress >= 1) {
-        ctx.clearRect(0, 0, viewWidth, viewHeight);
-        return;
-      }
-
-      ctx.clearRect(0, 0, viewWidth, viewHeight);
-
-      // Phase 4: Gentle fade out after 6.8s until 7.8s
-      const globalFade = elapsed > 6800 ? Math.max(0, 1 - (elapsed - 6800) / 1000) : 1;
-
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-
-        // --- Phase 1 & 2 Dynamics ---
-        // Apply air resistance / drag
-        p.vx *= p.drag;
-
-        // Upward blast transitions gracefully to gravity
-        if (p.vy < 0) {
-          // Still moving upward: decelerate under gravity + air resistance
-          p.vy = p.vy * p.drag + p.gravity;
-        } else {
-          // Falling phase: accelerate smoothly toward paper terminal velocity (slow & graceful float)
-          if (p.vy < p.terminalVy) {
-            p.vy += p.gravity * 0.35;
+          p.vx *= p.drag;
+          if (p.vy < 0) {
+            p.vy = p.vy * p.drag + p.gravity;
+          } else if (p.vy < p.terminalVy) {
+            p.vy += p.gravity * 0.38;
           } else {
-            p.vy = p.terminalVy + (p.vy - p.terminalVy) * 0.95;
+            p.vy = p.terminalVy + (p.vy - p.terminalVy) * 0.94;
           }
-        }
 
-        // Left/right natural paper flutter (air drift wobble)
-        p.wobble += p.wobbleSpeed;
-        const airDrift = Math.sin(p.wobble) * p.wobbleAmp;
+          p.wobble += p.wobbleSpeed;
+          p.x += p.vx + Math.sin(p.wobble) * p.wobbleAmp;
+          p.y += p.vy;
 
-        p.x += p.vx + airDrift;
-        p.y += p.vy;
+          p.rotationX += p.rotSpeedX;
+          p.rotationY += p.rotSpeedY;
+          p.rotationZ += p.rotSpeedZ;
 
-        // 3D rotations (Pitch, Yaw, Roll)
-        p.rotationX += p.rotSpeedX;
-        p.rotationY += p.rotSpeedY;
-        p.rotationZ += p.rotSpeedZ;
+          const scaleX = Math.cos(p.rotationX);
+          const scaleY = Math.sin(p.rotationY);
 
-        // 3D paper face projection
-        const scaleX = Math.cos(p.rotationX);
-        const scaleY = Math.sin(p.rotationY);
+          // Skip particles off-screen below viewport for performance
+          if (p.y > viewHeight + 40) continue;
 
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rotationZ);
-        ctx.scale(scaleX, scaleY);
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotationZ);
+          ctx.scale(scaleX, scaleY);
+          ctx.globalAlpha = p.opacity * globalFade;
+          ctx.fillStyle = p.color;
 
-        // Alpha calculation: depth-aware + fade out
-        ctx.globalAlpha = p.opacity * globalFade;
-
-        // Draw Paper Shapes
-        ctx.fillStyle = p.color;
-
-        if (p.shape === 'irregular') {
-          // Polygon paper scrap with angled corners
-          ctx.beginPath();
-          ctx.moveTo(-p.width * 0.5, -p.height * 0.45);
-          ctx.lineTo(p.width * 0.45, -p.height * 0.55);
-          ctx.lineTo(p.width * 0.55, p.height * 0.4);
-          ctx.lineTo(-p.width * 0.35, p.height * 0.5);
-          ctx.closePath();
-          ctx.fill();
-        } else if (p.shape === 'ribbon-curl') {
-          // Curled party ribbon
-          ctx.beginPath();
-          const segments = 4;
-          const segH = p.height / segments;
-          ctx.moveTo(-p.width * 0.5, -p.height * 0.5);
-          for (let s = 0; s < segments; s++) {
-            const sy = -p.height * 0.5 + s * segH;
-            const wave = Math.sin(p.curlPhase + s * p.curlFreq) * (p.width * 0.8);
-            ctx.quadraticCurveTo(wave, sy + segH * 0.5, -p.width * 0.5, sy + segH);
+          if (p.shape === 'diamond') {
+            ctx.beginPath();
+            ctx.moveTo(0, -p.height * 0.55);
+            ctx.lineTo(p.width * 0.55, 0);
+            ctx.lineTo(0, p.height * 0.55);
+            ctx.lineTo(-p.width * 0.55, 0);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.width * 0.5, -p.height * 0.5, p.width, p.height);
           }
-          ctx.lineTo(p.width * 0.5, p.height * 0.5);
-          for (let s = segments; s > 0; s--) {
-            const sy = -p.height * 0.5 + s * segH;
-            const wave = Math.sin(p.curlPhase + s * p.curlFreq) * (p.width * 0.8) + p.width;
-            ctx.quadraticCurveTo(wave, sy - segH * 0.5, p.width * 0.5, sy - segH);
+
+          // Subtle foil sheen on champagne gold & ivory pieces
+          if (p.isMetallic && Math.abs(scaleX) > 0.35 && Math.abs(scaleY) > 0.35) {
+            ctx.fillStyle = 'rgba(255, 250, 240, 0.38)';
+            ctx.fillRect(-p.width * 0.5, -p.height * 0.5, p.width * 0.42, p.height);
           }
-          ctx.closePath();
-          ctx.fill();
-        } else {
-          // Rectangle, Large-rect, Square, Strip
-          ctx.fillRect(-p.width * 0.5, -p.height * 0.5, p.width, p.height);
+
+          ctx.restore();
         }
 
-        // Realistic Paper Under-side shading when flipped
-        if (scaleX < 0 || scaleY < 0) {
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
-          ctx.fillRect(-p.width * 0.5, -p.height * 0.5, p.width, p.height);
-        }
+        animationFrameId = requestAnimationFrame(renderFrame);
+      };
 
-        // Glossy Paper Glint / Light Catcher
-        if (p.isGlossy && Math.abs(scaleX) > 0.35 && Math.abs(scaleY) > 0.35) {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
-          ctx.fillRect(-p.width * 0.5, -p.height * 0.5, p.width * 0.45, p.height);
-        }
-
-        ctx.restore();
-      }
-
-      animationFrameId = requestAnimationFrame(render);
+      animationFrameId = requestAnimationFrame(renderFrame);
     };
 
-    animationFrameId = requestAnimationFrame(render);
+    burstTimerId = window.setTimeout(startConfettiBurst, CONFETTI_START_DELAY_MS);
 
     return () => {
+      window.clearTimeout(burstTimerId);
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', configureCanvasSize);
-      if (canvas) {
-        const cCtx = canvas.getContext('2d');
-        cCtx?.clearRect(0, 0, canvas.width, canvas.height);
-      }
+      const cCtx = canvas.getContext('2d');
+      cCtx?.clearRect(0, 0, canvas.width, canvas.height);
     };
-  }, []);
+  }, [orderId, skipAnimation]);
+
+  const handleCopyOrderId = async () => {
+    if (!orderId) return;
+    try {
+      await navigator.clipboard.writeText(orderId);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
+  const handleBackToHome = () => {
+    onClose?.();
+    navigate('/');
+  };
+
+  const formattedAmount =
+    amountPaid !== undefined && amountPaid !== null && amountPaid !== ''
+      ? `₹${amountPaid}`
+      : null;
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="fixed inset-0 w-full h-full pointer-events-none z-[110]"
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        width: '100vw',
-        height: '100vh',
-        pointerEvents: 'none',
-        zIndex: 110,
-      }}
-    />
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="order-confirmed-heading"
+      initial={skipAnimation ? { opacity: 1 } : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: skipAnimation ? 0 : 0.48, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed inset-0 z-[105] bg-[#111110] text-[#F2EBDD] overflow-y-auto overscroll-contain"
+    >
+      {/* Subtle Ambient Warm Radial Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 34%, rgba(200, 90, 50, 0.14) 0%, rgba(198, 164, 106, 0.06) 28%, rgba(17, 17, 16, 0) 62%)',
+        }}
+      />
+
+      {/* Lightweight Full-Viewport Confetti Canvas */}
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="fixed inset-0 w-full h-full pointer-events-none z-[110]"
+      />
+
+      {/* Centered Content Container */}
+      <div className="relative z-[115] min-h-[100dvh] w-full flex flex-col items-center justify-center px-5 py-10 sm:px-8 sm:py-14">
+        <div className="w-full max-w-xl mx-auto flex flex-col items-center text-center">
+          {/* Subtle Brand Mark */}
+          <motion.p
+            initial={skipAnimation ? false : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: skipAnimation ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.32em] text-[#C6A46A] mb-7 sm:mb-9"
+          >
+            Laxmi Artworks
+          </motion.p>
+
+          {/* 0.5s – 1.5s: Large Animated Checkmark */}
+          <motion.div
+            initial={skipAnimation ? false : { scale: 0.85, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.5, delay: skipAnimation ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="relative w-24 h-24 sm:w-28 sm:h-28 mb-7 sm:mb-9 flex items-center justify-center"
+          >
+            {/* Soft Champagne/Orange Halo */}
+            <motion.div
+              aria-hidden="true"
+              initial={skipAnimation ? false : { scale: 0.75, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.9, delay: skipAnimation ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-0 rounded-full bg-[#C85A32]/10 blur-xl"
+            />
+
+            <svg
+              viewBox="0 0 100 100"
+              className="w-full h-full relative z-10 overflow-visible"
+              aria-hidden="true"
+            >
+              {/* Faint static base ring */}
+              <circle
+                cx="50"
+                cy="50"
+                r="45"
+                fill="rgba(25, 25, 23, 0.65)"
+                stroke="rgba(198, 164, 106, 0.22)"
+                strokeWidth="1.5"
+              />
+              {/* Animated champagne gold / burnt orange ring */}
+              <motion.circle
+                cx="50"
+                cy="50"
+                r="45"
+                fill="none"
+                stroke="#C6A46A"
+                strokeWidth="2"
+                strokeLinecap="round"
+                initial={skipAnimation ? false : { pathLength: 0, opacity: 0.4 }}
+                animate={{ pathLength: 1, opacity: 1 }}
+                transition={{
+                  duration: skipAnimation ? 0 : 0.65,
+                  delay: skipAnimation ? 0 : 0.55,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                transform="rotate(-90 50 50)"
+              />
+              {/* Animated checkmark stroke */}
+              <motion.path
+                d="M31 51.5 L44 64.5 L69.5 38"
+                fill="none"
+                stroke="#C85A32"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={skipAnimation ? false : { pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{
+                  duration: skipAnimation ? 0 : 0.45,
+                  delay: skipAnimation ? 0 : 1.05,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              />
+            </svg>
+          </motion.div>
+
+          {/* 1.5s – 2.2s: Serif Heading Reveal */}
+          <motion.h1
+            id="order-confirmed-heading"
+            initial={skipAnimation ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: skipAnimation ? 0 : 1.5, ease: [0.22, 1, 0.36, 1] }}
+            className="font-display text-3xl sm:text-5xl md:text-[54px] font-medium tracking-[0.04em] leading-[1.08] text-[#F2EBDD]"
+          >
+            ORDER CONFIRMED!
+          </motion.h1>
+
+          {/* Subtitle */}
+          <motion.p
+            initial={skipAnimation ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: skipAnimation ? 0 : 1.82, ease: [0.22, 1, 0.36, 1] }}
+            className="font-display italic text-xl sm:text-2xl text-[#C6A46A] mt-3 sm:mt-4"
+          >
+            Your artwork journey begins here.
+          </motion.p>
+
+          {/* Thin ornamental hairline separator */}
+          <motion.div
+            aria-hidden="true"
+            initial={skipAnimation ? false : { scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            transition={{ duration: 0.55, delay: skipAnimation ? 0 : 2.0, ease: [0.22, 1, 0.36, 1] }}
+            className="w-16 h-px bg-[#C6A46A]/60 my-6 sm:my-7"
+          />
+
+          {/* Welcome Message */}
+          <motion.p
+            initial={skipAnimation ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: skipAnimation ? 0 : 2.08, ease: [0.22, 1, 0.36, 1] }}
+            className="text-sm sm:text-base text-[#F2EBDD]/78 font-light leading-relaxed max-w-md mb-8 sm:mb-9"
+          >
+            Thank you for choosing Laxmi Artworks. We&apos;re delighted to create something special for you.
+          </motion.p>
+
+          {/* Clean Premium Order Information Card */}
+          <motion.div
+            initial={skipAnimation ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: skipAnimation ? 0 : 2.28, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-md bg-[#191917]/90 border border-[#F2EBDD]/12 px-5 py-5 sm:px-7 sm:py-6 mb-7 sm:mb-8 text-left space-y-4 shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
+          >
+            <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#F2EBDD]/12">
+              <div className="min-w-0">
+                <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-[#C6A46A] mb-1">
+                  Order ID
+                </span>
+                <span className="font-mono text-base sm:text-lg font-semibold text-[#F2EBDD] tracking-[0.04em] break-all">
+                  {orderId || 'CONFIRMED'}
+                </span>
+              </div>
+              {orderId && (
+                <button
+                  type="button"
+                  onClick={handleCopyOrderId}
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[38px] border border-[#F2EBDD]/15 hover:border-[#C6A46A] text-[10px] uppercase tracking-[0.16em] text-[#F2EBDD]/80 hover:text-[#F2EBDD] transition-colors cursor-pointer"
+                  aria-label="Copy Order ID"
+                >
+                  {copied ? (
+                    <>
+                      <Check size={12} className="text-[#C6A46A]" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={12} />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-4 text-xs sm:text-sm">
+              <span className="text-[#F2EBDD]/60 font-light">Status</span>
+              <span className="inline-flex items-center gap-2 font-medium text-[#F2EBDD]">
+                <span className="w-2 h-2 rounded-full bg-[#C85A32]" aria-hidden="true" />
+                <span>Order Confirmed</span>
+              </span>
+            </div>
+
+            {formattedAmount && (
+              <div className="flex items-center justify-between gap-4 text-xs sm:text-sm">
+                <span className="text-[#F2EBDD]/60 font-light">Amount Confirmed</span>
+                <span className="font-medium text-[#C6A46A] tabular-nums">{formattedAmount}</span>
+              </div>
+            )}
+          </motion.div>
+
+          {/* Action Buttons */}
+          <motion.div
+            initial={skipAnimation ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: skipAnimation ? 0 : 2.48, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-md flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+          >
+            <Link
+              to={`/track-order?id=${encodeURIComponent(orderId || '')}`}
+              onClick={() => onClose?.()}
+              className="flex-1 min-h-[50px] px-6 bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EBDD] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+            >
+              <span>Track My Order</span>
+              <ArrowRight size={15} strokeWidth={1.8} />
+            </Link>
+            <button
+              type="button"
+              onClick={handleBackToHome}
+              className="flex-1 min-h-[50px] px-6 bg-transparent border border-[#F2EBDD]/20 hover:border-[#C6A46A] text-[#F2EBDD] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Home size={14} strokeWidth={1.7} />
+              <span>Back to Home</span>
+            </button>
+          </motion.div>
+        </div>
+      </div>
+    </motion.div>
   );
 }
