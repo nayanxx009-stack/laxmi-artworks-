@@ -30,10 +30,15 @@ export default function AdminNotifications({ setDashboardView, setActiveOrderId 
       allNotifs = allNotifs.filter((n) => n.type !== 'order' && n.type !== 'payment');
 
       orders.forEach((o) => {
+        const ps = String(o.paymentStatus || '').trim().toUpperCase();
+        const isPaid = ps === 'VERIFIED' || ps === 'PAID' || ps.includes('VERIFIED');
+        const isPendingVerify = ps === 'PENDING VERIFICATION';
+        if (!isPaid && !isPendingVerify) return;
+
         allNotifs.push({
           id: `order_${o.id}`,
           type: 'order',
-          title: 'New Order Received',
+          title: isPaid ? 'New Paid Order Received' : 'Order Pending Verification',
           message: `${o.name} placed an order for INR ${o.amount}`,
           time: o.createdAt,
           refId: o.id,

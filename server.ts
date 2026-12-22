@@ -173,12 +173,16 @@ async function verifyPaymentsBackground() {
                   name: pay.formData?.name || 'Unknown',
                   email: pay.formData?.email || 'unknown@example.com',
                   phone: pay.formData?.phone || '0000000000',
+                  medium: pay.formData?.category || 'Custom Artwork',
+                  subject: pay.formData?.category || 'Custom Artwork',
+                  size: pay.formData?.size || '',
                   message: pay.formData?.message || '',
                   amount: pay.amount,
                   paymentStatus: 'Paid',
                   status: 'Drafting & Concept',
                   transactionReference: verifiedRef,
                   createdAt: pay.timestamp || Date.now(),
+                  ...(hasValidManualUtr ? { manualUTR: normalizedManualUtr } : {}),
                   ...(refUrl ? { referencePhotoUrl: refUrl } : {})
                 };
 
@@ -398,11 +402,17 @@ async function startServer() {
           const prev = knownOrderStatuses.get(orderId);
 
           if (change.type === 'added' && !prev) {
+            const pStatus = String(data.paymentStatus || '').trim().toUpperCase();
             knownOrderStatuses.set(orderId, {
               status: data.status || '',
               paymentStatus: data.paymentStatus || ''
             });
-            console.log(`[Order Watcher] New order created: #${orderId}`);
+            const isPaidAdded = pStatus === 'PAID' || pStatus === 'VERIFIED' || pStatus.includes('VERIFIED');
+            if (!isPaidAdded) {
+              console.log(`[Order Watcher] Skipping 'Order Placed' push for non-paid order #${orderId} (${data.paymentStatus || 'unknown'})`);
+              return;
+            }
+            console.log(`[Order Watcher] New paid order created: #${orderId}`);
             await sendPushToUserServer(
               data.userId,
               data.email,
@@ -410,15 +420,13 @@ async function startServer() {
               `Your Laxmi Artworks order #${orderId} has been placed successfully.`,
               `/?orderId=${orderId}`
             );
-            if (data.paymentStatus === 'Paid' || data.paymentStatus === 'Verified') {
-              await sendPushToUserServer(
-                data.userId,
-                data.email,
-                'Payment Confirmed ✓',
-                `Payment for order #${orderId} has been confirmed.`,
-                `/?orderId=${orderId}`
-              );
-            }
+            await sendPushToUserServer(
+              data.userId,
+              data.email,
+              'Payment Confirmed ✓',
+              `Payment for order #${orderId} has been confirmed.`,
+              `/?orderId=${orderId}`
+            );
           } else if (change.type === 'modified') {
             const newStatus = data.status || '';
             const newPaymentStatus = data.paymentStatus || '';

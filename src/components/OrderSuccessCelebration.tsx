@@ -145,14 +145,12 @@ export default function OrderSuccessCelebration({
 
   useEffect(() => {
     // Lock background scroll while the full-screen confirmation screen is visible
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
 
     return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
     };
   }, []);
 
@@ -378,7 +376,7 @@ export default function OrderSuccessCelebration({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: skipAnimation ? 0 : 0.48, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-[105] bg-[#111110] text-[#F2EBDD] overflow-y-auto overscroll-contain"
+      className="fixed inset-0 z-[9999] bg-[#111110] text-[#F2EBDD] overflow-y-auto overscroll-contain"
     >
       {/* Subtle Ambient Warm Radial Glow */}
       <div
@@ -394,11 +392,11 @@ export default function OrderSuccessCelebration({
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="fixed inset-0 w-full h-full pointer-events-none z-[110]"
+        className="fixed inset-0 w-full h-full pointer-events-none z-[10000]"
       />
 
       {/* Centered Content Container */}
-      <div className="relative z-[115] min-h-[100dvh] w-full flex flex-col items-center justify-center px-5 py-10 sm:px-8 sm:py-14">
+      <div className="relative z-[10001] min-h-[100dvh] w-full flex flex-col items-center justify-center px-5 py-10 sm:px-8 sm:py-14">
         <div className="w-full max-w-xl mx-auto flex flex-col items-center text-center">
           {/* Subtle Brand Mark */}
           <motion.p

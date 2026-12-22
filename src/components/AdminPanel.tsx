@@ -22,6 +22,16 @@ import { useSiteConfig, defaultSiteConfig, SiteConfig } from '../lib/SiteContext
 
 const MASTER_ADMINS = ["gargsubhalaxmi@gmail.com", "nayanxx009@gmail.com", "bolt36520@gmail.com", "admin@example.com"];
 
+const isPaidOrder = (o: any) => {
+  const ps = String(o?.paymentStatus || '').trim().toUpperCase();
+  return ps === 'PAID' || ps === 'VERIFIED' || ps.includes('VERIFIED') || ps === 'ORDER CONFIRMED' || ps === 'ORDER_ACCEPTED';
+};
+
+const isPendingVerificationOrder = (o: any) => {
+  const ps = String(o?.paymentStatus || '').trim().toUpperCase();
+  return ps === 'PENDING VERIFICATION';
+};
+
 const compressImage = (file: File, maxWidth: number, maxHeight: number, quality: number = 0.7): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -98,6 +108,10 @@ export default function AdminPanel() {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'site' | 'admins' | 'gallery' | 'popup' | 'notifications' | 'system'>('dashboard');
   
   const [orders, setOrders] = useState<any[]>([]);
+  const [unpaidOrders, setUnpaidOrders] = useState<any[]>([]);
+  const [orderFilter, setOrderFilter] = useState<'active' | 'verify' | 'unpaid'>('active');
+  const [confirmDeleteOrderId, setConfirmDeleteOrderId] = useState<string | null>(null);
+  const [deletingOrderId, setDeletingOrderId] = useState<string | null>(null);
   const [dashboardView, setDashboardView] = useState<"orders" | "users" | "subscribers" | "reviews" | "analytics" | "backup" | "coupons" | "chat">("analytics");
   const [usersList, setUsersList] = useState<any[]>([]);
   const [subscribers, setSubscribers] = useState<any[]>([]);
@@ -214,15 +228,20 @@ export default function AdminPanel() {
       const qOrders = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
       unsubOrders = onSnapshot(qOrders, (snapshot) => {
         const allOrders = snapshot.docs.map(d => ({ id: d.id, ...d.data() } as any));
-        // Filter out dummy/abandoned orders (Pending Payment) from showing in the admin panel
-        const ordersData = allOrders.filter((o: any) => o.paymentStatus !== 'Pending Payment');
-        setOrders(ordersData);
+        // Separate real orders (paid/verified or UTR submitted) from unpaid/abandoned dummy entries
+        const activeOrders = allOrders.filter((o: any) => isPaidOrder(o) || isPendingVerificationOrder(o));
+        const abandonedOrders = allOrders.filter((o: any) => !isPaidOrder(o) && !isPendingVerificationOrder(o));
+        setOrders(activeOrders);
+        setUnpaidOrders(abandonedOrders);
         
-        const totalRev = ordersData.reduce((sum, order) => sum + (Number(order.amount) || 0), 0);
+        // Revenue strictly sums confirmed/paid orders only
+        const totalRev = activeOrders
+          .filter((o: any) => isPaidOrder(o))
+          .reduce((sum, order) => sum + (Number(order.amount) || 0), 0);
         setStats(prev => ({
           ...prev,
           totalRevenue: totalRev,
-          totalOrders: ordersData.length,
+          totalOrders: activeOrders.length,
           totalInquiries: 0
         }));
         setLoading(false);
@@ -392,6 +411,26 @@ export default function AdminPanel() {
       }
     } catch (err) {
       console.error("Error updating doc", err);
+    }
+  };
+
+  const handleDeleteOrder = async (id: string) => {
+    if (!id || deletingOrderId) return;
+    setDeletingOrderId(id);
+    try {
+      await deleteDoc(doc(db, 'orders', id));
+      if (selectedOrder?.id === id) {
+        setSelectedOrder(null);
+      }
+      setConfirmDeleteOrderId(null);
+      setSaveSuccessMessage('Order deleted.');
+      setTimeout(() => setSaveSuccessMessage(''), 3000);
+    } catch (err) {
+      console.error('Error deleting order:', err);
+      setSaveSuccessMessage('Failed to delete order.');
+      setTimeout(() => setSaveSuccessMessage(''), 3500);
+    } finally {
+      setDeletingOrderId(null);
     }
   };
 
@@ -1136,16 +1175,66 @@ export default function AdminPanel() {
                   
                   {dashboardView === 'chat' && <AdminChat />}
                   {dashboardView === 'inquiries' && <AdminInquiries />}
-                  {dashboardView === 'orders' && (
+                  {dashboardView === 'orders' && (() => {
+                    const verifyOrders = orders.filter((o) => isPendingVerificationOrder(o));
+                    const displayedOrders =
+                      orderFilter === 'verify'
+                        ? verifyOrders
+                        : orderFilter === 'unpaid'
+                        ? unpaidOrders
+                        : orders;
+                    const emptyMessage =
+                      orderFilter === 'verify'
+                        ? 'No orders waiting for manual verification.'
+                        : orderFilter === 'unpaid'
+                        ? 'No unpaid or abandoned orders.'
+                        : 'No confirmed orders yet.';
+
+                    return (
                   <div>
+                    {/* Order Filter Bar */}
+                    <div className="px-4 sm:px-6 py-4 border-b border-[#F2EFE6]/12 bg-[#111110]/40 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {[
+                          { key: 'active' as const, label: 'Active Orders', count: orders.length },
+                          { key: 'verify' as const, label: 'Needs Verification', count: verifyOrders.length },
+                          { key: 'unpaid' as const, label: 'Unpaid / Abandoned', count: unpaidOrders.length },
+                        ].map((tab) => {
+                          const isTabActive = orderFilter === tab.key;
+                          return (
+                            <button
+                              key={tab.key}
+                              type="button"
+                              onClick={() => {
+                                setOrderFilter(tab.key);
+                                setConfirmDeleteOrderId(null);
+                              }}
+                              className={`px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
+                                isTabActive
+                                  ? 'bg-[#C85A32] border-[#C85A32] text-[#F2EFE6]'
+                                  : 'bg-[#191917] border-[#F2EFE6]/12 text-[#A6A39A] hover:text-[#F2EFE6] hover:border-[#F2EFE6]/30'
+                              }`}
+                            >
+                              {tab.label} <span className="ml-1.5 opacity-80 tabular-nums">({tab.count})</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {orderFilter === 'unpaid' && unpaidOrders.length > 0 && (
+                        <p className="text-[11px] text-[#A6A39A]">
+                          Hidden from main totals &amp; revenue. Safe to delete abandoned entries.
+                        </p>
+                      )}
+                    </div>
+
                     {/* Mobile Order Cards (Compact & Mobile-Friendly) */}
                     <div className="md:hidden p-4 space-y-4">
-                      {loading && orders.length === 0 ? (
+                      {loading && displayedOrders.length === 0 ? (
                         <div className="p-8 text-center text-[#A6A39A]">Loading orders...</div>
-                      ) : orders.length === 0 ? (
-                        <div className="p-8 text-center text-[#A6A39A]">No orders found.</div>
+                      ) : displayedOrders.length === 0 ? (
+                        <div className="p-8 text-center text-[#A6A39A]">{emptyMessage}</div>
                       ) : (
-                        orders.map((order) => {
+                        displayedOrders.map((order) => {
                           const isMainAdminOrder = MASTER_ADMINS.includes(order.email?.toLowerCase());
                           return (
                             <div key={order.id} className={`p-4 rounded-2xl border transition-colors ${isMainAdminOrder ? 'bg-[#C85A32]/5 border-[#C85A32]/20' : 'bg-[#111110]/40 border-[#F2EFE6]/12'} space-y-3`}>
@@ -1233,12 +1322,12 @@ export default function AdminPanel() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#F2EFE6]/12">
-                      {loading && orders.length === 0 ? (
+                      {loading && displayedOrders.length === 0 ? (
                         <tr><td colSpan={4} className="p-8 text-center text-[#A6A39A]">Loading orders...</td></tr>
-                      ) : orders.length === 0 ? (
-                        <tr><td colSpan={4} className="p-8 text-center text-[#A6A39A]">No orders found.</td></tr>
+                      ) : displayedOrders.length === 0 ? (
+                        <tr><td colSpan={4} className="p-8 text-center text-[#A6A39A]">{emptyMessage}</td></tr>
                       ) : (
-                        orders.map((order) => {
+                        displayedOrders.map((order) => {
                           const isMainAdminOrder = MASTER_ADMINS.includes(order.email?.toLowerCase());
                           return (
                           <tr key={order.id} className={`transition-colors group ${isMainAdminOrder ? 'bg-[#C85A32]/5 hover:bg-[#C85A32]/10' : 'hover:bg-[#E9E3D5]/[0.02]'}`}>
@@ -1320,13 +1409,45 @@ export default function AdminPanel() {
                               </select>
                             </td>
                             <td className="p-5 align-top text-right pr-6">
-                              <div className="flex justify-end items-center h-full">
-                                <button 
-                                  onClick={() => setSelectedOrder(order)}
-                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-widest uppercase bg-[#E9E3D5]/5 border border-[#F2EFE6]/12 hover:bg-[#E9E3D5] hover:text-[#111110] transition-colors"
-                                >
-                                  <Edit2 size={14} /> Manage
-                                </button>
+                              <div className="flex justify-end items-center gap-2 h-full">
+                                {confirmDeleteOrderId === order.id ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      disabled={deletingOrderId === order.id}
+                                      onClick={() => handleDeleteOrder(order.id)}
+                                      className="px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-widest uppercase bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 transition-colors cursor-pointer"
+                                    >
+                                      {deletingOrderId === order.id ? 'Deleting...' : 'Confirm'}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setConfirmDeleteOrderId(null)}
+                                      className="px-2.5 py-1.5 rounded-lg text-[10px] font-bold tracking-widest uppercase bg-[#E9E3D5]/5 border border-[#F2EFE6]/12 text-[#A6A39A] hover:text-[#F2EFE6] transition-colors cursor-pointer"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </>
+                                ) : (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedOrder(order)}
+                                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-widest uppercase bg-[#E9E3D5]/5 border border-[#F2EFE6]/12 hover:bg-[#E9E3D5] hover:text-[#111110] transition-colors cursor-pointer"
+                                    >
+                                      <Edit2 size={14} /> Manage
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setConfirmDeleteOrderId(order.id)}
+                                      title="Delete order"
+                                      aria-label={`Delete order ${order.orderId || order.id}`}
+                                      className="p-1.5 rounded-lg border border-[#F2EFE6]/12 text-[#A6A39A] hover:text-red-400 hover:border-red-500/40 transition-colors cursor-pointer"
+                                    >
+                                      <Trash2 size={14} />
+                                    </button>
+                                  </>
+                                )}
                               </div>
                             </td>
                           </tr>
@@ -1336,7 +1457,8 @@ export default function AdminPanel() {
                     </tbody>
                   </table>
                   </div>
-                  )}
+                    );
+                  })()}
 
                   {dashboardView === 'users' && (
                     <table className="w-full text-left border-collapse">
@@ -2248,13 +2370,42 @@ export default function AdminPanel() {
                           )}
                         </button>
                       </div>
-                      <button 
-                        type="button"
-                        onClick={() => { setEditingId(selectedOrder.id); setEditForm(selectedOrder); }} 
-                        className="flex items-center gap-2 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] bg-[#E9E3D5] text-[#111110] hover:bg-[#F2EFE6] cursor-pointer transition-colors"
-                      >
-                        <Edit2 size={16} /> Edit Order
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {confirmDeleteOrderId === selectedOrder.id ? (
+                          <>
+                            <button
+                              type="button"
+                              disabled={deletingOrderId === selectedOrder.id}
+                              onClick={() => handleDeleteOrder(selectedOrder.id)}
+                              className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 cursor-pointer transition-colors"
+                            >
+                              {deletingOrderId === selectedOrder.id ? 'Deleting...' : 'Confirm Delete'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteOrderId(null)}
+                              className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] border border-[#F2EFE6]/12 text-[#A6A39A] hover:text-[#F2EFE6] cursor-pointer transition-colors"
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteOrderId(selectedOrder.id)}
+                            className="flex items-center gap-2 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] border border-red-500/30 text-red-400 hover:bg-red-500/10 cursor-pointer transition-colors"
+                          >
+                            <Trash2 size={15} /> Delete
+                          </button>
+                        )}
+                        <button 
+                          type="button"
+                          onClick={() => { setEditingId(selectedOrder.id); setEditForm(selectedOrder); }} 
+                          className="flex items-center gap-2 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] bg-[#E9E3D5] text-[#111110] hover:bg-[#F2EFE6] cursor-pointer transition-colors"
+                        >
+                          <Edit2 size={16} /> Edit Order
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )}

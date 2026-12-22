@@ -22,12 +22,33 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 import { FormEvent, useState, useEffect, useRef, ChangeEvent } from "react";
+import { createPortal } from "react-dom";
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { db } from '../lib/firebase';
 import { collection, doc, getDoc, updateDoc, setDoc, onSnapshot } from 'firebase/firestore';
 import { uploadToCloudinary } from '../lib/cloudinary';
 import OrderSuccessCelebration from './OrderSuccessCelebration';
+
+function isConfirmedPaymentStatus(rawStatus: unknown): boolean {
+  const normalized = String(rawStatus || '').trim().toUpperCase();
+  return (
+    normalized === 'PAID' ||
+    normalized === 'VERIFIED' ||
+    normalized === 'PAYMENT_VERIFIED' ||
+    normalized === 'PAYMENT VERIFIED' ||
+    normalized === 'ORDER_ACCEPTED' ||
+    normalized === 'ORDER ACCEPTED' ||
+    normalized === 'ORDER_CONFIRMED' ||
+    normalized === 'ORDER CONFIRMED' ||
+    normalized === 'CONFIRMED'
+  );
+}
+
+function isFailedPaymentStatus(rawStatus: unknown): boolean {
+  const normalized = String(rawStatus || '').trim().toUpperCase();
+  return normalized === 'FAILED' || normalized === 'PAYMENT_FAILED' || normalized === 'PAYMENT FAILED';
+}
 
 const UPI_ID = '7086358990@fam';
 const PAYEE_NAME = 'Laxmi Artworks';
@@ -162,7 +183,19 @@ export default function Contact() {
   const [copiedArtCode, setCopiedArtCode] = useState(false);
   const [copiedOrderId, setCopiedOrderId] = useState(false);
   const [utrSubmitting, setUtrSubmitting] = useState(false);
+  const [confirmedOrderId, setConfirmedOrderId] = useState<string>('');
+  const [confirmedAmount, setConfirmedAmount] = useState<number>(1);
   const confirmedOrderRef = useRef<string | null>(null);
+  const latestOrderIdRef = useRef<string>('');
+  const latestAmountRef = useRef<number>(1);
+
+  useEffect(() => {
+    latestOrderIdRef.current = generatedArtCode || generatedOrderId;
+  }, [generatedArtCode, generatedOrderId]);
+
+  useEffect(() => {
+    latestAmountRef.current = paymentAmount;
+  }, [paymentAmount]);
 
   // Helper to generate unique 6-char alphanumeric ART CODE (e.g. ART-8F4K2M)
   const generateArtCode = () => {
@@ -207,11 +240,17 @@ export default function Contact() {
   }, []);
 
   // Idempotent transition to full-screen confirmation once payment is genuinely verified & recorded
-  const confirmOrderOnce = (confirmedId: string) => {
-    const finalId = confirmedId || generatedArtCode || generatedOrderId;
+  const confirmOrderOnce = (confirmedId: string, verifiedAmount?: number) => {
+    const finalId = String(confirmedId || latestOrderIdRef.current || '').trim();
     if (!finalId || confirmedOrderRef.current === finalId) return;
     confirmedOrderRef.current = finalId;
 
+    setConfirmedOrderId(finalId);
+    setConfirmedAmount(
+      typeof verifiedAmount === 'number' && !Number.isNaN(verifiedAmount)
+        ? verifiedAmount
+        : latestAmountRef.current
+    );
     setPaymentState('Order Confirmed');
     setStatus('success');
     setShowPaymentModal(false);
@@ -233,7 +272,7 @@ export default function Contact() {
     handleRemoveReferenceFile();
   };
 
-  // STEP 5: Real-time Firestore listener for payment document
+  // STEP 5: Stable real-time Firestore listener for payment document
   useEffect(() => {
     if (!paymentDocId) return;
 
@@ -244,17 +283,22 @@ export default function Contact() {
         const data = docSnap.data();
         const vStatus = data.verificationStatus;
         const pStatus = data.paymentStatus;
+        const docOrderId = data.artCode || data.orderId || latestOrderIdRef.current;
+        const docAmount = typeof data.amount === 'number' ? data.amount : undefined;
         setStatusNote(data.verificationNote || '');
 
-        if (vStatus === 'Order Confirmed' || pStatus === 'ORDER_ACCEPTED') {
-          confirmOrderOnce(data.artCode || data.orderId || generatedArtCode || generatedOrderId);
-        } else if (vStatus === 'Paid' || pStatus === 'PAYMENT_VERIFIED') {
-          setPaymentState('Paid');
-        } else if (vStatus === 'Failed' || pStatus === 'PAYMENT_FAILED') {
+        if (isConfirmedPaymentStatus(vStatus) || isConfirmedPaymentStatus(pStatus)) {
+          // Immediately transition once payment is genuinely verified/accepted (never stay stuck on QR modal)
+          confirmOrderOnce(docOrderId, docAmount);
+        } else if (isFailedPaymentStatus(vStatus) || isFailedPaymentStatus(pStatus)) {
           setPaymentState('Failed');
-        } else if (vStatus === 'Verifying') {
+        } else if (String(vStatus || '').trim().toUpperCase() === 'VERIFYING') {
           setPaymentState('Verifying');
-        } else if (vStatus === 'Waiting For Payment' || pStatus === 'PAYMENT_PENDING' || vStatus === 'Pending') {
+        } else if (
+          String(vStatus || '').trim().toUpperCase() === 'WAITING FOR PAYMENT' ||
+          String(pStatus || '').trim().toUpperCase() === 'PAYMENT_PENDING' ||
+          String(vStatus || '').trim().toUpperCase() === 'PENDING'
+        ) {
           setPaymentState('PAYMENT_PENDING');
         }
       },
@@ -265,26 +309,24 @@ export default function Contact() {
     );
 
     return () => unsub();
-  }, [paymentDocId, generatedArtCode, generatedOrderId]);
+  }, [paymentDocId]);
 
-  // STEP 5b: Real-time Firestore listener for order document (catches admin manual confirmation & completed backend writes)
+  // STEP 5b: Stable real-time Firestore listener for order document
+  // Primitive deps avoid unsubscribe/resubscribe gaps during paymentState changes
   useEffect(() => {
-    if (!generatedOrderId || (!showPaymentModal && paymentState === 'idle')) return;
+    if (!generatedOrderId || !showPaymentModal) return;
 
     const unsub = onSnapshot(
       doc(db, 'orders', generatedOrderId),
       (docSnap) => {
         if (!docSnap.exists()) return;
         const data = docSnap.data();
-        const orderPaymentStatus = String(data.paymentStatus || '');
+        const orderPaymentStatus = data.paymentStatus;
+        const orderAmount = typeof data.amount === 'number' ? data.amount : undefined;
 
-        if (
-          orderPaymentStatus === 'Paid' ||
-          orderPaymentStatus === 'Verified' ||
-          orderPaymentStatus === 'ORDER_ACCEPTED'
-        ) {
-          confirmOrderOnce(data.artCode || data.orderId || generatedOrderId);
-        } else if (orderPaymentStatus === 'Failed') {
+        if (isConfirmedPaymentStatus(orderPaymentStatus)) {
+          confirmOrderOnce(data.artCode || data.orderId || generatedOrderId, orderAmount);
+        } else if (isFailedPaymentStatus(orderPaymentStatus)) {
           setPaymentState('Failed');
           setStatusNote((prev) => prev || 'Payment verification failed. Please check your UTR or retry.');
         }
@@ -295,7 +337,7 @@ export default function Contact() {
     );
 
     return () => unsub();
-  }, [generatedOrderId, showPaymentModal, paymentState]);
+  }, [generatedOrderId, showPaymentModal]);
 
   // STEP 5: Visibility change handler when user returns from UPI app
   useEffect(() => {
@@ -315,18 +357,31 @@ export default function Contact() {
           const data = snap.data();
           const vStatus = data.verificationStatus;
           const pStatus = data.paymentStatus;
+          const docOrderId = data.artCode || data.orderId || latestOrderIdRef.current;
+          const docAmount = typeof data.amount === 'number' ? data.amount : undefined;
 
-          if (vStatus === 'Order Confirmed' || pStatus === 'ORDER_ACCEPTED') {
-            confirmOrderOnce(data.artCode || data.orderId || generatedArtCode || generatedOrderId);
+          if (isConfirmedPaymentStatus(vStatus) || isConfirmedPaymentStatus(pStatus)) {
+            confirmOrderOnce(docOrderId, docAmount);
             return;
           }
-          if (vStatus === 'Paid' || pStatus === 'PAYMENT_VERIFIED') {
-            setPaymentState('Paid');
-            return;
-          }
-          if (vStatus === 'Failed' || pStatus === 'PAYMENT_FAILED') {
+          if (isFailedPaymentStatus(vStatus) || isFailedPaymentStatus(pStatus)) {
             setPaymentState('Failed');
             return;
+          }
+        }
+
+        // Also check the order document directly before setting Verifying
+        if (latestOrderIdRef.current) {
+          const orderSnap = await getDoc(doc(db, 'orders', latestOrderIdRef.current));
+          if (orderSnap.exists()) {
+            const orderData = orderSnap.data();
+            if (isConfirmedPaymentStatus(orderData.paymentStatus)) {
+              confirmOrderOnce(
+                orderData.artCode || orderData.orderId || latestOrderIdRef.current,
+                typeof orderData.amount === 'number' ? orderData.amount : undefined
+              );
+              return;
+            }
           }
         }
 
@@ -354,7 +409,7 @@ export default function Contact() {
   // STEP 1 & 3: Create Payment Session & Launch UPI
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (status === 'sending') return;
+    if (status === 'sending' || showPaymentModal) return;
     confirmedOrderRef.current = null;
     
     const form = e.currentTarget;
@@ -433,31 +488,13 @@ export default function Contact() {
     };
 
     try {
-      // Save payment session to Firestore BEFORE opening any external app
+      // Save payment session to Firestore BEFORE opening any external app.
+      // Do NOT create an orders/{orderId} document yet — wait until payment is
+      // verified (backend IMAP verifier) or the customer submits a valid UTR,
+      // so abandoned/cancelled QR opens never create dummy unpaid orders.
       const docRef = doc(collection(db, 'payments'));
       await setDoc(docRef, paymentData);
       setPaymentDocId(docRef.id);
-
-      // Record the specific order in orders collection
-      const orderData = {
-        orderId,
-        artCode,
-        paymentId,
-        userId: user ? user.uid : "guest_" + Date.now(),
-        name: object.name,
-        email: object.email.toLowerCase(),
-        phone: object.phone,
-        medium: object.category || formData.category,
-        subject: object.category || formData.category,
-        size: object.size || formData.size,
-        message: object.message,
-        amount,
-        paymentStatus: 'Payment Submitted',
-        status: 'Payment Submitted',
-        createdAt: Date.now(),
-        ...(referencePhotoUrl ? { referencePhotoUrl } : {})
-      };
-      await setDoc(doc(db, 'orders', orderId), orderData);
 
       setPaymentState('PAYMENT_PENDING');
       setShowPaymentModal(true);
@@ -541,21 +578,64 @@ export default function Contact() {
       const snap = await getDoc(doc(db, 'payments', paymentDocId));
       if (snap.exists()) {
         const current = snap.data();
-        if (current.verificationStatus === 'Order Confirmed' || current.paymentStatus === 'ORDER_ACCEPTED') {
-          confirmOrderOnce(current.artCode || current.orderId || generatedArtCode || generatedOrderId);
-          return;
-        }
-        if (current.verificationStatus === 'Paid' || current.paymentStatus === 'PAYMENT_VERIFIED') {
-          setPaymentState('Paid');
+        if (isConfirmedPaymentStatus(current.verificationStatus) || isConfirmedPaymentStatus(current.paymentStatus)) {
+          confirmOrderOnce(
+            current.artCode || current.orderId || latestOrderIdRef.current,
+            typeof current.amount === 'number' ? current.amount : undefined
+          );
           return;
         }
       }
 
+      const currentPay = snap.exists() ? snap.data() : null;
       await updateDoc(doc(db, 'payments', paymentDocId), {
         verificationStatus: 'Verifying',
         paymentStatus: 'PAYMENT_PENDING',
         manualUTR: cleanUtr
       });
+
+      // Record order for manual admin verification ONLY once a valid UTR is submitted,
+      // and never downgrade an order already marked Paid/Verified by the backend.
+      const targetOrderId = String(currentPay?.orderId || generatedOrderId || '').trim();
+      if (targetOrderId) {
+        const existingOrderSnap = await getDoc(doc(db, 'orders', targetOrderId));
+        const existingOrderStatus = existingOrderSnap.exists()
+          ? existingOrderSnap.data()?.paymentStatus
+          : null;
+        if (isConfirmedPaymentStatus(existingOrderStatus)) {
+          confirmOrderOnce(
+            existingOrderSnap.data()?.artCode || existingOrderSnap.data()?.orderId || targetOrderId,
+            typeof existingOrderSnap.data()?.amount === 'number' ? existingOrderSnap.data().amount : undefined
+          );
+          return;
+        }
+        const payForm = currentPay?.formData || {};
+        const refUrl = currentPay?.referencePhotoUrl || payForm.referencePhotoUrl;
+        await setDoc(
+          doc(db, 'orders', targetOrderId),
+          {
+            orderId: targetOrderId,
+            artCode: currentPay?.artCode || generatedArtCode || targetOrderId,
+            paymentId: currentPay?.paymentId || paymentDocId,
+            userId: payForm.userId || (user ? user.uid : 'guest'),
+            name: payForm.name || formData.name || 'Customer',
+            email: String(payForm.email || formData.email || '').toLowerCase(),
+            phone: payForm.phone || formData.phone || '',
+            medium: payForm.category || formData.category || 'Custom Artwork',
+            subject: payForm.category || formData.category || 'Custom Artwork',
+            size: payForm.size || formData.size || '',
+            message: payForm.message || formData.message || '',
+            amount: typeof currentPay?.amount === 'number' ? currentPay.amount : paymentAmount,
+            manualUTR: cleanUtr,
+            paymentStatus: 'Pending Verification',
+            status: 'Pending Verification',
+            createdAt: currentPay?.timestamp || Date.now(),
+            ...(refUrl ? { referencePhotoUrl: refUrl } : {})
+          },
+          { merge: true }
+        );
+      }
+
       setPaymentState('Verifying');
 
       // Trigger immediate verification check on backend (do NOT assume success before backend confirms)
@@ -591,9 +671,19 @@ export default function Contact() {
 
   const handleCancelPayment = () => {
     if (paymentState !== 'Verifying' && paymentState !== 'Paid' && paymentState !== 'Order Confirmed') {
+      const cancellingPayId = paymentDocId;
       localStorage.removeItem(SESSION_STORAGE_KEY);
       setShowPaymentModal(false);
       setStatus('idle');
+      setPaymentDocId(null);
+      setPaymentState('PAYMENT_PENDING');
+      if (cancellingPayId) {
+        updateDoc(doc(db, 'payments', cancellingPayId), {
+          verificationStatus: 'Cancelled',
+          paymentStatus: 'PAYMENT_CANCELLED',
+          verificationNote: 'Cancelled by customer before payment'
+        }).catch(() => {});
+      }
     }
   };
 
@@ -601,22 +691,24 @@ export default function Contact() {
 
   return (
     <section id="contact" className="py-24 sm:py-32 relative z-10 w-full bg-[#111110]">
-      {/* STEP 8: Editorial QR + Intent Payment Modal */}
-      <AnimatePresence>
-        {showPaymentModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111110]/92 backdrop-blur-md overflow-y-auto"
-          >
-            <motion.div
-              initial={{ scale: 0.96, opacity: 0, y: 16 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.96, opacity: 0, y: 16 }}
-              onClick={(e) => e.stopPropagation()}
-              className="bg-[#191917] border border-[#F2EFE6]/12 p-6 sm:p-8 max-w-md w-full relative shadow-2xl my-8 text-[#F2EFE6]"
-            >
+      {/* STEP 8: Editorial QR + Intent Payment Modal (portaled above Navbar/Footer stacking contexts) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {showPaymentModal && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 z-[9990] flex items-center justify-center p-4 bg-[#111110]/92 backdrop-blur-md overflow-y-auto"
+              >
+                <motion.div
+                  initial={{ scale: 0.96, opacity: 0, y: 16 }}
+                  animate={{ scale: 1, opacity: 1, y: 0 }}
+                  exit={{ scale: 0.96, opacity: 0, y: 16 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="bg-[#191917] border border-[#F2EFE6]/12 p-6 sm:p-8 max-w-md w-full relative shadow-2xl my-8 text-[#F2EFE6]"
+                >
               {/* Header */}
               <div className="flex items-center justify-between border-b border-[#F2EFE6]/12 pb-4 mb-5">
                 <div className="flex items-center gap-3">
@@ -827,21 +919,27 @@ export default function Contact() {
                   Cancel &amp; Return
                 </button>
               </div>
+              </motion.div>
             </motion.div>
-          </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
 
-      {/* STEP 7: Full-Screen Luxury Order Confirmation Celebration */}
-      <AnimatePresence>
-        {showSuccessPopup && (
-          <OrderSuccessCelebration
-            orderId={generatedArtCode || generatedOrderId}
-            amountPaid={paymentAmount}
-            onClose={() => setShowSuccessPopup(false)}
-          />
+      {/* STEP 7: Full-Screen Luxury Order Confirmation Celebration (portaled above entire app) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {showSuccessPopup && (
+              <OrderSuccessCelebration
+                orderId={confirmedOrderId || generatedArtCode || generatedOrderId}
+                amountPaid={confirmedAmount || paymentAmount}
+                onClose={() => setShowSuccessPopup(false)}
+              />
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
