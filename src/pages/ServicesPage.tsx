@@ -22,23 +22,23 @@ export default function ServicesPage() {
         variant="cream"
       />
       <Services hideHeader />
-      <section className="py-20 bg-[#111111] border-b border-[#292929]">
+      <section className="py-20 bg-[#111110] border-b border-[#F2EFE6]/12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#D9541E] mb-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#C85A32] mb-4">
               Included With Every Order
             </p>
-            <h2 className="text-3xl sm:text-4xl font-display font-medium text-[#F5F2EC] leading-tight">
-              Museum standards from <span className="italic text-[#F3EEE3]">sketch to wall.</span>
+            <h2 className="text-3xl sm:text-4xl font-display font-medium text-[#F2EFE6] leading-tight">
+              Museum standards from <span className="italic text-[#E9E3D5]">sketch to wall.</span>
             </h2>
           </div>
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
             {STUDIO_STANDARDS.map((item) => (
-              <div key={item} className="flex items-start gap-3.5 pb-5 border-b border-[#292929]">
-                <span className="w-6 h-6 border border-[#D9541E]/50 text-[#D9541E] flex items-center justify-center shrink-0 mt-0.5">
+              <div key={item} className="flex items-start gap-3.5 pb-5 border-b border-[#F2EFE6]/12">
+                <span className="w-6 h-6 border border-[#C85A32]/50 text-[#C85A32] flex items-center justify-center shrink-0 mt-0.5">
                   <Check size={13} strokeWidth={2} />
                 </span>
-                <p className="text-sm text-[#A5A5A5] font-light leading-relaxed">{item}</p>
+                <p className="text-sm text-[#A6A39A] font-light leading-relaxed">{item}</p>
               </div>
             ))}
           </div>

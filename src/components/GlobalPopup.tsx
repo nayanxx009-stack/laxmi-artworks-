@@ -216,7 +216,7 @@ export default function GlobalPopup() {
         <div
           id="global-popup-backdrop"
           onClick={() => setIsClosed(true)}
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111111]/88 backdrop-blur-sm transition-opacity cursor-pointer"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111110]/88 backdrop-blur-sm transition-opacity cursor-pointer"
         >
           <motion.div
             id="global-popup-modal"
@@ -225,14 +225,14 @@ export default function GlobalPopup() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="relative max-w-md md:max-w-xl w-full flex flex-col items-center justify-center overflow-hidden shadow-2xl bg-[#191919] border border-[#292929] cursor-default"
+            className="relative max-w-md md:max-w-xl w-full flex flex-col items-center justify-center overflow-hidden shadow-2xl bg-[#191917] border border-[#F2EFE6]/12 cursor-default"
           >
             <button
               id="global-popup-close-button"
               type="button"
               onClick={() => setIsClosed(true)}
               aria-label="Close popup"
-              className="absolute top-3 right-3 z-10 p-2 bg-[#111111]/85 border border-[#292929] hover:border-[#D9541E] text-[#F5F2EC] transition-colors focus:outline-none cursor-pointer"
+              className="absolute top-3 right-3 z-10 p-2 bg-[#111110]/85 border border-[#F2EFE6]/12 hover:border-[#C85A32] text-[#F2EFE6] transition-colors focus:outline-none cursor-pointer"
             >
               <X size={18} />
             </button>
@@ -240,7 +240,7 @@ export default function GlobalPopup() {
               id="global-popup-image"
               src={popupConfig.imageUrl}
               alt="Announcement Popup"
-              className="w-full object-contain max-h-[85vh] bg-[#111111]"
+              className="w-full object-contain max-h-[85vh] bg-[#111110]"
             />
           </motion.div>
         </div>

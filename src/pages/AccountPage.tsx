@@ -78,54 +78,54 @@ export default function AccountPage() {
         subtitle="Review your commissioned artworks, monitor live studio status, and manage notification preferences."
       />
 
-      <section className="py-16 sm:py-24 bg-[#111111] border-b border-[#292929]">
+      <section className="py-16 sm:py-24 bg-[#111110] border-b border-[#F2EFE6]/12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Profile Column */}
-          <aside className="lg:col-span-4 bg-[#191919] border border-[#292929] p-7 sm:p-8 space-y-6">
+          <aside className="lg:col-span-4 bg-[#191917] border border-[#F2EFE6]/12 p-7 sm:p-8 space-y-6">
             <div className="flex items-center gap-4">
               {user?.photoURL ? (
                 <img
                   src={user.photoURL}
                   alt={user.displayName || 'Collector avatar'}
                   referrerPolicy="no-referrer"
-                  className="w-14 h-14 rounded-full object-cover border border-[#292929] shrink-0"
+                  className="w-14 h-14 rounded-full object-cover border border-[#F2EFE6]/12 shrink-0"
                 />
               ) : (
-                <div className="w-14 h-14 rounded-full bg-[#111111] border border-[#292929] flex items-center justify-center text-[#F3EEE3] shrink-0">
+                <div className="w-14 h-14 rounded-full bg-[#111110] border border-[#F2EFE6]/12 flex items-center justify-center text-[#E9E3D5] shrink-0">
                   <UserIcon size={22} />
                 </div>
               )}
               <div className="min-w-0">
-                <p className="font-display text-xl text-[#F5F2EC] truncate">
+                <p className="font-display text-xl text-[#F2EFE6] truncate">
                   {user?.displayName || 'Art Collector'}
                 </p>
-                <p className="text-xs text-[#A5A5A5] truncate mt-0.5">{user?.email}</p>
+                <p className="text-xs text-[#A6A39A] truncate mt-0.5">{user?.email}</p>
               </div>
             </div>
 
-            <div className="pt-5 border-t border-[#292929] space-y-3">
+            <div className="pt-5 border-t border-[#F2EFE6]/12 space-y-3">
               <button
                 type="button"
                 onClick={() => setPrefsOpen(true)}
-                className="w-full py-3 px-4 bg-[#111111] border border-[#292929] hover:border-[#D9541E] text-[#F3EEE3] text-xs font-medium uppercase tracking-[0.15em] flex items-center gap-2.5 transition-colors cursor-pointer"
+                className="w-full py-3 px-4 bg-[#111110] border border-[#F2EFE6]/12 hover:border-[#C85A32] text-[#E9E3D5] text-xs font-medium uppercase tracking-[0.15em] flex items-center gap-2.5 transition-colors cursor-pointer"
               >
-                <Bell size={14} className="text-[#D9541E]" />
+                <Bell size={14} className="text-[#C85A32]" />
                 <span>Notification Preferences</span>
               </button>
 
               {role === 'admin' && (
                 <Link
                   to="/admin/dashboard"
-                  className="w-full py-3 px-4 bg-[#111111] border border-[#D9541E]/50 hover:border-[#D9541E] text-[#F3EEE3] text-xs font-medium uppercase tracking-[0.15em] flex items-center gap-2.5 transition-colors"
+                  className="w-full py-3 px-4 bg-[#111110] border border-[#C85A32]/50 hover:border-[#C85A32] text-[#E9E3D5] text-xs font-medium uppercase tracking-[0.15em] flex items-center gap-2.5 transition-colors"
                 >
-                  <ShieldCheck size={14} className="text-[#D9541E]" />
+                  <ShieldCheck size={14} className="text-[#C85A32]" />
                   <span>Open Admin Dashboard</span>
                 </Link>
               )}
 
               <Link
                 to="/commission"
-                className="w-full py-3.5 px-4 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-xs font-semibold uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-colors"
+                className="w-full py-3.5 px-4 bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] text-xs font-semibold uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-colors"
               >
                 <span>New Commission</span>
                 <ArrowRight size={14} />
@@ -134,7 +134,7 @@ export default function AccountPage() {
               <button
                 type="button"
                 onClick={() => logout()}
-                className="w-full py-3 px-4 border border-[#292929] text-red-400 hover:bg-red-500/10 text-xs font-medium uppercase tracking-[0.15em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-3 px-4 border border-[#F2EFE6]/12 text-red-400 hover:bg-red-500/10 text-xs font-medium uppercase tracking-[0.15em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <LogOut size={14} />
                 <span>Sign Out</span>
@@ -144,30 +144,30 @@ export default function AccountPage() {
 
           {/* Orders History Column */}
           <div className="lg:col-span-8 space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-[#292929]">
-              <h2 className="font-display text-2xl sm:text-3xl text-[#F5F2EC]">
-                Order <span className="italic text-[#F3EEE3]">History</span>
+            <div className="flex items-center justify-between pb-4 border-b border-[#F2EFE6]/12">
+              <h2 className="font-display text-2xl sm:text-3xl text-[#F2EFE6]">
+                Order <span className="italic text-[#E9E3D5]">History</span>
               </h2>
-              <span className="text-xs uppercase tracking-[0.18em] text-[#A5A5A5] tabular-nums">
+              <span className="text-xs uppercase tracking-[0.18em] text-[#A6A39A] tabular-nums">
                 {orders.length} {orders.length === 1 ? 'Order' : 'Orders'}
               </span>
             </div>
 
             {loading ? (
-              <div className="py-20 bg-[#191919] border border-[#292929] text-center">
-                <RefreshCw className="w-6 h-6 animate-spin text-[#D9541E] mx-auto mb-3" />
-                <p className="text-sm text-[#A5A5A5]">Loading your order history...</p>
+              <div className="py-20 bg-[#191917] border border-[#F2EFE6]/12 text-center">
+                <RefreshCw className="w-6 h-6 animate-spin text-[#C85A32] mx-auto mb-3" />
+                <p className="text-sm text-[#A6A39A]">Loading your order history...</p>
               </div>
             ) : orders.length === 0 ? (
-              <div className="py-16 px-6 bg-[#191919] border border-[#292929] text-center space-y-4">
-                <Package size={36} strokeWidth={1.25} className="text-[#A5A5A5]/60 mx-auto" />
-                <h3 className="font-display text-2xl text-[#F5F2EC]">No commissions yet</h3>
-                <p className="text-sm text-[#A5A5A5] max-w-md mx-auto font-light">
-                  Orders placed using <span className="text-[#F3EEE3]">{user?.email}</span> will automatically appear here with live studio tracking.
+              <div className="py-16 px-6 bg-[#191917] border border-[#F2EFE6]/12 text-center space-y-4">
+                <Package size={36} strokeWidth={1.25} className="text-[#A6A39A]/60 mx-auto" />
+                <h3 className="font-display text-2xl text-[#F2EFE6]">No commissions yet</h3>
+                <p className="text-sm text-[#A6A39A] max-w-md mx-auto font-light">
+                  Orders placed using <span className="text-[#E9E3D5]">{user?.email}</span> will automatically appear here with live studio tracking.
                 </p>
                 <Link
                   to="/commission"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-xs font-semibold uppercase tracking-[0.18em] transition-colors mt-2"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] text-xs font-semibold uppercase tracking-[0.18em] transition-colors mt-2"
                 >
                   <span>Start a Commission</span>
                   <ArrowRight size={14} />
@@ -180,15 +180,15 @@ export default function AccountPage() {
                   return (
                     <article
                       key={ord.id}
-                      className="bg-[#191919] border border-[#292929] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
+                      className="bg-[#191917] border border-[#F2EFE6]/12 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
                     >
                       <div className="space-y-1.5 min-w-0">
                         <div className="flex flex-wrap items-center gap-3">
-                          <span className="font-mono text-xs font-bold text-[#F3EEE3] bg-[#111111] border border-[#292929] px-2.5 py-1">
+                          <span className="font-mono text-xs font-bold text-[#E9E3D5] bg-[#111110] border border-[#F2EFE6]/12 px-2.5 py-1">
                             {id}
                           </span>
                           {ord.createdAt && (
-                            <span className="text-xs text-[#A5A5A5] tabular-nums">
+                            <span className="text-xs text-[#A6A39A] tabular-nums">
                               {new Date(ord.createdAt).toLocaleDateString('en-IN', {
                                 day: 'numeric',
                                 month: 'short',
@@ -197,25 +197,25 @@ export default function AccountPage() {
                             </span>
                           )}
                         </div>
-                        <h3 className="font-display text-xl text-[#F5F2EC] pt-1">
+                        <h3 className="font-display text-xl text-[#F2EFE6] pt-1">
                           {ord.medium || 'Custom Artwork Commission'}
                           {ord.size ? ` — ${ord.size}` : ''}
                         </h3>
                         {ord.message && (
-                          <p className="text-xs text-[#A5A5A5] font-light line-clamp-2 max-w-xl">
+                          <p className="text-xs text-[#A6A39A] font-light line-clamp-2 max-w-xl">
                             {ord.message}
                           </p>
                         )}
                       </div>
 
                       <div className="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#111111] border border-[#D9541E]/50 text-[11px] font-medium text-[#F3EEE3]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#D9541E]" />
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#111110] border border-[#C85A32]/50 text-[11px] font-medium text-[#E9E3D5]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#C85A32]" />
                           {ord.status || 'Drafting & Concept'}
                         </span>
                         <Link
                           to={`/track-order?id=${encodeURIComponent(id)}`}
-                          className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D9541E] hover:text-[#F3EEE3] inline-flex items-center gap-1.5 transition-colors"
+                          className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C85A32] hover:text-[#E9E3D5] inline-flex items-center gap-1.5 transition-colors"
                         >
                           <span>Track Order</span>
                           <ArrowRight size={13} />

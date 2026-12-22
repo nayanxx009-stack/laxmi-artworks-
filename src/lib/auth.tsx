@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { db, auth, googleProvider } from './firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
-import { requestFCMToken, onForegroundMessage } from './fcm';
 import { Navigate } from 'react-router-dom';
 import {
   User,
+  UserCredential,
   sendEmailVerification,
   getRedirectResult,
   signInWithPopup,
@@ -14,6 +14,7 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
+  updateProfile,
   setPersistence,
   browserLocalPersistence,
   browserSessionPersistence
@@ -27,8 +28,8 @@ interface AuthContextType {
   loading: boolean;
   accessToken: string | null;
   loginWithGoogle: (remember: boolean) => Promise<void>;
-  loginWithEmail: (e: string, p: string, r: boolean) => Promise<any>;
-  signupWithEmail: (e: string, p: string) => Promise<void>;
+  loginWithEmail: (e: string, p: string, r: boolean) => Promise<UserCredential>;
+  signupWithEmail: (e: string, p: string, fullName?: string) => Promise<UserCredential>;
   resetPassword: (e: string) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -39,8 +40,8 @@ const AuthContext = createContext<AuthContextType>({
   loading: true,
   accessToken: null,
   loginWithGoogle: async () => {},
-  loginWithEmail: async () => {},
-  signupWithEmail: async () => {},
+  loginWithEmail: async () => { throw new Error('Auth provider not initialized'); },
+  signupWithEmail: async () => { throw new Error('Auth provider not initialized'); },
   resetPassword: async () => {},
   logout: async () => {}
 });
@@ -67,20 +68,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const email = (u.email || '').toLowerCase().trim();
           let currentRole: 'admin' | 'user' = MASTER_ADMINS.includes(email) ? 'admin' : 'user';
 
-          // 1. Check Firebase Auth Custom Claims (force refresh to avoid stale cached claims)
+          // 1. Check Firebase Auth Custom Claims
           try {
             const tokenResult = await u.getIdTokenResult(true);
             if (tokenResult.claims.admin === true || tokenResult.claims.role === 'admin') {
               currentRole = 'admin';
             }
-          } catch (claimsErr) {
-            // Fallback to cached token claims if refresh fails
+          } catch {
             try {
               const cachedTokenResult = await u.getIdTokenResult(false);
               if (cachedTokenResult.claims.admin === true || cachedTokenResult.claims.role === 'admin') {
                 currentRole = 'admin';
               }
-            } catch (e) {}
+            } catch {
+              // Ignore cached claims fallback error
+            }
           }
 
           // 2. Check Firestore 'admins' collection (by email and by uid)
@@ -98,13 +100,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                   currentRole = 'admin';
                 }
               }
-            } catch (adminDocErr) {
+            } catch {
               // Ignore admin doc error
             }
           }
 
-          // 3. Check Firestore 'users' collection
+          // 3. Check Firestore 'users' collection and preserve existing profile fields
           const userDocRef = doc(db, 'users', u.uid);
+          let existingDisplayName: string | null = null;
+          let existingPhotoURL: string | null = null;
           try {
             const userDoc = await getDoc(userDocRef);
             if (userDoc.exists()) {
@@ -112,16 +116,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               if (data.role === 'admin') {
                 currentRole = 'admin';
               }
+              if (typeof data.displayName === 'string' && data.displayName.trim()) {
+                existingDisplayName = data.displayName.trim();
+              }
+              if (typeof data.photoURL === 'string' && data.photoURL.trim()) {
+                existingPhotoURL = data.photoURL.trim();
+              }
             }
-          } catch (userDocErr) {
-            // Ignore user doc error
+          } catch {
+            // Ignore user doc read error
           }
+
+          const resolvedDisplayName = u.displayName || existingDisplayName || null;
+          const resolvedPhotoURL = u.photoURL || existingPhotoURL || null;
 
           await setDoc(userDocRef, {
             uid: u.uid,
             email: u.email,
-            displayName: u.displayName,
-            photoURL: u.photoURL,
+            displayName: resolvedDisplayName,
+            photoURL: resolvedPhotoURL,
             role: currentRole,
             lastLogin: Date.now()
           }, { merge: true });
@@ -131,7 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch (err) {
           console.error("Failed to save user to db", err);
           const email = (u.email || '').toLowerCase().trim();
-          setUser(u); // fallback
+          setUser(u);
           setRole(MASTER_ADMINS.includes(email) ? 'admin' : 'user');
         }
       } else {
@@ -165,7 +178,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const persistence = remember ? browserLocalPersistence : browserSessionPersistence;
       await setPersistence(auth, persistence);
-      return await signInWithEmailAndPassword(auth, email, pass);
+      return await signInWithEmailAndPassword(auth, email.trim(), pass);
     } catch (error: any) {
       if (error.code !== 'auth/invalid-credential') {
         console.error("Login with email failed:", error);
@@ -174,13 +187,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const signupWithEmail = async (email: string, pass: string) => {
+  const signupWithEmail = async (email: string, pass: string, fullName?: string) => {
     try {
       await setPersistence(auth, browserLocalPersistence);
-      const userCred = await createUserWithEmailAndPassword(auth, email, pass);
+      const cleanEmail = email.trim();
+      const cleanName = fullName?.trim() || '';
+      const userCred = await createUserWithEmailAndPassword(auth, cleanEmail, pass);
+
       if (userCred.user) {
-        await sendEmailVerification(userCred.user);
+        if (cleanName) {
+          try {
+            await updateProfile(userCred.user, { displayName: cleanName });
+          } catch (profileErr) {
+            console.error("Failed to update display name:", profileErr);
+          }
+        }
+
+        const normalizedEmail = cleanEmail.toLowerCase();
+        const roleForUser: 'admin' | 'user' = MASTER_ADMINS.includes(normalizedEmail) ? 'admin' : 'user';
+        try {
+          await setDoc(doc(db, 'users', userCred.user.uid), {
+            uid: userCred.user.uid,
+            email: userCred.user.email || cleanEmail,
+            displayName: cleanName || userCred.user.displayName || null,
+            role: roleForUser,
+            createdAt: Date.now(),
+            lastLogin: Date.now(),
+          }, { merge: true });
+        } catch (dbErr) {
+          console.error("Failed to persist new user profile:", dbErr);
+        }
+
+        try {
+          await sendEmailVerification(userCred.user);
+        } catch (verifyErr) {
+          // Do not fail account creation if verification email is throttled
+          console.warn("Verification email could not be sent:", verifyErr);
+        }
       }
+
+      return userCred;
     } catch (error: any) {
       if (error.code !== 'auth/email-already-in-use') {
         console.error("Signup failed:", error);
@@ -191,7 +237,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const resetPassword = async (email: string) => {
     try {
-      await sendPasswordResetEmail(auth, email);
+      await sendPasswordResetEmail(auth, email.trim());
     } catch (error: any) {
       console.error("Password reset failed:", error);
       throw error;
@@ -204,15 +250,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAccessToken(null);
       setRole(null);
       setUser(null);
-      // Remove only user-specific items, do not clear all storage
       Object.keys(localStorage).forEach(key => {
         if (key.includes('firebase:authUser:') && !key.includes('adminApp')) {
-           localStorage.removeItem(key);
+          localStorage.removeItem(key);
         }
       });
       Object.keys(sessionStorage).forEach(key => {
         if (key.includes('firebase:authUser:') && !key.includes('adminApp')) {
-           sessionStorage.removeItem(key);
+          sessionStorage.removeItem(key);
         }
       });
       window.location.href = '/';
@@ -235,8 +280,8 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#111111] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#D9541E] border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#111110] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-[#C85A32] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -253,8 +298,8 @@ export function CustomerProtectedRoute({ children }: { children: ReactNode }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#111111] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#D9541E] border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#111110] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-[#C85A32] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }

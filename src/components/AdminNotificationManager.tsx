@@ -493,18 +493,18 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
   return (
     <div className="space-y-8">
       {/* Top Header Card */}
-      <div className="bg-[#191919]/90 border border-[#292929] rounded-3xl p-6 md:p-8 backdrop-blur-xl shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#D9541E]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="bg-[#191917]/90 border border-[#F2EFE6]/12 rounded-3xl p-6 md:p-8 backdrop-blur-xl shadow-2xl relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#C85A32]/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D9541E]/10 border border-[#D9541E]/20 text-[#D9541E] text-xs font-bold uppercase tracking-widest mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C85A32]/10 border border-[#C85A32]/20 text-[#C85A32] text-xs font-bold uppercase tracking-widest mb-3">
               <Sparkles size={14} /> Production Push Suite
             </div>
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-[#F5F2EC] flex items-center gap-3">
+            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-[#F2EFE6] flex items-center gap-3">
               Notification Manager
             </h2>
-            <p className="text-[#A5A5A5] text-sm mt-1 max-w-2xl">
+            <p className="text-[#A6A39A] text-sm mt-1 max-w-2xl">
               Professional Web Push composer with individual recipient targeting, verified order lookups, server idempotency, and live delivery telemetry.
             </p>
           </div>
@@ -513,15 +513,15 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
             {onOpenDiagnostics && (
               <button
                 onClick={onOpenDiagnostics}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#F3EEE3]/5 hover:bg-[#F3EEE3]/10 text-[#F5F2EC] text-xs font-bold border border-[#292929] transition-all hover:border-[#D9541E]/30"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#E9E3D5]/5 hover:bg-[#E9E3D5]/10 text-[#F2EFE6] text-xs font-bold border border-[#F2EFE6]/12 transition-all hover:border-[#C85A32]/30"
               >
-                <Sliders size={14} className="text-[#D9541E]" />
+                <Sliders size={14} className="text-[#C85A32]" />
                 View Delivery Diagnostics
               </button>
             )}
             <button
               onClick={() => { fetchUsersAndTokens(); fetchLogs(); }}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#D9541E] text-[#F5F2EC] text-xs font-bold hover:bg-[#c04717] transition-all shadow-lg shadow-[#D9541E]/20"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#C85A32] text-[#F2EFE6] text-xs font-bold hover:bg-[#b24d29] transition-all shadow-lg shadow-[#C85A32]/20"
             >
               <RefreshCw size={14} className={loadingUsers || loadingLogs ? 'animate-spin' : ''} />
               Sync Registrations
@@ -530,13 +530,13 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
         </div>
 
         {/* Sub-Tab Navigation */}
-        <div className="flex items-center gap-2 border-t border-[#292929] mt-6 pt-4 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-2 border-t border-[#F2EFE6]/12 mt-6 pt-4 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveSubTab('composer')}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap ${
               activeSubTab === 'composer'
-                ? 'bg-[#D9541E] text-[#F5F2EC] shadow-md'
-                : 'bg-[#111111]/40 text-[#A5A5A5] hover:text-[#F5F2EC] hover:bg-[#F3EEE3]/5 border border-[#292929]'
+                ? 'bg-[#C85A32] text-[#F2EFE6] shadow-md'
+                : 'bg-[#111110]/40 text-[#A6A39A] hover:text-[#F2EFE6] hover:bg-[#E9E3D5]/5 border border-[#F2EFE6]/12'
             }`}
           >
             <Send size={14} /> Notification Composer
@@ -545,8 +545,8 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
             onClick={() => setActiveSubTab('templates')}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap ${
               activeSubTab === 'templates'
-                ? 'bg-[#D9541E] text-[#F5F2EC] shadow-md'
-                : 'bg-[#111111]/40 text-[#A5A5A5] hover:text-[#F5F2EC] hover:bg-[#F3EEE3]/5 border border-[#292929]'
+                ? 'bg-[#C85A32] text-[#F2EFE6] shadow-md'
+                : 'bg-[#111110]/40 text-[#A6A39A] hover:text-[#F2EFE6] hover:bg-[#E9E3D5]/5 border border-[#F2EFE6]/12'
             }`}
           >
             <Sparkles size={14} /> Predefined Templates
@@ -555,8 +555,8 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
             onClick={() => { setActiveSubTab('history'); fetchLogs(); }}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap ${
               activeSubTab === 'history'
-                ? 'bg-[#D9541E] text-[#F5F2EC] shadow-md'
-                : 'bg-[#111111]/40 text-[#A5A5A5] hover:text-[#F5F2EC] hover:bg-[#F3EEE3]/5 border border-[#292929]'
+                ? 'bg-[#C85A32] text-[#F2EFE6] shadow-md'
+                : 'bg-[#111110]/40 text-[#A6A39A] hover:text-[#F2EFE6] hover:bg-[#E9E3D5]/5 border border-[#F2EFE6]/12'
             }`}
           >
             <FileText size={14} /> Notification History ({logs.length})
@@ -567,11 +567,11 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
       {/* SUB-TAB: PREDEFINED TEMPLATES */}
       {activeSubTab === 'templates' && (
         <div className="space-y-6">
-          <div className="bg-[#191919] border border-[#292929] rounded-3xl p-6">
+          <div className="bg-[#191917] border border-[#F2EFE6]/12 rounded-3xl p-6">
             <h3 className="text-lg font-bold mb-2 flex items-center gap-2">
-              <Sparkles size={18} className="text-[#D9541E]" /> One-Click Notification Templates
+              <Sparkles size={18} className="text-[#C85A32]" /> One-Click Notification Templates
             </h3>
-            <p className="text-xs text-[#A5A5A5] mb-6">
+            <p className="text-xs text-[#A6A39A] mb-6">
               Select a standardized notification template to instantly prefill title, copy, and contextual destination links.
             </p>
 
@@ -592,19 +592,19 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                 <div
                   key={tpl.key}
                   onClick={() => { applyTemplate(tpl.key); setActiveSubTab('composer'); }}
-                  className="bg-[#111111]/40 hover:bg-[#F3EEE3]/5 border border-[#292929] hover:border-[#D9541E]/30 rounded-2xl p-4 cursor-pointer transition-all flex flex-col justify-between group"
+                  className="bg-[#111110]/40 hover:bg-[#E9E3D5]/5 border border-[#F2EFE6]/12 hover:border-[#C85A32]/30 rounded-2xl p-4 cursor-pointer transition-all flex flex-col justify-between group"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#D9541E]/10 text-[#D9541E] border border-[#D9541E]/20">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#C85A32]/10 text-[#C85A32] border border-[#C85A32]/20">
                         {tpl.cat}
                       </span>
-                      <span className="text-xs text-[#A5A5A5] group-hover:text-[#D9541E] transition-colors flex items-center gap-1">
+                      <span className="text-xs text-[#A6A39A] group-hover:text-[#C85A32] transition-colors flex items-center gap-1">
                         Use <ChevronRight size={12} />
                       </span>
                     </div>
-                    <div className="font-bold text-sm text-[#F5F2EC]">{tpl.title}</div>
-                    <div className="text-xs text-[#A5A5A5] mt-1">{tpl.desc}</div>
+                    <div className="font-bold text-sm text-[#F2EFE6]">{tpl.title}</div>
+                    <div className="text-xs text-[#A6A39A] mt-1">{tpl.desc}</div>
                   </div>
                 </div>
               ))}
@@ -620,12 +620,12 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
           <div className="lg:col-span-7 space-y-6">
             
             {/* 1. Target Audience */}
-            <div className="bg-[#191919] border border-[#292929] rounded-3xl p-6">
-              <label className="text-xs font-bold uppercase tracking-widest text-[#A5A5A5] mb-3 flex items-center gap-2">
-                <Users size={14} className="text-[#D9541E]" /> A. Select Target Audience
+            <div className="bg-[#191917] border border-[#F2EFE6]/12 rounded-3xl p-6">
+              <label className="text-xs font-bold uppercase tracking-widest text-[#A6A39A] mb-3 flex items-center gap-2">
+                <Users size={14} className="text-[#C85A32]" /> A. Select Target Audience
               </label>
 
-              <div className="grid grid-cols-3 gap-2 p-1.5 bg-[#111111]/50 rounded-2xl border border-[#292929] mb-4">
+              <div className="grid grid-cols-3 gap-2 p-1.5 bg-[#111110]/50 rounded-2xl border border-[#F2EFE6]/12 mb-4">
                 {(['individual', 'selected', 'all'] as NotificationAudience[]).map((mode) => (
                   <button
                     key={mode}
@@ -636,8 +636,8 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                     }}
                     className={`py-2.5 px-3 rounded-xl text-xs font-bold capitalize transition-all ${
                       audienceType === mode
-                        ? 'bg-[#D9541E] text-[#F5F2EC] shadow-md'
-                        : 'text-[#A5A5A5] hover:text-[#F5F2EC]'
+                        ? 'bg-[#C85A32] text-[#F2EFE6] shadow-md'
+                        : 'text-[#A6A39A] hover:text-[#F2EFE6]'
                     }`}
                   >
                     {mode === 'individual' ? 'Individual User' : mode === 'selected' ? 'Selected Users' : 'All Active Users'}
@@ -647,40 +647,40 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
 
               {/* Individual User Search & Selection */}
               {audienceType === 'individual' && (
-                <div className="space-y-4 pt-2 border-t border-[#292929]">
+                <div className="space-y-4 pt-2 border-t border-[#F2EFE6]/12">
                   <div className="relative">
-                    <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A5A5A5]" />
+                    <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A6A39A]" />
                     <input
                       type="text"
                       placeholder="Search recipient by Name, Email, UID, or Order ID..."
                       value={userSearchQuery}
                       onChange={(e) => setUserSearchQuery(e.target.value)}
-                      className="w-full bg-[#111111]/60 border border-[#292929] rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#F5F2EC] placeholder:text-[#A5A5A5] focus:outline-none focus:border-[#D9541E]"
+                      className="w-full bg-[#111110]/60 border border-[#F2EFE6]/12 rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#F2EFE6] placeholder:text-[#A6A39A] focus:outline-none focus:border-[#C85A32]"
                     />
                   </div>
 
                   {/* Selected User Badge */}
                   {selectedUser && (
-                    <div className="p-4 bg-[#D9541E]/10 border border-[#D9541E]/30 rounded-2xl flex items-center justify-between">
+                    <div className="p-4 bg-[#C85A32]/10 border border-[#C85A32]/30 rounded-2xl flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-[#D9541E]/20 border border-[#D9541E]/40 flex items-center justify-center text-[#D9541E] font-bold text-sm shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-[#C85A32]/20 border border-[#C85A32]/40 flex items-center justify-center text-[#C85A32] font-bold text-sm shrink-0">
                           {selectedUser.displayName?.[0] || 'U'}
                         </div>
                         <div>
-                          <div className="font-bold text-sm text-[#F5F2EC] flex items-center gap-2">
+                          <div className="font-bold text-sm text-[#F2EFE6] flex items-center gap-2">
                             {selectedUser.displayName}
                             <span className="text-[10px] bg-green-500/20 text-green-400 px-2 py-0.5 rounded-full font-semibold">
                               {selectedUser.activeDeviceCount} Active Device{selectedUser.activeDeviceCount !== 1 ? 's' : ''}
                             </span>
                           </div>
-                          <div className="text-xs text-[#A5A5A5]">{selectedUser.email}</div>
-                          <div className="text-[10px] text-[#A5A5A5] font-mono mt-0.5">UID: {selectedUser.id}</div>
+                          <div className="text-xs text-[#A6A39A]">{selectedUser.email}</div>
+                          <div className="text-[10px] text-[#A6A39A] font-mono mt-0.5">UID: {selectedUser.id}</div>
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => setSelectedUser(null)}
-                        className="text-xs text-[#A5A5A5] hover:text-[#F5F2EC] p-1 hover:bg-[#F3EEE3]/10 rounded-lg"
+                        className="text-xs text-[#A6A39A] hover:text-[#F2EFE6] p-1 hover:bg-[#E9E3D5]/10 rounded-lg"
                       >
                         <X size={16} />
                       </button>
@@ -691,7 +691,7 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                   {!selectedUser && (
                     <div className="max-h-56 overflow-y-auto space-y-2 no-scrollbar pr-1">
                       {filteredUsers.length === 0 ? (
-                        <div className="p-4 text-center text-xs text-[#A5A5A5] border border-dashed border-[#292929] rounded-xl">
+                        <div className="p-4 text-center text-xs text-[#A6A39A] border border-dashed border-[#F2EFE6]/12 rounded-xl">
                           No matching registered users found.
                         </div>
                       ) : (
@@ -699,26 +699,26 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                           <div
                             key={u.id}
                             onClick={() => setSelectedUser(u)}
-                            className="p-3 bg-[#111111]/40 hover:bg-[#F3EEE3]/5 border border-[#292929] hover:border-[#D9541E]/30 rounded-xl cursor-pointer transition-colors flex items-center justify-between"
+                            className="p-3 bg-[#111110]/40 hover:bg-[#E9E3D5]/5 border border-[#F2EFE6]/12 hover:border-[#C85A32]/30 rounded-xl cursor-pointer transition-colors flex items-center justify-between"
                           >
                             <div>
-                              <div className="text-xs font-bold text-[#F5F2EC] flex items-center gap-2">
+                              <div className="text-xs font-bold text-[#F2EFE6] flex items-center gap-2">
                                 {u.displayName}
                                 {u.activeDeviceCount > 0 ? (
-                                  <span className="text-[9px] bg-[#D9541E]/20 text-[#D9541E] px-1.5 py-0.2 rounded">
+                                  <span className="text-[9px] bg-[#C85A32]/20 text-[#C85A32] px-1.5 py-0.2 rounded">
                                     {u.activeDeviceCount} device{u.activeDeviceCount !== 1 ? 's' : ''}
                                   </span>
                                 ) : (
-                                  <span className="text-[9px] bg-[#111111] text-[#A5A5A5] px-1.5 py-0.2 rounded">
+                                  <span className="text-[9px] bg-[#111110] text-[#A6A39A] px-1.5 py-0.2 rounded">
                                     0 devices
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] text-[#A5A5A5]">{u.email}</div>
+                              <div className="text-[11px] text-[#A6A39A]">{u.email}</div>
                             </div>
                             <button
                               type="button"
-                              className="text-[10px] font-bold uppercase tracking-wider text-[#D9541E] bg-[#D9541E]/10 px-2.5 py-1 rounded-lg hover:bg-[#D9541E] hover:text-[#111111] transition-colors"
+                              className="text-[10px] font-bold uppercase tracking-wider text-[#C85A32] bg-[#C85A32]/10 px-2.5 py-1 rounded-lg hover:bg-[#C85A32] hover:text-[#111110] transition-colors"
                             >
                               Select
                             </button>
@@ -732,23 +732,23 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
 
               {/* Selected Users Multi-Selector */}
               {audienceType === 'selected' && (
-                <div className="space-y-4 pt-2 border-t border-[#292929]">
+                <div className="space-y-4 pt-2 border-t border-[#F2EFE6]/12">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#D9541E]">
+                    <span className="text-xs font-bold text-[#C85A32]">
                       Selected: {selectedUsersMulti.length} user{selectedUsersMulti.length !== 1 ? 's' : ''} (Deduplicated Devices: {getTargetDeviceCount()})
                     </span>
                     {selectedUsersMulti.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setSelectedUsersMulti([])}
-                        className="text-[10px] text-[#A5A5A5] hover:text-[#F5F2EC]"
+                        className="text-[10px] text-[#A6A39A] hover:text-[#F2EFE6]"
                       >
                         Clear Selection
                       </button>
                     )}
                   </div>
 
-                  <div className="max-h-56 overflow-y-auto space-y-1.5 no-scrollbar pr-1 border border-[#292929] p-2 rounded-2xl bg-[#111111]/30">
+                  <div className="max-h-56 overflow-y-auto space-y-1.5 no-scrollbar pr-1 border border-[#F2EFE6]/12 p-2 rounded-2xl bg-[#111110]/30">
                     {filteredUsers.slice(0, 15).map(u => {
                       const isSelected = selectedUsersMulti.some(item => item.id === u.id);
                       return (
@@ -763,8 +763,8 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                           }}
                           className={`p-2.5 rounded-xl cursor-pointer transition-colors flex items-center justify-between text-xs ${
                             isSelected
-                              ? 'bg-[#D9541E]/20 border border-[#D9541E]/30'
-                              : 'hover:bg-[#F3EEE3]/5 border border-transparent'
+                              ? 'bg-[#C85A32]/20 border border-[#C85A32]/30'
+                              : 'hover:bg-[#E9E3D5]/5 border border-transparent'
                           }`}
                         >
                           <div className="flex items-center gap-2.5">
@@ -772,14 +772,14 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                               type="checkbox"
                               checked={isSelected}
                               onChange={() => {}}
-                              className="rounded border-[#292929] text-[#D9541E] focus:ring-0"
+                              className="rounded border-[#F2EFE6]/12 text-[#C85A32] focus:ring-0"
                             />
                             <div>
-                              <div className="font-bold text-[#F5F2EC]">{u.displayName}</div>
-                              <div className="text-[10px] text-[#A5A5A5]">{u.email}</div>
+                              <div className="font-bold text-[#F2EFE6]">{u.displayName}</div>
+                              <div className="text-[10px] text-[#A6A39A]">{u.email}</div>
                             </div>
                           </div>
-                          <span className="text-[10px] font-mono text-[#A5A5A5]">
+                          <span className="text-[10px] font-mono text-[#A6A39A]">
                             {u.activeDeviceCount} device{u.activeDeviceCount !== 1 ? 's' : ''}
                           </span>
                         </div>
@@ -795,19 +795,19 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                   <div className="flex items-start gap-3">
                     <AlertCircle size={18} className="text-red-400 shrink-0 mt-0.5" />
                     <div>
-                      <div className="font-bold text-xs text-[#F5F2EC]">Broadcast Safety Guard</div>
-                      <p className="text-[11px] text-[#F3EEE3] mt-0.5">
+                      <div className="font-bold text-xs text-[#F2EFE6]">Broadcast Safety Guard</div>
+                      <p className="text-[11px] text-[#E9E3D5] mt-0.5">
                         This action targets all {getTargetDeviceCount()} active Web Push registrations registered with Laxmi Artworks. Stale or deleted device records will be cleaned up automatically.
                       </p>
                     </div>
                   </div>
 
-                  <label className="flex items-center gap-2.5 text-xs text-[#F3EEE3] font-medium cursor-pointer pt-2 border-t border-red-500/20">
+                  <label className="flex items-center gap-2.5 text-xs text-[#E9E3D5] font-medium cursor-pointer pt-2 border-t border-red-500/20">
                     <input
                       type="checkbox"
                       checked={confirmBroadcast}
                       onChange={(e) => setConfirmBroadcast(e.target.checked)}
-                      className="rounded border-[#292929] text-red-500 focus:ring-0"
+                      className="rounded border-[#F2EFE6]/12 text-red-500 focus:ring-0"
                     />
                     <span>This will send a notification to all active notification-enabled users.</span>
                   </label>
@@ -816,9 +816,9 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
             </div>
 
             {/* 2. Notification Type & Context */}
-            <div className="bg-[#191919] border border-[#292929] rounded-3xl p-6">
-              <label className="text-xs font-bold uppercase tracking-widest text-[#A5A5A5] mb-3 flex items-center gap-2">
-                <Tag size={14} className="text-[#D9541E]" /> B. Notification Type
+            <div className="bg-[#191917] border border-[#F2EFE6]/12 rounded-3xl p-6">
+              <label className="text-xs font-bold uppercase tracking-widest text-[#A6A39A] mb-3 flex items-center gap-2">
+                <Tag size={14} className="text-[#C85A32]" /> B. Notification Type
               </label>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
@@ -837,8 +837,8 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                       onClick={() => setNotificationType(item.type as NotificationType)}
                       className={`p-3 rounded-2xl border text-xs font-bold flex flex-col items-center gap-1.5 transition-all ${
                         isAct
-                          ? 'bg-[#D9541E]/10 border-[#D9541E] text-[#D9541E]'
-                          : 'bg-[#111111]/40 border-[#292929] text-[#A5A5A5] hover:text-[#F5F2EC] hover:bg-[#F3EEE3]/5'
+                          ? 'bg-[#C85A32]/10 border-[#C85A32] text-[#C85A32]'
+                          : 'bg-[#111110]/40 border-[#F2EFE6]/12 text-[#A6A39A] hover:text-[#F2EFE6] hover:bg-[#E9E3D5]/5'
                       }`}
                     >
                       <Icon size={16} />
@@ -850,10 +850,10 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
 
               {/* Order Mode Contextual Verification */}
               {notificationType === 'order' && (
-                <div className="p-4 bg-[#111111]/40 border border-[#292929] rounded-2xl space-y-3">
+                <div className="p-4 bg-[#111110]/40 border border-[#F2EFE6]/12 rounded-2xl space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-[#F3EEE3]">Contextual Order ID (Optional)</label>
-                    <span className="text-[10px] text-[#A5A5A5]">Auto-locks audience to order owner</span>
+                    <label className="text-xs font-bold text-[#E9E3D5]">Contextual Order ID (Optional)</label>
+                    <span className="text-[10px] text-[#A6A39A]">Auto-locks audience to order owner</span>
                   </div>
                   <div className="flex gap-2">
                     <input
@@ -864,12 +864,12 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                         setOrderIdInput(e.target.value);
                         setOrderVerificationStatus(null);
                       }}
-                      className="flex-1 bg-[#111111]/60 border border-[#292929] rounded-xl px-3.5 py-2 text-xs text-[#F5F2EC] placeholder:text-[#A5A5A5] focus:outline-none focus:border-[#D9541E] font-mono"
+                      className="flex-1 bg-[#111110]/60 border border-[#F2EFE6]/12 rounded-xl px-3.5 py-2 text-xs text-[#F2EFE6] placeholder:text-[#A6A39A] focus:outline-none focus:border-[#C85A32] font-mono"
                     />
                     <button
                       type="button"
                       onClick={() => handleVerifyOrderId()}
-                      className="px-4 py-2 rounded-xl bg-[#F3EEE3]/10 hover:bg-[#F3EEE3]/20 text-xs font-bold text-[#F5F2EC] transition-colors"
+                      className="px-4 py-2 rounded-xl bg-[#E9E3D5]/10 hover:bg-[#E9E3D5]/20 text-xs font-bold text-[#F2EFE6] transition-colors"
                     >
                       Verify Order
                     </button>
@@ -894,14 +894,14 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
             </div>
 
             {/* 3. Notification Content: Title & Message */}
-            <div className="bg-[#191919] border border-[#292929] rounded-3xl p-6 space-y-4">
+            <div className="bg-[#191917] border border-[#F2EFE6]/12 rounded-3xl p-6 space-y-4">
               {/* Title */}
               <div>
                 <div className="flex justify-between items-center mb-1.5">
-                  <label className="text-xs font-bold uppercase tracking-widest text-[#A5A5A5]">
+                  <label className="text-xs font-bold uppercase tracking-widest text-[#A6A39A]">
                     C. Notification Title
                   </label>
-                  <span className={`text-[10px] font-mono ${title.length > TITLE_RECOMMENDED ? 'text-[#D9541E]' : 'text-[#A5A5A5]'}`}>
+                  <span className={`text-[10px] font-mono ${title.length > TITLE_RECOMMENDED ? 'text-[#C85A32]' : 'text-[#A6A39A]'}`}>
                     {title.length} / {TITLE_MAX} chars {title.length > TITLE_RECOMMENDED && `(Recommended ≤ ${TITLE_RECOMMENDED})`}
                   </span>
                 </div>
@@ -911,17 +911,17 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                   placeholder="e.g. Order Shipped 🚚"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full bg-[#111111]/50 border border-[#292929] rounded-xl px-4 py-2.5 text-sm text-[#F5F2EC] placeholder:text-[#A5A5A5] focus:outline-none focus:border-[#D9541E] font-medium"
+                  className="w-full bg-[#111110]/50 border border-[#F2EFE6]/12 rounded-xl px-4 py-2.5 text-sm text-[#F2EFE6] placeholder:text-[#A6A39A] focus:outline-none focus:border-[#C85A32] font-medium"
                 />
               </div>
 
               {/* Message Body */}
               <div>
                 <div className="flex justify-between items-center mb-1.5">
-                  <label className="text-xs font-bold uppercase tracking-widest text-[#A5A5A5]">
+                  <label className="text-xs font-bold uppercase tracking-widest text-[#A6A39A]">
                     D. Notification Message Body
                   </label>
-                  <span className={`text-[10px] font-mono ${body.length > BODY_RECOMMENDED ? 'text-[#D9541E]' : 'text-[#A5A5A5]'}`}>
+                  <span className={`text-[10px] font-mono ${body.length > BODY_RECOMMENDED ? 'text-[#C85A32]' : 'text-[#A6A39A]'}`}>
                     {body.length} / {BODY_MAX} chars
                   </span>
                 </div>
@@ -931,26 +931,26 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                   placeholder="e.g. Your custom commission #1042 has been shipped and is heading your way."
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  className="w-full bg-[#111111]/50 border border-[#292929] rounded-xl px-4 py-2.5 text-xs text-[#F5F2EC] placeholder:text-[#A5A5A5] focus:outline-none focus:border-[#D9541E] resize-none leading-relaxed"
+                  className="w-full bg-[#111110]/50 border border-[#F2EFE6]/12 rounded-xl px-4 py-2.5 text-xs text-[#F2EFE6] placeholder:text-[#A6A39A] focus:outline-none focus:border-[#C85A32] resize-none leading-relaxed"
                 />
               </div>
 
               {/* Optional Icon & Image */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div>
-                  <label className="text-[11px] font-bold text-[#A5A5A5] mb-1 block">
+                  <label className="text-[11px] font-bold text-[#A6A39A] mb-1 block">
                     E. Notification Icon (Default Logo)
                   </label>
                   <input
                     type="text"
                     value={iconUrl}
                     onChange={(e) => setIconUrl(e.target.value)}
-                    className="w-full bg-[#111111]/40 border border-[#292929] rounded-xl px-3 py-2 text-xs text-[#F3EEE3] font-mono focus:outline-none focus:border-[#D9541E]"
+                    className="w-full bg-[#111110]/40 border border-[#F2EFE6]/12 rounded-xl px-3 py-2 text-xs text-[#E9E3D5] font-mono focus:outline-none focus:border-[#C85A32]"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-[#A5A5A5] mb-1 block">
+                  <label className="text-[11px] font-bold text-[#A6A39A] mb-1 block">
                     F. Optional Banner Image URL
                   </label>
                   <input
@@ -958,14 +958,14 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                     placeholder="https://... (Optional banner)"
                     value={imageUrl}
                     onChange={(e) => setImageUrl(e.target.value)}
-                    className="w-full bg-[#111111]/40 border border-[#292929] rounded-xl px-3 py-2 text-xs text-[#F3EEE3] placeholder:text-[#A5A5A5]/70 focus:outline-none focus:border-[#D9541E]"
+                    className="w-full bg-[#111110]/40 border border-[#F2EFE6]/12 rounded-xl px-3 py-2 text-xs text-[#E9E3D5] placeholder:text-[#A6A39A]/70 focus:outline-none focus:border-[#C85A32]"
                   />
                 </div>
               </div>
 
               {/* Click Destination */}
-              <div className="pt-2 border-t border-[#292929] space-y-3">
-                <label className="text-xs font-bold uppercase tracking-widest text-[#A5A5A5] block">
+              <div className="pt-2 border-t border-[#F2EFE6]/12 space-y-3">
+                <label className="text-xs font-bold uppercase tracking-widest text-[#A6A39A] block">
                   G. Click Destination
                 </label>
 
@@ -982,8 +982,8 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                       onClick={() => setClickDestinationType(dest.key as any)}
                       className={`p-2.5 rounded-xl border text-[11px] font-bold transition-all text-center ${
                         clickDestinationType === dest.key
-                          ? 'bg-[#D9541E]/20 border-[#D9541E] text-[#F3EEE3]'
-                          : 'bg-[#111111]/30 border-[#292929] text-[#A5A5A5] hover:text-[#F5F2EC]'
+                          ? 'bg-[#C85A32]/20 border-[#C85A32] text-[#E9E3D5]'
+                          : 'bg-[#111110]/30 border-[#F2EFE6]/12 text-[#A6A39A] hover:text-[#F2EFE6]'
                       }`}
                     >
                       {dest.label}
@@ -998,17 +998,17 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                       placeholder="e.g. /#gallery or /#contact"
                       value={customClickUrl}
                       onChange={(e) => setCustomClickUrl(e.target.value)}
-                      className="w-full bg-[#111111]/50 border border-[#292929] rounded-xl px-3 py-2 text-xs text-[#F5F2EC] placeholder:text-[#A5A5A5] font-mono focus:outline-none focus:border-[#D9541E]"
+                      className="w-full bg-[#111110]/50 border border-[#F2EFE6]/12 rounded-xl px-3 py-2 text-xs text-[#F2EFE6] placeholder:text-[#A6A39A] font-mono focus:outline-none focus:border-[#C85A32]"
                     />
-                    <p className="text-[10px] text-[#A5A5A5] mt-1">
+                    <p className="text-[10px] text-[#A6A39A] mt-1">
                       Must begin with `/` or be an authorized Laxmi Artworks domain link. External arbitrary domains are blocked for user security.
                     </p>
                   </div>
                 )}
 
-                <div className="text-[11px] text-[#A5A5A5] font-mono flex items-center gap-1.5">
-                  <ExternalLink size={12} className="text-[#D9541E]" />
-                  Resolved link: <span className="text-[#D9541E]">{getResolvedClickUrl()}</span>
+                <div className="text-[11px] text-[#A6A39A] font-mono flex items-center gap-1.5">
+                  <ExternalLink size={12} className="text-[#C85A32]" />
+                  Resolved link: <span className="text-[#C85A32]">{getResolvedClickUrl()}</span>
                 </div>
               </div>
             </div>
@@ -1018,68 +1018,68 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
           <div className="lg:col-span-5 space-y-6">
             
             {/* Live Web Push Notification Simulator */}
-            <div className="bg-[#191919] border border-[#292929] rounded-3xl p-6">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-[#A5A5A5] mb-4 flex items-center gap-2">
-                <Smartphone size={14} className="text-[#D9541E]" /> Live OS Push Notification Preview
+            <div className="bg-[#191917] border border-[#F2EFE6]/12 rounded-3xl p-6">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-[#A6A39A] mb-4 flex items-center gap-2">
+                <Smartphone size={14} className="text-[#C85A32]" /> Live OS Push Notification Preview
               </h3>
 
-              <div className="bg-[#18181b] border border-[#292929] rounded-2xl p-4 shadow-xl text-[#F5F2EC] space-y-3 relative overflow-hidden">
-                <div className="flex items-center justify-between text-[11px] text-[#A5A5A5] border-b border-[#292929] pb-2">
+              <div className="bg-[#18181b] border border-[#F2EFE6]/12 rounded-2xl p-4 shadow-xl text-[#F2EFE6] space-y-3 relative overflow-hidden">
+                <div className="flex items-center justify-between text-[11px] text-[#A6A39A] border-b border-[#F2EFE6]/12 pb-2">
                   <div className="flex items-center gap-2">
                     <img src={iconUrl || '/icon-192.png'} alt="Icon" className="w-4 h-4 rounded object-cover" />
-                    <span className="font-semibold text-[#F3EEE3]">Laxmi Artworks</span>
+                    <span className="font-semibold text-[#E9E3D5]">Laxmi Artworks</span>
                   </div>
-                  <span className="text-[10px] font-mono text-[#A5A5A5]">Just now</span>
+                  <span className="text-[10px] font-mono text-[#A6A39A]">Just now</span>
                 </div>
 
                 <div className="flex items-start gap-3">
                   <img
                     src={iconUrl || '/icon-192.png'}
                     alt="Push Icon"
-                    className="w-10 h-10 rounded-xl object-cover border border-[#292929] shrink-0 bg-[#111111]"
+                    className="w-10 h-10 rounded-xl object-cover border border-[#F2EFE6]/12 shrink-0 bg-[#111110]"
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="font-bold text-sm text-[#F5F2EC] truncate">
+                    <div className="font-bold text-sm text-[#F2EFE6] truncate">
                       {title || 'Your Notification Title'}
                     </div>
-                    <div className="text-xs text-[#F3EEE3] mt-0.5 line-clamp-3 leading-relaxed">
+                    <div className="text-xs text-[#E9E3D5] mt-0.5 line-clamp-3 leading-relaxed">
                       {body || 'Notification message content will appear here when received on the client operating system.'}
                     </div>
                   </div>
                 </div>
 
                 {imageUrl && (
-                  <div className="rounded-xl overflow-hidden border border-[#292929] max-h-36">
+                  <div className="rounded-xl overflow-hidden border border-[#F2EFE6]/12 max-h-36">
                     <img src={imageUrl} alt="Notification Graphic" className="w-full h-full object-cover" />
                   </div>
                 )}
 
-                <div className="text-[10px] text-[#F3EEE3]/80 font-mono truncate pt-1 flex items-center gap-1">
+                <div className="text-[10px] text-[#E9E3D5]/80 font-mono truncate pt-1 flex items-center gap-1">
                   <ExternalLink size={10} />
                   <span>Click: {getResolvedClickUrl()}</span>
                 </div>
               </div>
 
-              <p className="text-[10px] text-[#A5A5A5] mt-2 text-center">
+              <p className="text-[10px] text-[#A6A39A] mt-2 text-center">
                 Visual rendering simulates native OS notification appearance.
               </p>
             </div>
 
             {/* Confirmation & Summary Card */}
-            <div className="bg-[#191919] border border-[#292929] rounded-3xl p-6 space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-[#A5A5A5] flex items-center gap-2">
-                <ShieldCheck size={14} className="text-[#D9541E]" /> Dispatch Confirmation
+            <div className="bg-[#191917] border border-[#F2EFE6]/12 rounded-3xl p-6 space-y-4">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-[#A6A39A] flex items-center gap-2">
+                <ShieldCheck size={14} className="text-[#C85A32]" /> Dispatch Confirmation
               </h3>
 
-              <div className="bg-[#111111]/50 border border-[#292929] rounded-2xl p-4 space-y-2.5 text-xs">
+              <div className="bg-[#111110]/50 border border-[#F2EFE6]/12 rounded-2xl p-4 space-y-2.5 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-[#A5A5A5]">Audience:</span>
-                  <span className="font-bold text-[#F5F2EC] capitalize">{audienceType}</span>
+                  <span className="text-[#A6A39A]">Audience:</span>
+                  <span className="font-bold text-[#F2EFE6] capitalize">{audienceType}</span>
                 </div>
 
                 <div className="flex justify-between">
-                  <span className="text-[#A5A5A5]">Recipients:</span>
-                  <span className="font-bold text-[#F5F2EC]">
+                  <span className="text-[#A6A39A]">Recipients:</span>
+                  <span className="font-bold text-[#F2EFE6]">
                     {audienceType === 'individual'
                       ? selectedUser ? selectedUser.displayName : 'None selected'
                       : audienceType === 'selected'
@@ -1089,18 +1089,18 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                 </div>
 
                 <div className="flex justify-between">
-                  <span className="text-[#A5A5A5]">Target Devices:</span>
-                  <span className="font-bold text-[#D9541E] font-mono">{getTargetDeviceCount()} active device(s)</span>
+                  <span className="text-[#A6A39A]">Target Devices:</span>
+                  <span className="font-bold text-[#C85A32] font-mono">{getTargetDeviceCount()} active device(s)</span>
                 </div>
 
                 <div className="flex justify-between">
-                  <span className="text-[#A5A5A5]">Category:</span>
-                  <span className="font-bold text-[#F5F2EC] uppercase tracking-wider text-[10px]">{notificationType}</span>
+                  <span className="text-[#A6A39A]">Category:</span>
+                  <span className="font-bold text-[#F2EFE6] uppercase tracking-wider text-[10px]">{notificationType}</span>
                 </div>
 
-                <div className="flex justify-between border-t border-[#292929] pt-2">
-                  <span className="text-[#A5A5A5]">Destination:</span>
-                  <span className="font-mono text-[#F3EEE3] text-[11px] truncate max-w-[180px]">{getResolvedClickUrl()}</span>
+                <div className="flex justify-between border-t border-[#F2EFE6]/12 pt-2">
+                  <span className="text-[#A6A39A]">Destination:</span>
+                  <span className="font-mono text-[#E9E3D5] text-[11px] truncate max-w-[180px]">{getResolvedClickUrl()}</span>
                 </div>
               </div>
 
@@ -1109,7 +1109,7 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                 type="button"
                 disabled={isSending || (audienceType === 'all' && !confirmBroadcast) || getTargetDeviceCount() === 0}
                 onClick={handleSendNotification}
-                className="w-full py-3.5 px-6 rounded-2xl bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] font-bold text-sm tracking-wide transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-xl shadow-[#D9541E]/20 flex items-center justify-center gap-2"
+                className="w-full py-3.5 px-6 rounded-2xl bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] font-bold text-sm tracking-wide transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-xl shadow-[#C85A32]/20 flex items-center justify-center gap-2"
               >
                 {isSending ? (
                   <>
@@ -1139,7 +1139,7 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                     {sendResult.deviceResults && (
                       <button
                         onClick={() => setShowDeviceAuditModal(true)}
-                        className="underline text-[11px] font-semibold hover:text-[#F5F2EC]"
+                        className="underline text-[11px] font-semibold hover:text-[#F2EFE6]"
                       >
                         View Device Audit
                       </button>
@@ -1149,8 +1149,8 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                   {sendResult.success ? (
                     <div className="space-y-1 text-[11px]">
                       <div>Target Devices: <strong>{sendResult.targetDeviceCount}</strong></div>
-                      <div>Successful: <strong className="text-green-400">{sendResult.successCount}</strong> | Failed: <strong className={sendResult.failureCount ? 'text-red-400' : 'text-[#A5A5A5]'}>{sendResult.failureCount}</strong></div>
-                      <div className="text-[#A5A5A5] text-[10px] font-mono">ID: {sendResult.notificationId}</div>
+                      <div>Successful: <strong className="text-green-400">{sendResult.successCount}</strong> | Failed: <strong className={sendResult.failureCount ? 'text-red-400' : 'text-[#A6A39A]'}>{sendResult.failureCount}</strong></div>
+                      <div className="text-[#A6A39A] text-[10px] font-mono">ID: {sendResult.notificationId}</div>
                     </div>
                   ) : (
                     <div className="text-[11px] text-red-300">
@@ -1166,19 +1166,19 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
 
       {/* SUB-TAB: NOTIFICATION HISTORY */}
       {activeSubTab === 'history' && (
-        <div className="bg-[#191919] border border-[#292929] rounded-3xl p-6 space-y-4">
+        <div className="bg-[#191917] border border-[#F2EFE6]/12 rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-bold text-[#F5F2EC] flex items-center gap-2">
-                <FileText size={18} className="text-[#D9541E]" /> Sent Notification Logs
+              <h3 className="text-lg font-bold text-[#F2EFE6] flex items-center gap-2">
+                <FileText size={18} className="text-[#C85A32]" /> Sent Notification Logs
               </h3>
-              <p className="text-xs text-[#A5A5A5]">
-                Canonical delivery records stored in Firestore collection <code className="text-[#D9541E]">notification_logs</code>.
+              <p className="text-xs text-[#A6A39A]">
+                Canonical delivery records stored in Firestore collection <code className="text-[#C85A32]">notification_logs</code>.
               </p>
             </div>
             <button
               onClick={fetchLogs}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#F3EEE3]/5 hover:bg-[#F3EEE3]/10 text-[#F5F2EC] border border-[#292929] transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#E9E3D5]/5 hover:bg-[#E9E3D5]/10 text-[#F2EFE6] border border-[#F2EFE6]/12 transition-colors"
             >
               <RefreshCw size={12} className={loadingLogs ? 'animate-spin' : ''} />
               Refresh
@@ -1188,7 +1188,7 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[750px]">
               <thead>
-                <tr className="bg-[#111111]/30 text-[11px] uppercase tracking-wider text-[#A5A5A5] font-semibold border-b border-[#292929]">
+                <tr className="bg-[#111110]/30 text-[11px] uppercase tracking-wider text-[#A6A39A] font-semibold border-b border-[#F2EFE6]/12">
                   <th className="p-3.5 pl-4">Timestamp</th>
                   <th className="p-3.5">Type</th>
                   <th className="p-3.5">Audience</th>
@@ -1198,42 +1198,42 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                   <th className="p-3.5 pr-4 text-right">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#292929] text-xs">
+              <tbody className="divide-y divide-[#F2EFE6]/12 text-xs">
                 {loadingLogs ? (
-                  <tr><td colSpan={7} className="p-8 text-center text-[#A5A5A5]">Loading delivery logs...</td></tr>
+                  <tr><td colSpan={7} className="p-8 text-center text-[#A6A39A]">Loading delivery logs...</td></tr>
                 ) : logs.length === 0 ? (
-                  <tr><td colSpan={7} className="p-8 text-center text-[#A5A5A5]">No notifications sent yet.</td></tr>
+                  <tr><td colSpan={7} className="p-8 text-center text-[#A6A39A]">No notifications sent yet.</td></tr>
                 ) : (
                   logs.map((log) => (
-                    <tr key={log.id || log.notificationId} className="hover:bg-[#F3EEE3]/[0.02] transition-colors">
-                      <td className="p-3.5 pl-4 align-middle whitespace-nowrap text-[#A5A5A5] font-mono text-[11px]">
+                    <tr key={log.id || log.notificationId} className="hover:bg-[#E9E3D5]/[0.02] transition-colors">
+                      <td className="p-3.5 pl-4 align-middle whitespace-nowrap text-[#A6A39A] font-mono text-[11px]">
                         {new Date(log.createdAt).toLocaleDateString()} {new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </td>
                       <td className="p-3.5 align-middle">
-                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#D9541E]/10 text-[#D9541E] border border-[#D9541E]/20">
+                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#C85A32]/10 text-[#C85A32] border border-[#C85A32]/20">
                           {log.type}
                         </span>
                       </td>
-                      <td className="p-3.5 align-middle capitalize text-[#F3EEE3] text-xs">
+                      <td className="p-3.5 align-middle capitalize text-[#E9E3D5] text-xs">
                         {log.audienceType}
                       </td>
                       <td className="p-3.5 align-middle max-w-[280px]">
-                        <div className="font-bold text-[#F5F2EC] truncate">{log.title}</div>
-                        <div className="text-[11px] text-[#A5A5A5] truncate">{log.body}</div>
+                        <div className="font-bold text-[#F2EFE6] truncate">{log.title}</div>
+                        <div className="text-[11px] text-[#A6A39A] truncate">{log.body}</div>
                       </td>
                       <td className="p-3.5 align-middle text-center font-mono">
                         <span className="text-green-400 font-bold">{log.successCount}</span>
-                        <span className="text-[#A5A5A5]/70"> / </span>
-                        <span className="text-[#A5A5A5]">{log.targetDeviceCount}</span>
+                        <span className="text-[#A6A39A]/70"> / </span>
+                        <span className="text-[#A6A39A]">{log.targetDeviceCount}</span>
                       </td>
                       <td className="p-3.5 align-middle text-center">
                         <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
                           log.status === 'SENT'
                             ? 'bg-green-500/10 text-green-400 border border-green-500/20'
                             : log.status === 'PARTIAL_FAILURE'
-                            ? 'bg-[#D9541E]/10 text-[#D9541E] border border-[#D9541E]/20'
+                            ? 'bg-[#C85A32]/10 text-[#C85A32] border border-[#C85A32]/20'
                             : log.status === 'SENDING'
-                            ? 'bg-[#F3EEE3]/10 text-[#F3EEE3] border border-[#F3EEE3]/25 animate-pulse'
+                            ? 'bg-[#E9E3D5]/10 text-[#E9E3D5] border border-[#E9E3D5]/25 animate-pulse'
                             : 'bg-red-500/10 text-red-400 border border-red-500/20'
                         }`}>
                           {log.status}
@@ -1242,7 +1242,7 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                       <td className="p-3.5 pr-4 align-middle text-right">
                         <button
                           onClick={() => setSelectedLogForAudit(log)}
-                          className="px-2.5 py-1 rounded bg-[#F3EEE3]/5 hover:bg-[#F3EEE3]/10 text-[#F3EEE3] text-xs font-semibold border border-[#292929]"
+                          className="px-2.5 py-1 rounded bg-[#E9E3D5]/5 hover:bg-[#E9E3D5]/10 text-[#E9E3D5] text-xs font-semibold border border-[#F2EFE6]/12"
                         >
                           Audit
                         </button>
@@ -1258,15 +1258,15 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
 
       {/* Modal: Device Audit Details */}
       {(showDeviceAuditModal || selectedLogForAudit) && (
-        <div className="fixed inset-0 z-50 bg-[#111111]/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#191919] border border-[#292929] rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
-            <div className="p-5 border-b border-[#292929] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#111110]/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-[#191917] border border-[#F2EFE6]/12 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+            <div className="p-5 border-b border-[#F2EFE6]/12 flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-sm text-[#F5F2EC] flex items-center gap-2">
-                  <ShieldCheck size={16} className="text-[#D9541E]" />
+                <h3 className="font-bold text-sm text-[#F2EFE6] flex items-center gap-2">
+                  <ShieldCheck size={16} className="text-[#C85A32]" />
                   Per-Device Delivery Breakdown
                 </h3>
-                <p className="text-[11px] text-[#A5A5A5]">
+                <p className="text-[11px] text-[#A6A39A]">
                   ID: {selectedLogForAudit?.notificationId || sendResult?.notificationId}
                 </p>
               </div>
@@ -1275,7 +1275,7 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                   setShowDeviceAuditModal(false);
                   setSelectedLogForAudit(null);
                 }}
-                className="p-1.5 rounded-lg bg-[#F3EEE3]/5 hover:bg-[#F3EEE3]/10 text-[#A5A5A5] hover:text-[#F5F2EC]"
+                className="p-1.5 rounded-lg bg-[#E9E3D5]/5 hover:bg-[#E9E3D5]/10 text-[#A6A39A] hover:text-[#F2EFE6]"
               >
                 <X size={16} />
               </button>
@@ -1283,7 +1283,7 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
 
             <div className="p-5 overflow-y-auto space-y-3 flex-1 no-scrollbar">
               {(selectedLogForAudit?.deviceResults || sendResult?.deviceResults || []).length === 0 ? (
-                <div className="p-6 text-center text-xs text-[#A5A5A5]">
+                <div className="p-6 text-center text-xs text-[#A6A39A]">
                   No device-level results recorded for this send.
                 </div>
               ) : (
@@ -1306,8 +1306,8 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
                           {dev.errorMessage}
                         </div>
                       )}
-                      <div className="text-[10px] text-[#A5A5A5] mt-1">
-                        Cleanup Action: <span className="text-[#F3EEE3]">{dev.cleanupAction || 'Active'}</span>
+                      <div className="text-[10px] text-[#A6A39A] mt-1">
+                        Cleanup Action: <span className="text-[#E9E3D5]">{dev.cleanupAction || 'Active'}</span>
                       </div>
                     </div>
                     <div className="text-right shrink-0">
@@ -1322,13 +1322,13 @@ export default function AdminNotificationManager({ onOpenDiagnostics, adminEmail
               )}
             </div>
 
-            <div className="p-4 border-t border-[#292929] bg-[#111111]/40 flex justify-end">
+            <div className="p-4 border-t border-[#F2EFE6]/12 bg-[#111110]/40 flex justify-end">
               <button
                 onClick={() => {
                   setShowDeviceAuditModal(false);
                   setSelectedLogForAudit(null);
                 }}
-                className="px-4 py-2 rounded-xl bg-[#F3EEE3]/10 text-[#F5F2EC] text-xs font-bold hover:bg-[#F3EEE3]/20 transition-colors"
+                className="px-4 py-2 rounded-xl bg-[#E9E3D5]/10 text-[#F2EFE6] text-xs font-bold hover:bg-[#E9E3D5]/20 transition-colors"
               >
                 Close Audit
               </button>

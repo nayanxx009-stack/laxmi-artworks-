@@ -192,29 +192,29 @@ export default function NotificationBanner() {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#111111]/88 backdrop-blur-sm">
-      <div className="bg-[#191919] border border-[#292929] p-7 sm:p-9 max-w-md w-full shadow-2xl text-[#F5F2EC] relative text-center space-y-5">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#111110]/88 backdrop-blur-sm">
+      <div className="bg-[#191917] border border-[#F2EFE6]/12 p-7 sm:p-9 max-w-md w-full shadow-2xl text-[#F2EFE6] relative text-center space-y-5">
         {/* Close Button */}
         <button
           type="button"
           onClick={handleDismiss}
-          className="absolute top-4 right-4 text-[#A5A5A5] hover:text-[#F5F2EC] transition-colors p-1 cursor-pointer"
+          className="absolute top-4 right-4 text-[#A6A39A] hover:text-[#F2EFE6] transition-colors p-1 cursor-pointer"
           aria-label="Close notification modal"
         >
           <X size={18} />
         </button>
 
         {/* Icon */}
-        <div className="w-12 h-12 bg-[#111111] border border-[#292929] text-[#D9541E] flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 bg-[#111110] border border-[#F2EFE6]/12 text-[#C85A32] flex items-center justify-center mx-auto">
           <Bell size={22} strokeWidth={1.6} />
         </div>
 
         {/* Title & Description */}
         <div>
-          <h3 className="text-xl font-display font-medium text-[#F5F2EC]">
+          <h3 className="text-xl font-display font-medium text-[#F2EFE6]">
             Stay Updated With Your Artwork
           </h3>
-          <p className="text-xs text-[#A5A5A5] mt-2 leading-relaxed font-light">
+          <p className="text-xs text-[#A6A39A] mt-2 leading-relaxed font-light">
             Receive real-time Web Push notifications for order updates, payment confirmations, artwork status, shipping alerts, and direct artist updates.
           </p>
         </div>
@@ -260,7 +260,7 @@ export default function NotificationBanner() {
                 type="button"
                 onClick={handleEnable}
                 disabled={isEnabling}
-                className="w-full py-3.5 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] font-semibold uppercase tracking-[0.16em] text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="w-full py-3.5 bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] font-semibold uppercase tracking-[0.16em] text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 {isEnabling ? (
                   <>
@@ -285,7 +285,7 @@ export default function NotificationBanner() {
                 type="button"
                 onClick={handleDismiss}
                 disabled={isEnabling}
-                className="w-full py-2.5 bg-[#111111] border border-[#292929] text-[#A5A5A5] hover:text-[#F5F2EC] text-xs uppercase tracking-[0.14em] transition-colors disabled:opacity-50 cursor-pointer"
+                className="w-full py-2.5 bg-[#111110] border border-[#F2EFE6]/12 text-[#A6A39A] hover:text-[#F2EFE6] text-xs uppercase tracking-[0.14em] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 Not Now
               </button>

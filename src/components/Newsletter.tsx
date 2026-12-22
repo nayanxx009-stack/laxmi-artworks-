@@ -40,14 +40,14 @@ export default function Newsletter() {
   };
 
   return (
-    <section className="py-20 sm:py-28 relative z-10 w-full overflow-hidden bg-[#111111] border-b border-[#292929]">
+    <section className="py-20 sm:py-28 relative z-10 w-full overflow-hidden bg-[#111110] border-b border-[#F2EFE6]/12">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.6 }}
-          className="relative overflow-hidden border border-[#292929] bg-[#191919]"
+          className="relative overflow-hidden border border-[#F2EFE6]/12 bg-[#191917]"
         >
           <img
             src="/images/newsletter-atelier-texture.jpg"
@@ -56,21 +56,21 @@ export default function Newsletter() {
             loading="lazy"
             className="absolute inset-0 w-full h-full object-cover opacity-55"
           />
-          <div className="absolute inset-0 bg-[#111111]/72" />
+          <div className="absolute inset-0 bg-[#111110]/72" />
 
           <div className="relative z-10 px-6 sm:px-12 py-14 sm:py-20 text-center flex flex-col items-center">
             <div className="flex items-center gap-3 mb-5">
-              <span className="w-6 h-px bg-[#D9541E]" aria-hidden="true" />
-              <span className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#F3EEE3]">
+              <span className="w-6 h-px bg-[#C85A32]" aria-hidden="true" />
+              <span className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#E9E3D5]">
                 Studio Dispatch
               </span>
-              <span className="w-6 h-px bg-[#D9541E]" aria-hidden="true" />
+              <span className="w-6 h-px bg-[#C85A32]" aria-hidden="true" />
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-display font-medium mb-4 text-[#F5F2EC] tracking-[-0.02em]">
-              The <span className="italic text-[#F3EEE3]">Collector&apos;s</span> List
+            <h2 className="text-3xl sm:text-5xl font-display font-medium mb-4 text-[#F2EFE6] tracking-[-0.02em]">
+              The <span className="italic text-[#E9E3D5]">Collector&apos;s</span> List
             </h2>
-            <p className="text-[#A5A5A5] max-w-lg mx-auto mb-9 font-light text-sm sm:text-base leading-relaxed">
+            <p className="text-[#A6A39A] max-w-lg mx-auto mb-9 font-light text-sm sm:text-base leading-relaxed">
               Subscribe for exclusive previews of upcoming collections, rare commission openings, and insights from the studio.
             </p>
 
@@ -83,19 +83,19 @@ export default function Newsletter() {
                 name="email"
                 placeholder="Enter your email address"
                 required
-                className="flex-1 bg-[#111111]/90 border border-[#292929] focus:border-[#D9541E] px-5 py-4 text-[#F5F2EC] placeholder:text-[#A5A5A5]/65 focus:outline-none transition-colors text-sm min-w-0"
+                className="flex-1 bg-[#111110]/90 border border-[#F2EFE6]/12 focus:border-[#C85A32] px-5 py-4 text-[#F2EFE6] placeholder:text-[#A6A39A]/65 focus:outline-none transition-colors text-sm min-w-0"
               />
               <button
                 type="submit"
                 disabled={status === 'sending'}
-                className="px-9 py-4 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-xs font-semibold uppercase tracking-[0.18em] transition-colors whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                className="px-9 py-4 bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] text-xs font-semibold uppercase tracking-[0.18em] transition-colors whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
                 {status === 'sending' ? 'Joining...' : status === 'success' ? 'Subscribed' : 'Join'}
               </button>
             </form>
 
             {status === 'success' && (
-              <p className="text-[#F3EEE3] text-xs uppercase tracking-[0.16em] mt-4">
+              <p className="text-[#E9E3D5] text-xs uppercase tracking-[0.16em] mt-4">
                 Welcome to the Collector&apos;s List.
               </p>
             )}

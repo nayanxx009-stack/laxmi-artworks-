@@ -16,13 +16,13 @@ export default function CommissionCTA({
   description = 'Share your subject, preferred medium, and canvas dimensions. Every commission starts with a direct studio review and a transparent progress schedule.',
 }: CommissionCTAProps) {
   return (
-    <section className="py-24 sm:py-32 bg-[#191919] border-t border-[#292929] relative overflow-hidden">
+    <section className="py-24 sm:py-32 bg-[#191917] border-t border-[#F2EFE6]/12 relative overflow-hidden">
       <div
         className="absolute inset-0 bg-cover bg-center opacity-15 pointer-events-none"
         style={{ backgroundImage: "url('/images/newsletter-atelier-texture.jpg')" }}
         aria-hidden="true"
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#191919] via-[#191919]/92 to-[#191919]/85 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#191917] via-[#191917]/92 to-[#191917]/85 pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div
@@ -33,14 +33,14 @@ export default function CommissionCTA({
           className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end"
         >
           <div className="lg:col-span-8">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#D9541E] mb-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#C85A32] mb-4">
               {eyebrow}
             </p>
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-display font-medium text-[#F5F2EC] leading-[1.06] tracking-[-0.02em]">
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-display font-medium text-[#F2EFE6] leading-[1.06] tracking-[-0.02em]">
               {heading}{' '}
-              <span className="italic font-normal text-[#F3EEE3]">{headingItalic}</span>
+              <span className="italic font-normal text-[#E9E3D5]">{headingItalic}</span>
             </h2>
-            <p className="mt-6 text-sm sm:text-base text-[#A5A5A5] font-light leading-relaxed max-w-2xl">
+            <p className="mt-6 text-sm sm:text-base text-[#A6A39A] font-light leading-relaxed max-w-2xl">
               {description}
             </p>
           </div>
@@ -48,14 +48,14 @@ export default function CommissionCTA({
           <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-3 lg:justify-end">
             <Link
               to="/commission"
-              className="px-7 py-4 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors inline-flex items-center justify-center gap-2.5 whitespace-nowrap"
+              className="px-7 py-4 bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors inline-flex items-center justify-center gap-2.5 whitespace-nowrap"
             >
               Start a Commission
               <ArrowRight size={14} />
             </Link>
             <Link
               to="/contact"
-              className="px-7 py-4 border border-[#292929] bg-[#111111]/80 hover:border-[#F3EEE3]/45 text-[#F3EEE3] text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors inline-flex items-center justify-center whitespace-nowrap"
+              className="px-7 py-4 border border-[#F2EFE6]/12 bg-[#111110]/80 hover:border-[#E9E3D5]/45 text-[#E9E3D5] text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors inline-flex items-center justify-center whitespace-nowrap"
             >
               Contact Studio
             </Link>

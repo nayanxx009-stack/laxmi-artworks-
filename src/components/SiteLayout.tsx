@@ -13,7 +13,7 @@ interface SiteLayoutProps {
 
 export default function SiteLayout({ children, hideTopBanner = false }: SiteLayoutProps) {
   return (
-    <div className="min-h-screen bg-[#111111] text-[#F5F2EC] flex flex-col">
+    <div className="min-h-screen bg-[#111110] text-[#F2EFE6] flex flex-col overflow-x-hidden">
       {!hideTopBanner && <TopBanner />}
       <Navbar />
       <main className="flex-1">{children}</main>

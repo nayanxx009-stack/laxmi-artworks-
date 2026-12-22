@@ -1,56 +1,72 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, User as UserIcon, ArrowRight, Package, MessageSquare, Mail } from 'lucide-react';
+import {
+  Menu,
+  X,
+  User as UserIcon,
+  ArrowUpRight,
+  Package,
+  MessageSquare,
+  Palette,
+  Phone,
+  Mail,
+  MessageCircle,
+} from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 
 const PRIMARY_LINKS = [
-  { name: 'Home', to: '/' },
-  { name: 'Portfolio', to: '/portfolio' },
-  { name: 'Services', to: '/services' },
-  { name: 'Process', to: '/process' },
-  { name: 'About', to: '/about' },
+  { num: '01', name: 'Home', to: '/' },
+  { num: '02', name: 'Portfolio', to: '/portfolio' },
+  { num: '03', name: 'Services', to: '/services' },
+  { num: '04', name: 'Process', to: '/process' },
+  { num: '05', name: 'About', to: '/about' },
+];
+
+const OVERLAY_LINKS = [
+  ...PRIMARY_LINKS,
+  { num: '06', name: 'Contact', to: '/contact' },
 ];
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { user, role } = useAuth();
   const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 32);
+      setIsScrolled(window.scrollY > 28);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile overlay on route change
+  // Close overlay on route change
   useEffect(() => {
-    setMobileMenuOpen(false);
+    setMenuOpen(false);
   }, [location.pathname]);
 
-  // Lock background scroll while full-screen mobile overlay is open + ESC close
+  // Lock background scroll while full-screen overlay is open + ESC close
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!menuOpen) return;
 
-    const prevOverflow = document.body.style.overflow;
-    const prevTouchAction = document.body.style.touchAction;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
-    document.body.style.touchAction = 'none';
+    document.documentElement.style.overflow = 'hidden';
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileMenuOpen(false);
+      if (e.key === 'Escape') setMenuOpen(false);
     };
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
-      document.body.style.touchAction = prevTouchAction;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [mobileMenuOpen]);
+  }, [menuOpen]);
 
   const isActive = (to: string) => {
     if (to === '/') return location.pathname === '/';
@@ -58,32 +74,66 @@ export default function Navbar() {
   };
 
   const accountPath = user ? (role === 'admin' ? '/admin/dashboard' : '/account') : '/login';
-  const accountLabel = user ? (role === 'admin' ? 'Admin' : 'Account') : 'Login';
+  const accountLabel = user ? (role === 'admin' ? 'Admin' : 'Account') : 'Sign In';
+
+  const serviceCards = [
+    {
+      title: 'Commission Artwork',
+      subtitle: 'Start a bespoke portrait, sketch, or painting',
+      icon: Palette,
+      to: '/commission',
+      featured: true,
+    },
+    {
+      title: 'Track Order',
+      subtitle: 'Follow live creation and delivery status',
+      icon: Package,
+      to: '/track-order',
+      featured: false,
+    },
+    {
+      title: user ? (role === 'admin' ? 'Admin Studio' : 'My Account') : 'Collector Account',
+      subtitle: user ? 'View your orders and saved profile' : 'Sign in or create an account',
+      icon: UserIcon,
+      to: accountPath,
+      featured: false,
+    },
+    {
+      title: 'Live Chat',
+      subtitle: 'Speak directly with the artist studio',
+      icon: MessageSquare,
+      action: () => {
+        setMenuOpen(false);
+        window.dispatchEvent(new Event('open-live-chat'));
+      },
+      featured: false,
+    },
+  ];
 
   return (
     <>
       <header
         className={`sticky top-0 left-0 w-full z-50 transition-colors duration-300 border-b ${
           isScrolled
-            ? 'bg-[#111111]/95 backdrop-blur-md border-[#292929]'
-            : 'bg-[#111111] border-[#292929]/80'
+            ? 'bg-[#111110]/95 backdrop-blur-md border-[#F2EFE6]/12'
+            : 'bg-[#111110] border-[#F2EFE6]/12'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between gap-4">
           {/* Brand Wordmark */}
           <Link
             to="/"
-            className="text-lg sm:text-xl font-display font-medium tracking-[0.06em] text-[#F5F2EC] whitespace-nowrap shrink-0 flex items-center gap-2 group"
+            className="text-lg sm:text-[21px] font-display font-medium tracking-[0.04em] text-[#F2EFE6] whitespace-nowrap shrink-0 flex items-center gap-1.5 group"
           >
             <span>Laxmi</span>
-            <span className="italic text-[#F3EEE3]">Artworks</span>
+            <span className="italic text-[#E9E3D5]">Artworks</span>
             <span
-              className="w-1.5 h-1.5 rounded-full bg-[#D9541E] transition-transform duration-300 group-hover:scale-125"
+              className="w-1.5 h-1.5 rounded-full bg-[#C85A32] ml-0.5 transition-transform duration-300 group-hover:scale-125"
               aria-hidden="true"
             />
           </Link>
 
-          {/* Desktop Primary Links */}
+          {/* Desktop Primary Links with Subtle Numbered Indicators */}
           <nav className="hidden lg:flex items-center gap-7 xl:gap-9" aria-label="Primary navigation">
             {PRIMARY_LINKS.map((link) => {
               const active = isActive(link.to);
@@ -91,15 +141,28 @@ export default function Navbar() {
                 <Link
                   key={link.name}
                   to={link.to}
-                  className={`relative py-1 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors whitespace-nowrap shrink-0 ${
-                    active ? 'text-[#F5F2EC]' : 'text-[#A5A5A5] hover:text-[#F5F2EC]'
+                  className={`relative py-1.5 flex items-baseline gap-1.5 transition-colors whitespace-nowrap shrink-0 group ${
+                    active ? 'text-[#F2EFE6]' : 'text-[#A6A39A] hover:text-[#F2EFE6]'
                   }`}
                 >
-                  {link.name}
+                  <span
+                    className={`text-[10px] font-sans tabular-nums tracking-[0.08em] transition-colors ${
+                      active ? 'text-[#C85A32]' : 'text-[#A6A39A]/50 group-hover:text-[#C85A32]'
+                    }`}
+                  >
+                    {link.num}
+                  </span>
+                  <span
+                    className={`font-display text-[15px] tracking-[0.01em] ${
+                      active ? 'italic text-[#E9E3D5]' : ''
+                    }`}
+                  >
+                    {link.name}
+                  </span>
                   {active && (
                     <motion.span
                       layoutId="nav-active-underline"
-                      className="absolute left-0 right-0 -bottom-0.5 h-[1px] bg-[#D9541E]"
+                      className="absolute left-0 right-0 -bottom-0.5 h-px bg-[#C85A32]"
                       transition={{ duration: 0.25 }}
                     />
                   )}
@@ -108,25 +171,14 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Desktop Right Utility Zone */}
-          <div className="hidden lg:flex items-center gap-5 shrink-0">
-            <Link
-              to="/track-order"
-              className={`text-[11px] font-medium uppercase tracking-[0.16em] transition-colors whitespace-nowrap shrink-0 ${
-                isActive('/track-order')
-                  ? 'text-[#D9541E]'
-                  : 'text-[#F3EEE3] hover:text-[#D9541E]'
-              }`}
-            >
-              Track Order
-            </Link>
-
+          {/* Right Utility Zone */}
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             <Link
               to={accountPath}
-              className={`text-[11px] font-medium uppercase tracking-[0.16em] transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                isActive('/account') || isActive('/login')
-                  ? 'text-[#F5F2EC]'
-                  : 'text-[#A5A5A5] hover:text-[#F5F2EC]'
+              className={`hidden lg:flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors whitespace-nowrap shrink-0 px-2 py-2 ${
+                isActive('/account') || isActive('/login') || isActive('/signup')
+                  ? 'text-[#E9E3D5]'
+                  : 'text-[#A6A39A] hover:text-[#F2EFE6]'
               }`}
               aria-label={accountLabel}
             >
@@ -134,156 +186,248 @@ export default function Navbar() {
                 <img
                   src={user.photoURL}
                   alt={user.displayName || 'Account'}
-                  className="w-6 h-6 rounded-full object-cover border border-[#292929]"
+                  className="w-6 h-6 rounded-full object-cover border border-[#F2EFE6]/20"
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <UserIcon size={14} strokeWidth={1.75} />
+                <UserIcon size={14} strokeWidth={1.7} />
               )}
               <span>{accountLabel}</span>
             </Link>
 
             <Link
               to="/commission"
-              className="px-5 py-2.5 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center px-4 lg:px-5 py-2.5 bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors whitespace-nowrap shrink-0"
             >
-              Commission Artwork
+              Commission
             </Link>
-          </div>
 
-          {/* Mobile Minimal Header Toggle */}
-          <button
-            type="button"
-            className="lg:hidden text-[#F5F2EC] hover:text-[#D9541E] p-2 -mr-2 transition-colors cursor-pointer"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-fullscreen-menu"
-          >
-            {mobileMenuOpen ? <X size={24} strokeWidth={1.5} /> : <Menu size={24} strokeWidth={1.5} />}
-          </button>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="inline-flex items-center justify-center gap-2 text-[#F2EFE6] hover:text-[#C85A32] min-w-[44px] min-h-[44px] px-2 lg:px-3 lg:border lg:border-[#F2EFE6]/12 lg:hover:border-[#C85A32] transition-colors cursor-pointer"
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={menuOpen}
+              aria-controls="luxury-fullscreen-menu"
+            >
+              <span className="hidden lg:inline text-[11px] font-medium uppercase tracking-[0.18em]">
+                Menu
+              </span>
+              {menuOpen ? <X size={22} strokeWidth={1.5} /> : <Menu size={22} strokeWidth={1.5} />}
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Full-Screen Luxury Mobile Overlay Menu */}
+      {/* Full-Screen Luxury Gallery Menu Overlay */}
       <AnimatePresence>
-        {mobileMenuOpen && (
+        {menuOpen && (
           <motion.div
-            id="mobile-fullscreen-menu"
+            id="luxury-fullscreen-menu"
             role="dialog"
             aria-modal="true"
-            aria-label="Mobile navigation"
+            aria-label="Studio navigation"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:hidden fixed inset-0 z-[70] bg-[#111111] flex flex-col overflow-y-auto overscroll-contain"
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-[70] bg-[#111110] flex flex-col overflow-y-auto overscroll-contain"
           >
-            {/* Top Bar inside Overlay */}
-            <div className="px-5 h-16 flex items-center justify-between border-b border-[#292929] shrink-0">
+            {/* Overlay Top Bar */}
+            <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between border-b border-[#F2EFE6]/12 shrink-0">
               <Link
                 to="/"
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-lg font-display font-medium tracking-[0.06em] text-[#F5F2EC] flex items-center gap-2"
+                onClick={() => setMenuOpen(false)}
+                className="text-lg sm:text-[21px] font-display font-medium tracking-[0.04em] text-[#F2EFE6] flex items-center gap-1.5"
               >
                 <span>Laxmi</span>
-                <span className="italic text-[#F3EEE3]">Artworks</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D9541E]" aria-hidden="true" />
+                <span className="italic text-[#E9E3D5]">Artworks</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C85A32] ml-0.5" aria-hidden="true" />
               </Link>
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-[#F5F2EC] hover:text-[#D9541E] p-2 -mr-2 transition-colors cursor-pointer"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex items-center gap-2 text-[#F2EFE6] hover:text-[#C85A32] min-w-[44px] min-h-[44px] justify-end px-2 transition-colors cursor-pointer"
                 aria-label="Close navigation menu"
               >
-                <X size={26} strokeWidth={1.5} />
+                <span className="hidden sm:inline text-[11px] font-medium uppercase tracking-[0.18em]">
+                  Close
+                </span>
+                <X size={24} strokeWidth={1.5} />
               </button>
             </div>
 
-            {/* Overlay Body */}
-            <div className="flex-1 px-6 py-9 flex flex-col justify-between gap-10">
-              {/* Large Editorial Primary Navigation */}
-              <nav className="flex flex-col divide-y divide-[#292929]/70" aria-label="Mobile primary links">
-                {PRIMARY_LINKS.map((link, idx) => {
-                  const active = isActive(link.to);
-                  return (
-                    <motion.div
-                      key={link.name}
-                      initial={{ opacity: 0, x: -12 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.32, delay: 0.04 * idx }}
-                    >
-                      <Link
-                        to={link.to}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className={`py-4 flex items-center justify-between font-display text-3xl tracking-[-0.01em] transition-colors ${
-                          active ? 'text-[#D9541E] italic' : 'text-[#F5F2EC] hover:text-[#F3EEE3]'
-                        }`}
-                      >
-                        <span>{link.name}</span>
-                        <span className="text-[11px] font-sans uppercase tracking-[0.2em] text-[#A5A5A5]/60 tabular-nums">
-                          0{idx + 1}
-                        </span>
-                      </Link>
-                    </motion.div>
-                  );
-                })}
-              </nav>
+            {/* Overlay Main Content */}
+            <div className="flex-1 max-w-7xl w-full mx-auto px-5 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-14 flex flex-col justify-between gap-12">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+                {/* Large Serif Editorial Links */}
+                <nav className="lg:col-span-7 flex flex-col" aria-label="Full studio navigation">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#A6A39A] mb-5 sm:mb-6">
+                    Studio Index
+                  </p>
+                  <div className="divide-y divide-[#F2EFE6]/12 border-t border-b border-[#F2EFE6]/12">
+                    {OVERLAY_LINKS.map((link, idx) => {
+                      const active = isActive(link.to);
+                      return (
+                        <motion.div
+                          key={link.name}
+                          initial={{ opacity: 0, y: 14 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            duration: 0.36,
+                            delay: 0.04 * idx,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                        >
+                          <Link
+                            to={link.to}
+                            onClick={() => setMenuOpen(false)}
+                            className={`group py-4 sm:py-5 flex items-center justify-between gap-4 transition-colors ${
+                              active ? 'text-[#C85A32]' : 'text-[#F2EFE6] hover:text-[#E9E3D5]'
+                            }`}
+                          >
+                            <div className="flex items-baseline gap-4 sm:gap-7">
+                              <span
+                                className={`text-[11px] font-sans tabular-nums tracking-[0.18em] transition-colors ${
+                                  active
+                                    ? 'text-[#C85A32]'
+                                    : 'text-[#A6A39A]/60 group-hover:text-[#C85A32]'
+                                }`}
+                              >
+                                {link.num}
+                              </span>
+                              <span
+                                className={`font-display text-[2rem] sm:text-5xl lg:text-[3.5rem] leading-[1.08] tracking-[-0.015em] transition-transform duration-300 group-hover:translate-x-1.5 ${
+                                  active ? 'italic' : ''
+                                }`}
+                              >
+                                {link.name}
+                              </span>
+                            </div>
+                            <ArrowUpRight
+                              size={20}
+                              strokeWidth={1.4}
+                              className={`shrink-0 transition-all duration-300 ${
+                                active
+                                  ? 'text-[#C85A32] opacity-100'
+                                  : 'text-[#A6A39A]/50 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-[#C85A32]'
+                              }`}
+                            />
+                          </Link>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </nav>
 
-              {/* Separated Utility Section */}
-              <div className="space-y-6">
-                <div className="pt-6 border-t border-[#292929]">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#A5A5A5] mb-4">
+                {/* Redesigned Client Services Cards */}
+                <div className="lg:col-span-5 lg:pt-1">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#A6A39A] mb-5 sm:mb-6">
                     Client Services
                   </p>
-                  <div className="grid grid-cols-2 gap-3">
-                    <Link
-                      to="/track-order"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="py-3.5 px-4 bg-[#191919] border border-[#292929] hover:border-[#D9541E] text-[#F3EEE3] text-[11px] font-medium uppercase tracking-[0.14em] flex items-center gap-2.5 transition-colors"
-                    >
-                      <Package size={14} className="text-[#D9541E] shrink-0" />
-                      <span>Track Order</span>
-                    </Link>
-                    <Link
-                      to={accountPath}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="py-3.5 px-4 bg-[#191919] border border-[#292929] hover:border-[#D9541E] text-[#F3EEE3] text-[11px] font-medium uppercase tracking-[0.14em] flex items-center gap-2.5 transition-colors"
-                    >
-                      <UserIcon size={14} className="text-[#D9541E] shrink-0" />
-                      <span>{user ? (role === 'admin' ? 'Admin' : 'Account') : 'My Account'}</span>
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        window.dispatchEvent(new Event('open-live-chat'));
-                      }}
-                      className="py-3.5 px-4 bg-[#191919] border border-[#292929] hover:border-[#D9541E] text-[#F3EEE3] text-[11px] font-medium uppercase tracking-[0.14em] flex items-center gap-2.5 transition-colors cursor-pointer"
-                    >
-                      <MessageSquare size={14} className="text-[#D9541E] shrink-0" />
-                      <span>Live Chat</span>
-                    </button>
-                    <Link
-                      to="/contact"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="py-3.5 px-4 bg-[#191919] border border-[#292929] hover:border-[#D9541E] text-[#F3EEE3] text-[11px] font-medium uppercase tracking-[0.14em] flex items-center gap-2.5 transition-colors"
-                    >
-                      <Mail size={14} className="text-[#D9541E] shrink-0" />
-                      <span>Contact</span>
-                    </Link>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                    {serviceCards.map((card, idx) => {
+                      const Icon = card.icon;
+                      const cardClasses = card.featured
+                        ? 'group flex items-center justify-between gap-4 p-5 bg-[#C85A32] hover:bg-[#b24d29] border border-[#C85A32] text-[#F2EFE6] transition-colors text-left w-full cursor-pointer'
+                        : 'group flex items-center justify-between gap-4 p-5 bg-[#191917] hover:bg-[#242420] border border-[#F2EFE6]/12 hover:border-[#C85A32]/60 text-[#F2EFE6] transition-colors text-left w-full cursor-pointer';
+
+                      const inner = (
+                        <>
+                          <div className="flex items-start gap-4 min-w-0">
+                            <div
+                              className={`w-10 h-10 flex items-center justify-center shrink-0 border transition-colors ${
+                                card.featured
+                                  ? 'border-[#F2EFE6]/25 text-[#F2EFE6]'
+                                  : 'border-[#F2EFE6]/12 text-[#C85A32] group-hover:border-[#C85A32]/50'
+                              }`}
+                            >
+                              <Icon size={17} strokeWidth={1.6} />
+                            </div>
+                            <div className="min-w-0">
+                              <h3 className="font-display text-lg leading-snug text-[#F2EFE6]">
+                                {card.title}
+                              </h3>
+                              <p
+                                className={`text-xs mt-1 leading-relaxed font-light ${
+                                  card.featured ? 'text-[#F2EFE6]/85' : 'text-[#A6A39A]'
+                                }`}
+                              >
+                                {card.subtitle}
+                              </p>
+                            </div>
+                          </div>
+                          <ArrowUpRight
+                            size={17}
+                            strokeWidth={1.6}
+                            className={`shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                              card.featured ? 'text-[#F2EFE6]' : 'text-[#A6A39A] group-hover:text-[#C85A32]'
+                            }`}
+                          />
+                        </>
+                      );
+
+                      return (
+                        <motion.div
+                          key={card.title}
+                          initial={{ opacity: 0, y: 12 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            duration: 0.34,
+                            delay: 0.1 + 0.05 * idx,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                        >
+                          {card.to ? (
+                            <Link
+                              to={card.to}
+                              onClick={() => setMenuOpen(false)}
+                              className={cardClasses}
+                            >
+                              {inner}
+                            </Link>
+                          ) : (
+                            <button type="button" onClick={card.action} className={cardClasses}>
+                              {inner}
+                            </button>
+                          )}
+                        </motion.div>
+                      );
+                    })}
                   </div>
                 </div>
+              </div>
 
-                {/* Primary CTA */}
-                <Link
-                  to="/commission"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-4 px-6 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-xs font-semibold uppercase tracking-[0.2em] flex items-center justify-center gap-2.5 transition-colors"
-                >
-                  <span>Commission Artwork</span>
-                  <ArrowRight size={15} />
-                </Link>
+              {/* Minimal Studio Contact Footer inside Overlay */}
+              <div className="pt-6 border-t border-[#F2EFE6]/12 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#A6A39A]">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5">
+                  <a
+                    href="tel:+917086358990"
+                    className="inline-flex items-center gap-2 hover:text-[#F2EFE6] transition-colors tabular-nums"
+                  >
+                    <Phone size={13} className="text-[#C85A32]" />
+                    <span>+91 7086358990</span>
+                  </a>
+                  <a
+                    href="mailto:gargsubhalaxmi@gmail.com"
+                    className="inline-flex items-center gap-2 hover:text-[#F2EFE6] transition-colors"
+                  >
+                    <Mail size={13} className="text-[#C85A32]" />
+                    <span>gargsubhalaxmi@gmail.com</span>
+                  </a>
+                  <a
+                    href="https://wa.me/917086358990"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-[#E9E3D5] hover:text-[#C85A32] transition-colors"
+                  >
+                    <MessageCircle size={13} className="text-[#C85A32]" />
+                    <span>WhatsApp Studio</span>
+                  </a>
+                </div>
+                <span className="text-[10px] uppercase tracking-[0.22em] text-[#A6A39A]/70">
+                  Bespoke Fine Art Studio
+                </span>
               </div>
             </div>
           </motion.div>

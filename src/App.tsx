@@ -36,7 +36,7 @@ export default function App() {
 
         {/* Customer Pages */}
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/auth" element={<Navigate to="/login" replace />} />
+        <Route path="/auth" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route
           path="/account"

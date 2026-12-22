@@ -36,15 +36,15 @@ export default function AdminAnalytics({ stats, orders }: any) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="p-6 sm:p-8 text-[#F5F2EC] space-y-8"
+      className="p-6 sm:p-8 text-[#F2EFE6] space-y-8"
     >
-      <div className="flex items-end justify-between border-b border-[#292929] pb-4">
+      <div className="flex items-end justify-between border-b border-[#F2EFE6]/12 pb-4">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#D9541E] mb-1">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C85A32] mb-1">
             Studio Performance
           </p>
-          <h2 className="text-2xl sm:text-3xl font-display font-medium text-[#F5F2EC]">
-            Dashboard <span className="italic text-[#F3EEE3]">Analytics</span>
+          <h2 className="text-2xl sm:text-3xl font-display font-medium text-[#F2EFE6]">
+            Dashboard <span className="italic text-[#E9E3D5]">Analytics</span>
           </h2>
         </div>
       </div>
@@ -53,17 +53,17 @@ export default function AdminAnalytics({ stats, orders }: any) {
         {cards.map((card) => (
           <div
             key={card.label}
-            className="bg-[#111111] p-6 border border-[#292929] hover:border-[#D9541E]/50 transition-colors"
+            className="bg-[#111110] p-6 border border-[#F2EFE6]/12 hover:border-[#C85A32]/50 transition-colors"
           >
             <div className="flex items-center justify-between mb-4">
-              <span className="font-semibold uppercase tracking-[0.18em] text-[10px] text-[#A5A5A5]">
+              <span className="font-semibold uppercase tracking-[0.18em] text-[10px] text-[#A6A39A]">
                 {card.label}
               </span>
-              <card.icon size={16} strokeWidth={1.6} className="text-[#D9541E]" />
+              <card.icon size={16} strokeWidth={1.6} className="text-[#C85A32]" />
             </div>
             <div
               className={`text-3xl font-display tabular-nums ${
-                card.accent ? 'text-[#F3EEE3]' : 'text-[#F5F2EC]'
+                card.accent ? 'text-[#E9E3D5]' : 'text-[#F2EFE6]'
               }`}
             >
               {card.value}
@@ -72,12 +72,12 @@ export default function AdminAnalytics({ stats, orders }: any) {
         ))}
       </div>
 
-      <div className="bg-[#111111] p-6 sm:p-8 border border-[#292929] h-96 flex flex-col">
+      <div className="bg-[#111110] p-6 sm:p-8 border border-[#F2EFE6]/12 h-96 flex flex-col">
         <div className="flex items-center justify-between mb-6 shrink-0">
-          <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F3EEE3]">
+          <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E9E3D5]">
             Revenue Trend (Days with Sales)
           </h3>
-          <span className="text-[10px] uppercase tracking-[0.18em] text-[#A5A5A5]">Last 14 Active Days</span>
+          <span className="text-[10px] uppercase tracking-[0.18em] text-[#A6A39A]">Last 14 Active Days</span>
         </div>
         {data.length > 0 ? (
           <div className="flex-1 min-h-0 w-full">
@@ -85,14 +85,14 @@ export default function AdminAnalytics({ stats, orders }: any) {
               <AreaChart data={data}>
                 <defs>
                   <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#D9541E" stopOpacity={0.32} />
-                    <stop offset="95%" stopColor="#D9541E" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#C85A32" stopOpacity={0.32} />
+                    <stop offset="95%" stopColor="#C85A32" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="#292929" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="date" stroke="#A5A5A5" fontSize={11} tickLine={false} axisLine={false} />
+                <CartesianGrid stroke="rgba(242,239,230,0.12)" strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="date" stroke="#A6A39A" fontSize={11} tickLine={false} axisLine={false} />
                 <YAxis
-                  stroke="#A5A5A5"
+                  stroke="#A6A39A"
                   fontSize={11}
                   tickLine={false}
                   axisLine={false}
@@ -100,18 +100,18 @@ export default function AdminAnalytics({ stats, orders }: any) {
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#191919',
-                    borderColor: '#292929',
+                    backgroundColor: '#191917',
+                    borderColor: 'rgba(242,239,230,0.12)',
                     borderRadius: '0px',
-                    color: '#F5F2EC',
+                    color: '#F2EFE6',
                   }}
-                  itemStyle={{ color: '#D9541E', fontWeight: 600 }}
-                  labelStyle={{ color: '#F3EEE3', marginBottom: 4 }}
+                  itemStyle={{ color: '#C85A32', fontWeight: 600 }}
+                  labelStyle={{ color: '#E9E3D5', marginBottom: 4 }}
                 />
                 <Area
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#D9541E"
+                  stroke="#C85A32"
                   strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#colorRevenue)"
@@ -120,7 +120,7 @@ export default function AdminAnalytics({ stats, orders }: any) {
             </ResponsiveContainer>
           </div>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-[#A5A5A5] text-sm font-light">
+          <div className="flex-1 flex items-center justify-center text-[#A6A39A] text-sm font-light">
             Not enough sales data to generate graph.
           </div>
         )}

@@ -488,7 +488,7 @@ export default function Contact() {
   const currentUpiUrl = getUpiUrl(generatedArtCode || generatedOrderId || 'ART-ORDER', generatedOrderId || 'ORDER', paymentAmount);
 
   return (
-    <section id="contact" className="py-24 sm:py-32 relative z-10 w-full bg-[#111111]">
+    <section id="contact" className="py-24 sm:py-32 relative z-10 w-full bg-[#111110]">
       {/* STEP 8: Editorial QR + Intent Payment Modal */}
       <AnimatePresence>
         {showPaymentModal && (
@@ -496,33 +496,33 @@ export default function Contact() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111111]/92 backdrop-blur-md overflow-y-auto"
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111110]/92 backdrop-blur-md overflow-y-auto"
           >
             <motion.div
               initial={{ scale: 0.96, opacity: 0, y: 16 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.96, opacity: 0, y: 16 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-[#191919] border border-[#292929] p-6 sm:p-8 max-w-md w-full relative shadow-2xl my-8 text-[#F5F2EC]"
+              className="bg-[#191917] border border-[#F2EFE6]/12 p-6 sm:p-8 max-w-md w-full relative shadow-2xl my-8 text-[#F2EFE6]"
             >
               {/* Header */}
-              <div className="flex items-center justify-between border-b border-[#292929] pb-4 mb-5">
+              <div className="flex items-center justify-between border-b border-[#F2EFE6]/12 pb-4 mb-5">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-[#111111] border border-[#292929] flex items-center justify-center text-[#D9541E]">
+                  <div className="w-10 h-10 bg-[#111110] border border-[#F2EFE6]/12 flex items-center justify-center text-[#C85A32]">
                     <ShieldCheck size={20} strokeWidth={1.6} />
                   </div>
                   <div>
-                    <h3 className="text-base font-display font-medium text-[#F5F2EC] leading-tight">Booking Advance</h3>
-                    <p className="text-[11px] text-[#A5A5A5]">Commission Priority Slot</p>
+                    <h3 className="text-base font-display font-medium text-[#F2EFE6] leading-tight">Booking Advance</h3>
+                    <p className="text-[11px] text-[#A6A39A]">Commission Priority Slot</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 bg-[#111111] border border-[#292929] px-2.5 py-1.5">
-                  <span className="font-mono text-xs font-bold text-[#F3EEE3]">{generatedArtCode || generatedOrderId}</span>
+                <div className="flex items-center gap-1.5 bg-[#111110] border border-[#F2EFE6]/12 px-2.5 py-1.5">
+                  <span className="font-mono text-xs font-bold text-[#E9E3D5]">{generatedArtCode || generatedOrderId}</span>
                   <button
                     type="button"
                     onClick={handleCopyArtCode}
-                    className="text-[#A5A5A5] hover:text-[#D9541E] transition-colors p-0.5 cursor-pointer"
+                    className="text-[#A6A39A] hover:text-[#C85A32] transition-colors p-0.5 cursor-pointer"
                     title="Copy ART CODE"
                   >
                     {copiedArtCode ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
@@ -531,29 +531,29 @@ export default function Contact() {
               </div>
 
               {/* 1. PAYMENT AMOUNT & ART CODE DISPLAY */}
-              <div className="bg-[#111111] border border-[#292929] p-4 text-center mb-5">
-                <span className="text-[10px] uppercase tracking-[0.2em] text-[#A5A5A5] font-medium block mb-1">
+              <div className="bg-[#111110] border border-[#F2EFE6]/12 p-4 text-center mb-5">
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[#A6A39A] font-medium block mb-1">
                   Amount Payable Now
                 </span>
-                <div className="text-4xl font-display font-medium text-[#F5F2EC] tracking-tight flex items-center justify-center gap-1 tabular-nums">
-                  <span className="text-[#D9541E]">₹</span>{paymentAmount}
+                <div className="text-4xl font-display font-medium text-[#F2EFE6] tracking-tight flex items-center justify-center gap-1 tabular-nums">
+                  <span className="text-[#C85A32]">₹</span>{paymentAmount}
                 </div>
                 <div className="flex items-center justify-center gap-2 mt-2">
-                  <span className="text-[11px] text-[#A5A5A5] font-light">ART CODE:</span>
-                  <span className="text-xs font-mono font-bold text-[#F3EEE3] bg-[#191919] border border-[#292929] px-2 py-0.5">
+                  <span className="text-[11px] text-[#A6A39A] font-light">ART CODE:</span>
+                  <span className="text-xs font-mono font-bold text-[#E9E3D5] bg-[#191917] border border-[#F2EFE6]/12 px-2 py-0.5">
                     {generatedArtCode || generatedOrderId}
                   </span>
                 </div>
               </div>
 
               {/* 2. DYNAMIC QR ("Scan & Pay") */}
-              <div className="bg-[#111111] border border-[#292929] p-4 text-center mb-4">
+              <div className="bg-[#111110] border border-[#F2EFE6]/12 p-4 text-center mb-4">
                 <div className="flex items-center justify-between mb-3 px-1">
-                  <div className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[#F5F2EC]">
-                    <QrCode size={15} className="text-[#D9541E]" />
+                  <div className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[#F2EFE6]">
+                    <QrCode size={15} className="text-[#C85A32]" />
                     <span>Scan &amp; Pay</span>
                   </div>
-                  <div className="text-[11px] font-mono text-[#F3EEE3] font-bold tabular-nums">
+                  <div className="text-[11px] font-mono text-[#E9E3D5] font-bold tabular-nums">
                     ₹{paymentAmount} • {generatedArtCode || generatedOrderId}
                   </div>
                 </div>
@@ -566,8 +566,8 @@ export default function Contact() {
                   />
                 </div>
 
-                <div className="text-[10px] text-[#A5A5A5] flex items-center justify-center gap-1 font-light">
-                  <Lock size={11} className="text-[#D9541E]" /> Dynamic UPI QR linked to {generatedArtCode || generatedOrderId}
+                <div className="text-[10px] text-[#A6A39A] flex items-center justify-center gap-1 font-light">
+                  <Lock size={11} className="text-[#C85A32]" /> Dynamic UPI QR linked to {generatedArtCode || generatedOrderId}
                 </div>
               </div>
 
@@ -578,30 +578,30 @@ export default function Contact() {
                     id="btn-pay-with-upi"
                     type="button"
                     onClick={handleLaunchUpi}
-                    className="w-full py-4 px-6 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] font-semibold uppercase tracking-[0.16em] text-xs transition-colors flex items-center justify-center gap-2.5 cursor-pointer group"
+                    className="w-full py-4 px-6 bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] font-semibold uppercase tracking-[0.16em] text-xs transition-colors flex items-center justify-center gap-2.5 cursor-pointer group"
                   >
                     <Smartphone size={16} />
                     <span>Pay ₹{paymentAmount} with UPI</span>
                     <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
                   </button>
-                  <p className="text-[11px] text-[#A5A5A5] text-center">
+                  <p className="text-[11px] text-[#A6A39A] text-center">
                     Launches installed UPI app (Google Pay, PhonePe, Paytm, etc.)
                   </p>
                 </div>
               )}
 
               {/* 4. UPI ID + COPY */}
-              <div className="flex items-center justify-between bg-[#111111] border border-[#292929] px-4 py-3 mb-4">
+              <div className="flex items-center justify-between bg-[#111110] border border-[#F2EFE6]/12 px-4 py-3 mb-4">
                 <div>
-                  <span className="text-[9px] uppercase tracking-[0.2em] text-[#A5A5A5] font-medium block mb-0.5">
+                  <span className="text-[9px] uppercase tracking-[0.2em] text-[#A6A39A] font-medium block mb-0.5">
                     UPI ID
                   </span>
-                  <span className="text-xs font-mono text-[#F5F2EC] font-semibold">{UPI_ID}</span>
+                  <span className="text-xs font-mono text-[#F2EFE6] font-semibold">{UPI_ID}</span>
                 </div>
                 <button
                   type="button"
                   onClick={handleCopyUpi}
-                  className="px-3 py-1.5 bg-[#191919] hover:border-[#D9541E] text-[#F3EEE3] border border-[#292929] text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 bg-[#191917] hover:border-[#C85A32] text-[#E9E3D5] border border-[#F2EFE6]/12 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   {copiedUpi ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
                   <span>{copiedUpi ? 'Copied' : 'Copy'}</span>
@@ -609,14 +609,14 @@ export default function Contact() {
               </div>
 
               {/* 5. "Already paid? Verify payment" (UTR Fallback) */}
-              <div className="border border-[#292929] overflow-hidden bg-[#111111] mb-4">
+              <div className="border border-[#F2EFE6]/12 overflow-hidden bg-[#111110] mb-4">
                 <button
                   type="button"
                   onClick={() => setShowUtrSection(!showUtrSection)}
-                  className="w-full px-4 py-3 text-xs font-medium text-[#A5A5A5] hover:text-[#F5F2EC] flex items-center justify-between transition-colors cursor-pointer"
+                  className="w-full px-4 py-3 text-xs font-medium text-[#A6A39A] hover:text-[#F2EFE6] flex items-center justify-between transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <Zap size={15} className="text-[#D9541E]" />
+                    <Zap size={15} className="text-[#C85A32]" />
                     Already paid? Verify payment
                   </span>
                   {showUtrSection ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
@@ -628,9 +628,9 @@ export default function Contact() {
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="px-4 pb-4 pt-2 border-t border-[#292929] space-y-2.5"
+                      className="px-4 pb-4 pt-2 border-t border-[#F2EFE6]/12 space-y-2.5"
                     >
-                      <p className="text-[11px] text-[#A5A5A5]">
+                      <p className="text-[11px] text-[#A6A39A]">
                         Enter the 12-digit UPI transaction reference (UTR) from your bank/UPI app:
                       </p>
                       <div className="flex gap-2">
@@ -639,13 +639,13 @@ export default function Contact() {
                           placeholder="12-digit UTR number"
                           value={manualUTR}
                           onChange={(e) => setManualUTR(e.target.value.replace(/\D/g, '').slice(0, 12))}
-                          className="flex-1 bg-[#191919] border border-[#292929] px-3.5 py-2.5 text-[#F5F2EC] outline-none focus:border-[#D9541E] font-mono text-xs tracking-wider"
+                          className="flex-1 bg-[#191917] border border-[#F2EFE6]/12 px-3.5 py-2.5 text-[#F2EFE6] outline-none focus:border-[#C85A32] font-mono text-xs tracking-wider"
                         />
                         <button
                           type="button"
                           onClick={handleManualSubmit}
                           disabled={utrSubmitting || manualUTR.trim().length < 6}
-                          className="bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] font-semibold uppercase tracking-[0.12em] px-4 py-2.5 text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer"
+                          className="bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] font-semibold uppercase tracking-[0.12em] px-4 py-2.5 text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer"
                         >
                           {utrSubmitting ? <RefreshCw size={12} className="animate-spin" /> : null}
                           Verify
@@ -659,12 +659,12 @@ export default function Contact() {
               {/* 6. PAYMENT VERIFICATION STATUS */}
               <div className="space-y-3">
                 {paymentState === 'Verifying' && (
-                  <div className="p-4 bg-[#D9541E]/10 border border-[#D9541E]/40 text-center space-y-2">
-                    <div className="w-6 h-6 border-2 border-[#D9541E]/30 border-t-[#D9541E] rounded-full animate-spin mx-auto" />
-                    <p className="text-xs font-semibold text-[#F3EEE3] uppercase tracking-[0.16em]">
+                  <div className="p-4 bg-[#C85A32]/10 border border-[#C85A32]/40 text-center space-y-2">
+                    <div className="w-6 h-6 border-2 border-[#C85A32]/30 border-t-[#C85A32] rounded-full animate-spin mx-auto" />
+                    <p className="text-xs font-semibold text-[#E9E3D5] uppercase tracking-[0.16em]">
                       Verifying your payment...
                     </p>
-                    <p className="text-[11px] text-[#A5A5A5] leading-relaxed">
+                    <p className="text-[11px] text-[#A6A39A] leading-relaxed">
                       Confirming transaction status with the backend. Please keep this screen open.
                     </p>
                   </div>
@@ -676,7 +676,7 @@ export default function Contact() {
                     <p className="text-xs font-semibold text-emerald-400 uppercase tracking-[0.16em]">
                       Payment Verified
                     </p>
-                    <p className="text-[11px] text-[#F5F2EC]/80">
+                    <p className="text-[11px] text-[#F2EFE6]/80">
                       Finalizing order acceptance...
                     </p>
                   </div>
@@ -687,7 +687,7 @@ export default function Contact() {
                     <AlertCircle className="text-red-400 shrink-0 mt-0.5" size={18} />
                     <div className="space-y-1">
                       <p className="text-xs font-semibold text-red-400">Payment Pending Verification</p>
-                      <p className="text-[11px] text-[#A5A5A5]">
+                      <p className="text-[11px] text-[#A6A39A]">
                         {statusNote || 'If payment was made, enter the 12-digit UTR above or tap Pay with UPI to retry.'}
                       </p>
                     </div>
@@ -695,12 +695,12 @@ export default function Contact() {
                 )}
 
                 {paymentState === 'PAYMENT_PENDING' && (
-                  <div className="p-3 bg-[#111111] border border-[#292929] flex items-center justify-between text-[11px]">
-                    <div className="flex items-center gap-2 text-[#A5A5A5]">
-                      <div className="w-2 h-2 rounded-full bg-[#D9541E]" />
+                  <div className="p-3 bg-[#111110] border border-[#F2EFE6]/12 flex items-center justify-between text-[11px]">
+                    <div className="flex items-center gap-2 text-[#A6A39A]">
+                      <div className="w-2 h-2 rounded-full bg-[#C85A32]" />
                       <span>Status: Waiting for payment</span>
                     </div>
-                    <span className="font-mono text-[#A5A5A5]/70 text-[10px]">PAYMENT_PENDING</span>
+                    <span className="font-mono text-[#A6A39A]/70 text-[10px]">PAYMENT_PENDING</span>
                   </div>
                 )}
               </div>
@@ -710,7 +710,7 @@ export default function Contact() {
                 <button
                   type="button"
                   onClick={handleCancelPayment}
-                  className={`text-[#A5A5A5] text-xs hover:text-[#F5F2EC] transition-colors cursor-pointer ${['Verifying', 'Paid', 'Order Confirmed'].includes(paymentState) ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''}`}
+                  className={`text-[#A6A39A] text-xs hover:text-[#F2EFE6] transition-colors cursor-pointer ${['Verifying', 'Paid', 'Order Confirmed'].includes(paymentState) ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''}`}
                 >
                   Cancel &amp; Return
                 </button>
@@ -729,7 +729,7 @@ export default function Contact() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111111]/88 backdrop-blur-md"
+              className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111110]/88 backdrop-blur-md"
               onClick={() => setShowSuccessPopup(false)}
             >
               <motion.div
@@ -737,12 +737,12 @@ export default function Contact() {
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.94, opacity: 0, y: 16 }}
                 onClick={(e) => e.stopPropagation()}
-                className="bg-[#191919] border border-[#292929] p-8 md:p-10 shadow-2xl max-w-md w-full text-center relative"
+                className="bg-[#191917] border border-[#F2EFE6]/12 p-8 md:p-10 shadow-2xl max-w-md w-full text-center relative"
               >
                 <button
                   type="button"
                   onClick={() => setShowSuccessPopup(false)}
-                  className="absolute top-4 right-4 text-[#A5A5A5] hover:text-[#F5F2EC] transition-colors cursor-pointer"
+                  className="absolute top-4 right-4 text-[#A6A39A] hover:text-[#F2EFE6] transition-colors cursor-pointer"
                   aria-label="Close success modal"
                 >
                   <X size={20} />
@@ -752,28 +752,28 @@ export default function Contact() {
                   <CheckCircle2 size={34} />
                 </div>
 
-                <h3 className="text-2xl font-display font-medium text-[#F5F2EC] mb-1">Payment Confirmed</h3>
-                <p className="text-[#D9541E] font-semibold uppercase tracking-[0.18em] text-xs mb-6">Order Accepted</p>
+                <h3 className="text-2xl font-display font-medium text-[#F2EFE6] mb-1">Payment Confirmed</h3>
+                <p className="text-[#C85A32] font-semibold uppercase tracking-[0.18em] text-xs mb-6">Order Accepted</p>
 
-                <div className="bg-[#111111] border border-[#292929] p-4 text-left mb-6 space-y-2 text-xs">
-                  <div className="flex justify-between items-center border-b border-[#292929] pb-2">
-                    <span className="text-[#A5A5A5]">ART CODE:</span>
-                    <span className="font-mono font-bold text-[#F3EEE3] text-sm">{generatedArtCode || generatedOrderId}</span>
+                <div className="bg-[#111110] border border-[#F2EFE6]/12 p-4 text-left mb-6 space-y-2 text-xs">
+                  <div className="flex justify-between items-center border-b border-[#F2EFE6]/12 pb-2">
+                    <span className="text-[#A6A39A]">ART CODE:</span>
+                    <span className="font-mono font-bold text-[#E9E3D5] text-sm">{generatedArtCode || generatedOrderId}</span>
                   </div>
                   <div className="flex justify-between items-center pt-1">
-                    <span className="text-[#A5A5A5]">Amount Paid:</span>
-                    <span className="font-bold text-[#F5F2EC] tabular-nums">₹{paymentAmount}</span>
+                    <span className="text-[#A6A39A]">Amount Paid:</span>
+                    <span className="font-bold text-[#F2EFE6] tabular-nums">₹{paymentAmount}</span>
                   </div>
                 </div>
 
-                <p className="text-[#A5A5A5] font-light text-xs leading-relaxed mb-6">
+                <p className="text-[#A6A39A] font-light text-xs leading-relaxed mb-6">
                   Your commission priority slot has been secured. Our studio has received your inquiry and will begin concept drafting.
                 </p>
 
                 <Link
                   to={`/track-order?id=${encodeURIComponent(generatedArtCode || generatedOrderId)}`}
                   onClick={() => setShowSuccessPopup(false)}
-                  className="block w-full py-3.5 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] font-semibold tracking-[0.16em] uppercase text-xs transition-colors cursor-pointer"
+                  className="block w-full py-3.5 bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] font-semibold tracking-[0.16em] uppercase text-xs transition-colors cursor-pointer"
                 >
                   Track Your Order
                 </Link>
@@ -793,48 +793,48 @@ export default function Contact() {
             className="lg:col-span-5"
           >
             <div className="flex items-center gap-3 mb-4">
-              <span className="w-8 h-px bg-[#D9541E]" aria-hidden="true" />
-              <span className="text-[11px] font-medium tracking-[0.24em] text-[#D9541E] uppercase">
+              <span className="w-8 h-px bg-[#C85A32]" aria-hidden="true" />
+              <span className="text-[11px] font-medium tracking-[0.24em] text-[#C85A32] uppercase">
                 Commission Inquiry
               </span>
             </div>
-            <h2 className="text-4xl sm:text-5xl font-display font-medium text-[#F5F2EC] tracking-[-0.02em] leading-[1.08] mb-6">
-              Let&apos;s create something <span className="italic text-[#F3EEE3]">timeless.</span>
+            <h2 className="text-4xl sm:text-5xl font-display font-medium text-[#F2EFE6] tracking-[-0.02em] leading-[1.08] mb-6">
+              Let&apos;s create something <span className="italic text-[#E9E3D5]">timeless.</span>
             </h2>
-            <p className="text-[#A5A5A5] font-light mb-12 text-base leading-relaxed max-w-md">
+            <p className="text-[#A6A39A] font-light mb-12 text-base leading-relaxed max-w-md">
               For portraits, custom artwork, and commercial inquiries, complete the brief. Upon submission, you will receive priority queue access via UPI booking verification.
             </p>
 
-            <div className="border-t border-[#292929] divide-y divide-[#292929]">
+            <div className="border-t border-[#F2EFE6]/12 divide-y divide-[#F2EFE6]/12">
               <div className="py-6 flex items-start gap-5">
-                <MapPin className="text-[#D9541E] mt-1 shrink-0" size={19} strokeWidth={1.6} />
+                <MapPin className="text-[#C85A32] mt-1 shrink-0" size={19} strokeWidth={1.6} />
                 <div>
-                  <h3 className="text-[11px] uppercase tracking-[0.18em] text-[#F3EEE3] font-medium mb-1">
+                  <h3 className="text-[11px] uppercase tracking-[0.18em] text-[#E9E3D5] font-medium mb-1">
                     Studio Address
                   </h3>
-                  <p className="text-[#A5A5A5] font-light text-sm leading-relaxed">
+                  <p className="text-[#A6A39A] font-light text-sm leading-relaxed">
                     Gelapukhuri Road, <br />Chandmari Tiniali
                   </p>
                 </div>
               </div>
 
               <a href="tel:7086358990" className="py-6 flex items-start gap-5 group">
-                <Phone className="text-[#D9541E] mt-1 shrink-0" size={19} strokeWidth={1.6} />
+                <Phone className="text-[#C85A32] mt-1 shrink-0" size={19} strokeWidth={1.6} />
                 <div>
-                  <h3 className="text-[11px] uppercase tracking-[0.18em] text-[#F3EEE3] font-medium mb-1 group-hover:text-[#D9541E] transition-colors">
+                  <h3 className="text-[11px] uppercase tracking-[0.18em] text-[#E9E3D5] font-medium mb-1 group-hover:text-[#C85A32] transition-colors">
                     Direct Studio Line
                   </h3>
-                  <p className="text-[#A5A5A5] font-light text-sm tabular-nums">+91 7086358990</p>
+                  <p className="text-[#A6A39A] font-light text-sm tabular-nums">+91 7086358990</p>
                 </div>
               </a>
 
               <a href="mailto:gargsubhalaxmi@gmail.com" className="py-6 flex items-start gap-5 group">
-                <Mail className="text-[#D9541E] mt-1 shrink-0" size={19} strokeWidth={1.6} />
+                <Mail className="text-[#C85A32] mt-1 shrink-0" size={19} strokeWidth={1.6} />
                 <div>
-                  <h3 className="text-[11px] uppercase tracking-[0.18em] text-[#F3EEE3] font-medium mb-1 group-hover:text-[#D9541E] transition-colors">
+                  <h3 className="text-[11px] uppercase tracking-[0.18em] text-[#E9E3D5] font-medium mb-1 group-hover:text-[#C85A32] transition-colors">
                     Artist Email
                   </h3>
-                  <p className="text-[#A5A5A5] font-light text-sm break-all">gargsubhalaxmi@gmail.com</p>
+                  <p className="text-[#A6A39A] font-light text-sm break-all">gargsubhalaxmi@gmail.com</p>
                 </div>
               </a>
             </div>
@@ -845,12 +845,12 @@ export default function Contact() {
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 'some' }}
-            className="lg:col-span-7 bg-[#191919] border border-[#292929] p-6 sm:p-10 lg:p-12"
+            className="lg:col-span-7 bg-[#191917] border border-[#F2EFE6]/12 p-6 sm:p-10 lg:p-12"
           >
             <form id="commission-form" onSubmit={handleSubmit} noValidate className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#F3EEE3] mb-2">
+                  <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#E9E3D5] mb-2">
                     Full Name *
                   </label>
                   <input
@@ -860,14 +860,14 @@ export default function Contact() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="e.g. Kabir Sharma"
-                    className={`w-full bg-[#111111] border ${fieldErrors.name ? 'border-red-500' : 'border-[#292929]'} px-4 py-3.5 text-[#F5F2EC] placeholder:text-[#A5A5A5]/50 focus:outline-none focus:border-[#D9541E] transition-colors text-sm`}
+                    className={`w-full bg-[#111110] border ${fieldErrors.name ? 'border-red-500' : 'border-[#F2EFE6]/12'} px-4 py-3.5 text-[#F2EFE6] placeholder:text-[#A6A39A]/50 focus:outline-none focus:border-[#C85A32] transition-colors text-sm`}
                   />
                   {fieldErrors.name && (
                     <p className="text-red-400 text-xs mt-1.5">{fieldErrors.name}</p>
                   )}
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#F3EEE3] mb-2">
+                  <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#E9E3D5] mb-2">
                     WhatsApp / Phone *
                   </label>
                   <input
@@ -877,7 +877,7 @@ export default function Contact() {
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="+91 98765 43210"
-                    className={`w-full bg-[#111111] border ${fieldErrors.phone ? 'border-red-500' : 'border-[#292929]'} px-4 py-3.5 text-[#F5F2EC] placeholder:text-[#A5A5A5]/50 focus:outline-none focus:border-[#D9541E] transition-colors text-sm`}
+                    className={`w-full bg-[#111110] border ${fieldErrors.phone ? 'border-red-500' : 'border-[#F2EFE6]/12'} px-4 py-3.5 text-[#F2EFE6] placeholder:text-[#A6A39A]/50 focus:outline-none focus:border-[#C85A32] transition-colors text-sm`}
                   />
                   {fieldErrors.phone && (
                     <p className="text-red-400 text-xs mt-1.5">{fieldErrors.phone}</p>
@@ -886,7 +886,7 @@ export default function Contact() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#F3EEE3] mb-2">
+                <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#E9E3D5] mb-2">
                   Email Address *
                 </label>
                 <input
@@ -896,7 +896,7 @@ export default function Contact() {
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="name@example.com"
-                  className={`w-full bg-[#111111] border ${fieldErrors.email ? 'border-red-500' : 'border-[#292929]'} px-4 py-3.5 text-[#F5F2EC] placeholder:text-[#A5A5A5]/50 focus:outline-none focus:border-[#D9541E] transition-colors text-sm`}
+                  className={`w-full bg-[#111110] border ${fieldErrors.email ? 'border-red-500' : 'border-[#F2EFE6]/12'} px-4 py-3.5 text-[#F2EFE6] placeholder:text-[#A6A39A]/50 focus:outline-none focus:border-[#C85A32] transition-colors text-sm`}
                 />
                 {fieldErrors.email && (
                   <p className="text-red-400 text-xs mt-1.5">{fieldErrors.email}</p>
@@ -905,34 +905,34 @@ export default function Contact() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#F3EEE3] mb-2">
+                  <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#E9E3D5] mb-2">
                     Artwork Category
                   </label>
                   <select
                     name="category"
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full bg-[#111111] border border-[#292929] px-4 py-3.5 text-[#F5F2EC] focus:outline-none focus:border-[#D9541E] transition-colors text-sm"
+                    className="w-full bg-[#111110] border border-[#F2EFE6]/12 px-4 py-3.5 text-[#F2EFE6] focus:outline-none focus:border-[#C85A32] transition-colors text-sm"
                   >
                     {ARTWORK_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat} className="bg-[#111111] text-[#F5F2EC]">
+                      <option key={cat} value={cat} className="bg-[#111110] text-[#F2EFE6]">
                         {cat}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#F3EEE3] mb-2">
+                  <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#E9E3D5] mb-2">
                     Preferred Canvas / Size
                   </label>
                   <select
                     name="size"
                     value={formData.size}
                     onChange={(e) => setFormData({ ...formData, size: e.target.value })}
-                    className="w-full bg-[#111111] border border-[#292929] px-4 py-3.5 text-[#F5F2EC] focus:outline-none focus:border-[#D9541E] transition-colors text-sm"
+                    className="w-full bg-[#111110] border border-[#F2EFE6]/12 px-4 py-3.5 text-[#F2EFE6] focus:outline-none focus:border-[#C85A32] transition-colors text-sm"
                   >
                     {CANVAS_SIZES.map((sz) => (
-                      <option key={sz} value={sz} className="bg-[#111111] text-[#F5F2EC]">
+                      <option key={sz} value={sz} className="bg-[#111110] text-[#F2EFE6]">
                         {sz}
                       </option>
                     ))}
@@ -948,7 +948,7 @@ export default function Contact() {
               )}
 
               <div>
-                <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#F3EEE3] mb-2">
+                <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#E9E3D5] mb-2">
                   Artwork Specifications &amp; Vision *
                 </label>
                 <textarea
@@ -958,7 +958,7 @@ export default function Contact() {
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   rows={4}
                   placeholder="Describe desired medium (Oil/Charcoal/Acrylic), canvas size, reference photos, or deadlines..."
-                  className={`w-full bg-[#111111] border ${fieldErrors.message ? 'border-red-500' : 'border-[#292929]'} p-4 text-[#F5F2EC] placeholder:text-[#A5A5A5]/50 focus:outline-none focus:border-[#D9541E] transition-colors resize-none text-sm`}
+                  className={`w-full bg-[#111110] border ${fieldErrors.message ? 'border-red-500' : 'border-[#F2EFE6]/12'} p-4 text-[#F2EFE6] placeholder:text-[#A6A39A]/50 focus:outline-none focus:border-[#C85A32] transition-colors resize-none text-sm`}
                 />
                 {fieldErrors.message && (
                   <p className="text-red-400 text-xs mt-1.5">{fieldErrors.message}</p>
@@ -966,13 +966,13 @@ export default function Contact() {
               </div>
 
               {/* Reference Photo (Optional) Section */}
-              <div id="reference-photo-section" className="bg-[#111111] border border-[#292929] p-5 space-y-3">
+              <div id="reference-photo-section" className="bg-[#111110] border border-[#F2EFE6]/12 p-5 space-y-3">
                 <div className="flex items-start justify-between">
                   <div>
-                    <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#F3EEE3]">
-                      Reference Photo <span className="text-[#A5A5A5] font-normal lowercase tracking-normal">(Optional)</span>
+                    <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#E9E3D5]">
+                      Reference Photo <span className="text-[#A6A39A] font-normal lowercase tracking-normal">(Optional)</span>
                     </label>
-                    <p className="text-[#A5A5A5] text-xs mt-1 font-light">
+                    <p className="text-[#A6A39A] text-xs mt-1 font-light">
                       Upload one photo showing the artwork/reference you want us to use.
                     </p>
                   </div>
@@ -995,34 +995,34 @@ export default function Contact() {
                       id="btn-upload-reference-photo"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={status === 'sending'}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] bg-[#191919] border border-[#292929] hover:border-[#D9541E] text-[#F5F2EC] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] bg-[#191917] border border-[#F2EFE6]/12 hover:border-[#C85A32] text-[#F2EFE6] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <Upload size={14} className="text-[#D9541E]" />
+                      <Upload size={14} className="text-[#C85A32]" />
                       Upload Reference Photo
                     </button>
-                    <p className="text-[11px] text-[#A5A5A5]/80 mt-2">
+                    <p className="text-[11px] text-[#A6A39A]/80 mt-2">
                       Accepts JPG, JPEG, PNG, or WEBP (Max 10MB, 1 photo)
                     </p>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between p-3 bg-[#191919] border border-[#292929]">
+                  <div className="flex items-center justify-between p-3 bg-[#191917] border border-[#F2EFE6]/12">
                     <div className="flex items-center gap-3 min-w-0">
                       {referencePreview && (
                         <img
                           src={referencePreview}
                           alt="Reference Preview"
-                          className="w-12 h-12 object-cover border border-[#292929] shrink-0"
+                          className="w-12 h-12 object-cover border border-[#F2EFE6]/12 shrink-0"
                         />
                       )}
                       <div className="min-w-0">
-                        <p className="text-xs font-medium text-[#F5F2EC] truncate max-w-[180px] sm:max-w-[260px]">
+                        <p className="text-xs font-medium text-[#F2EFE6] truncate max-w-[180px] sm:max-w-[260px]">
                           {referenceFile.name}
                         </p>
-                        <p className="text-[11px] text-[#A5A5A5]">
+                        <p className="text-[11px] text-[#A6A39A]">
                           {(referenceFile.size / (1024 * 1024)).toFixed(2)} MB
                         </p>
                         {referenceUploadStatus && (
-                          <p className="text-[11px] text-[#D9541E] font-medium mt-0.5">
+                          <p className="text-[11px] text-[#C85A32] font-medium mt-0.5">
                             {referenceUploadStatus}
                           </p>
                         )}
@@ -1034,7 +1034,7 @@ export default function Contact() {
                       id="btn-remove-reference-photo"
                       onClick={handleRemoveReferenceFile}
                       disabled={status === 'sending'}
-                      className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#A5A5A5] hover:text-red-400 transition-colors disabled:opacity-50 cursor-pointer"
+                      className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#A6A39A] hover:text-red-400 transition-colors disabled:opacity-50 cursor-pointer"
                       title="Remove selected photo"
                     >
                       <X size={14} />
@@ -1051,11 +1051,11 @@ export default function Contact() {
                 )}
               </div>
 
-              <div className="bg-[#111111] border border-[#292929] p-4 flex items-start gap-3 text-xs text-[#A5A5A5]">
-                <ShieldCheck className="text-[#D9541E] shrink-0 mt-0.5" size={18} strokeWidth={1.6} />
+              <div className="bg-[#111110] border border-[#F2EFE6]/12 p-4 flex items-start gap-3 text-xs text-[#A6A39A]">
+                <ShieldCheck className="text-[#C85A32] shrink-0 mt-0.5" size={18} strokeWidth={1.6} />
                 <div className="space-y-1 leading-relaxed">
                   <p>
-                    <strong className="text-[#F3EEE3] font-medium">Important Notice:</strong> Artist is only taking ₹1 as a booking advance right now to reserve your priority slot.
+                    <strong className="text-[#E9E3D5] font-medium">Important Notice:</strong> Artist is only taking ₹1 as a booking advance right now to reserve your priority slot.
                   </p>
                   <p>
                     The remaining balance can be paid securely via Cash on Delivery (COD) or online after the artwork is completed and safely delivered to you.
@@ -1066,11 +1066,11 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={status === 'sending'}
-                className="group relative w-full py-4 px-6 text-[#F5F2EC] bg-[#D9541E] hover:bg-[#c04717] font-semibold uppercase tracking-[0.18em] text-xs mt-2 flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                className="group relative w-full py-4 px-6 text-[#F2EFE6] bg-[#C85A32] hover:bg-[#b24d29] font-semibold uppercase tracking-[0.18em] text-xs mt-2 flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {status === 'sending' ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-[#F5F2EC]/30 border-t-[#F5F2EC] rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-[#F2EFE6]/30 border-t-[#F2EFE6] rounded-full animate-spin" />
                     <span>{referenceUploadStatus || 'Securing Details...'}</span>
                   </>
                 ) : (

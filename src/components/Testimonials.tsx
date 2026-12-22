@@ -101,7 +101,7 @@ export default function Testimonials({ limitCount }: { limitCount?: number }) {
       : allDisplayReviews;
 
   return (
-    <section className="py-24 sm:py-32 relative z-10 w-full overflow-hidden bg-[#F3EEE3] text-[#111111] border-b border-[#111111]/10">
+    <section className="py-24 sm:py-32 relative z-10 w-full overflow-hidden bg-[#E9E3D5] text-[#111110] border-b border-[#111110]/10">
       {/* Live Toast Banner */}
       <AnimatePresence>
         {showSuccessToast && (
@@ -109,9 +109,9 @@ export default function Testimonials({ limitCount }: { limitCount?: number }) {
             initial={{ opacity: 0, y: -40 }}
             animate={{ opacity: 1, y: 16 }}
             exit={{ opacity: 0, y: -40 }}
-            className="fixed top-20 left-1/2 -translate-x-1/2 z-[200] bg-[#191919] text-[#F5F2EC] font-medium px-6 py-3.5 shadow-2xl flex items-center gap-3 text-sm border border-[#D9541E]"
+            className="fixed top-20 left-1/2 -translate-x-1/2 z-[200] bg-[#191917] text-[#F2EFE6] font-medium px-6 py-3.5 shadow-2xl flex items-center gap-3 text-sm border border-[#C85A32]"
           >
-            <CheckCircle2 size={18} className="text-[#D9541E] shrink-0" />
+            <CheckCircle2 size={18} className="text-[#C85A32] shrink-0" />
             <span>Thank you! {toastMessage}</span>
           </motion.div>
         )}
@@ -124,7 +124,7 @@ export default function Testimonials({ limitCount }: { limitCount?: number }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111111]/85 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111110]/85 backdrop-blur-sm"
             onClick={() => setShowReviewForm(false)}
           >
             <motion.div
@@ -132,34 +132,34 @@ export default function Testimonials({ limitCount }: { limitCount?: number }) {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.96, opacity: 0, y: 16 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-[#191919] border border-[#292929] p-8 sm:p-10 shadow-2xl max-w-lg w-full relative text-[#F5F2EC]"
+              className="bg-[#191917] border border-[#F2EFE6]/12 p-8 sm:p-10 shadow-2xl max-w-lg w-full relative text-[#F2EFE6]"
             >
               <button
                 type="button"
                 onClick={() => setShowReviewForm(false)}
-                className="absolute top-5 right-5 text-[#A5A5A5] hover:text-[#F5F2EC] transition-colors cursor-pointer"
+                className="absolute top-5 right-5 text-[#A6A39A] hover:text-[#F2EFE6] transition-colors cursor-pointer"
                 aria-label="Close review modal"
               >
                 <X size={20} />
               </button>
 
-              <h3 className="text-2xl sm:text-3xl font-display font-medium text-[#F5F2EC] mb-2">
+              <h3 className="text-2xl sm:text-3xl font-display font-medium text-[#F2EFE6] mb-2">
                 Write a Review
               </h3>
-              <p className="text-[#A5A5A5] font-light text-sm mb-7">
+              <p className="text-[#A6A39A] font-light text-sm mb-7">
                 Share your experience with Laxmi Artworks.
               </p>
 
               <form onSubmit={handleReviewSubmit}>
                 {!user ? (
-                  <div className="text-center py-6 border-t border-[#292929]">
-                    <p className="text-[#A5A5A5] mb-6 text-sm">
+                  <div className="text-center py-6 border-t border-[#F2EFE6]/12">
+                    <p className="text-[#A6A39A] mb-6 text-sm">
                       You must be logged in to publish a verified review.
                     </p>
                     <button
                       type="button"
                       onClick={() => navigate('/login')}
-                      className="px-8 py-3.5 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] font-semibold uppercase tracking-[0.16em] text-xs transition-colors cursor-pointer"
+                      className="px-8 py-3.5 bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] font-semibold uppercase tracking-[0.16em] text-xs transition-colors cursor-pointer"
                     >
                       Login to Continue
                     </button>
@@ -167,7 +167,7 @@ export default function Testimonials({ limitCount }: { limitCount?: number }) {
                 ) : (
                   <>
                     <div className="mb-6">
-                      <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#A5A5A5] mb-3">
+                      <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#A6A39A] mb-3">
                         Rating
                       </label>
                       <div className="flex gap-2">
@@ -177,7 +177,7 @@ export default function Testimonials({ limitCount }: { limitCount?: number }) {
                             type="button"
                             onClick={() => setFormRating(star)}
                             className={`focus:outline-none transition-colors cursor-pointer ${
-                              formRating >= star ? 'text-[#D9541E]' : 'text-[#292929] hover:text-[#A5A5A5]'
+                              formRating >= star ? 'text-[#C85A32]' : 'text-[#F2EFE6]/20 hover:text-[#A6A39A]'
                             }`}
                             aria-label={`Rate ${star} stars`}
                           >
@@ -188,7 +188,7 @@ export default function Testimonials({ limitCount }: { limitCount?: number }) {
                     </div>
 
                     <div className="mb-6">
-                      <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#A5A5A5] mb-2">
+                      <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#A6A39A] mb-2">
                         Your Experience *
                       </label>
                       <textarea
@@ -197,14 +197,14 @@ export default function Testimonials({ limitCount }: { limitCount?: number }) {
                         value={formComment}
                         onChange={(e) => setFormComment(e.target.value)}
                         placeholder="Tell us what you loved..."
-                        className="w-full bg-[#111111] border border-[#292929] p-4 text-[#F5F2EC] placeholder:text-[#A5A5A5]/50 focus:outline-none focus:border-[#D9541E] transition-colors resize-none text-sm"
+                        className="w-full bg-[#111110] border border-[#F2EFE6]/12 p-4 text-[#F2EFE6] placeholder:text-[#A6A39A]/50 focus:outline-none focus:border-[#C85A32] transition-colors resize-none text-sm"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full py-4 text-[#F5F2EC] bg-[#D9541E] hover:bg-[#c04717] font-semibold uppercase tracking-[0.18em] text-xs transition-colors disabled:opacity-50 cursor-pointer"
+                      className="w-full py-4 text-[#F2EFE6] bg-[#C85A32] hover:bg-[#b24d29] font-semibold uppercase tracking-[0.18em] text-xs transition-colors disabled:opacity-50 cursor-pointer"
                     >
                       {isSubmitting ? 'Posting Review...' : 'Post Verified Review'}
                     </button>
@@ -217,24 +217,24 @@ export default function Testimonials({ limitCount }: { limitCount?: number }) {
       </AnimatePresence>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row justify-between md:items-end mb-14 gap-6 border-b border-[#111111]/15 pb-8">
+        <div className="flex flex-col md:flex-row justify-between md:items-end mb-14 gap-6 border-b border-[#111110]/15 pb-8">
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <span className="w-8 h-px bg-[#D9541E]" aria-hidden="true" />
-              <span className="text-[11px] font-semibold tracking-[0.24em] text-[#D9541E] uppercase">
+              <span className="w-8 h-px bg-[#C85A32]" aria-hidden="true" />
+              <span className="text-[11px] font-semibold tracking-[0.24em] text-[#C85A32] uppercase">
                 Collector Recognition
               </span>
             </div>
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-display font-medium text-[#111111] tracking-[-0.02em] mb-4">
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-display font-medium text-[#111110] tracking-[-0.02em] mb-4">
               Client <span className="italic">Testimonials</span>
             </h2>
-            <div className="flex items-center gap-1.5 text-[#D9541E]">
+            <div className="flex items-center gap-1.5 text-[#C85A32]">
               <Star fill="currentColor" size={16} />
               <Star fill="currentColor" size={16} />
               <Star fill="currentColor" size={16} />
               <Star fill="currentColor" size={16} />
               <Star fill="currentColor" size={16} />
-              <span className="text-[#111111]/65 text-xs sm:text-sm ml-2 font-normal">
+              <span className="text-[#111110]/65 text-xs sm:text-sm ml-2 font-normal">
                 Based on authentic collector experiences
               </span>
             </div>
@@ -243,19 +243,19 @@ export default function Testimonials({ limitCount }: { limitCount?: number }) {
           <button
             type="button"
             onClick={() => setShowReviewForm(true)}
-            className="group flex items-center gap-2 px-6 py-3.5 border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-[#F5F2EC] transition-colors text-[11px] font-semibold uppercase tracking-[0.18em] cursor-pointer self-start md:self-auto"
+            className="group flex items-center gap-2 px-6 py-3.5 border border-[#111110] text-[#111110] hover:bg-[#111110] hover:text-[#F2EFE6] transition-colors text-[11px] font-semibold uppercase tracking-[0.18em] cursor-pointer self-start md:self-auto"
           >
-            <Plus size={14} className="text-[#D9541E]" />
+            <Plus size={14} className="text-[#C85A32]" />
             <span>Write a Review</span>
           </button>
         </div>
 
         {loading ? (
-          <div className="py-12 text-center text-sm text-[#111111]/60">Loading collector notes...</div>
+          <div className="py-12 text-center text-sm text-[#111110]/60">Loading collector notes...</div>
         ) : displayReviews.length === 0 ? (
-          <div className="py-16 border border-[#111111]/15 text-center px-6">
-            <p className="font-display text-2xl text-[#111111] mb-2">Be the first collector to share a note</p>
-            <p className="text-sm text-[#111111]/65">Your thoughts help future patrons commission with confidence.</p>
+          <div className="py-16 border border-[#111110]/15 text-center px-6">
+            <p className="font-display text-2xl text-[#111110] mb-2">Be the first collector to share a note</p>
+            <p className="text-sm text-[#111110]/65">Your thoughts help future patrons commission with confidence.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
@@ -266,43 +266,43 @@ export default function Testimonials({ limitCount }: { limitCount?: number }) {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 'some' }}
                 transition={{ delay: i * 0.06, duration: 0.45 }}
-                className="bg-[#FAF7F0] border border-[#111111]/12 p-8 sm:p-9 relative flex flex-col justify-between"
+                className="bg-[#FAF7F0] border border-[#111110]/12 p-8 sm:p-9 relative flex flex-col justify-between"
               >
                 <Quote
                   size={34}
                   fill="currentColor"
                   strokeWidth={0}
-                  className="absolute top-7 right-7 text-[#D9541E]/12 pointer-events-none"
+                  className="absolute top-7 right-7 text-[#C85A32]/12 pointer-events-none"
                 />
 
                 <div>
-                  <div className="flex gap-1 mb-6 text-[#D9541E]">
+                  <div className="flex gap-1 mb-6 text-[#C85A32]">
                     {[...Array(Math.max(0, Math.min(5, Number(test.rating) || 0)))].map((_, idx) => (
                       <Star key={idx} size={13} fill="currentColor" />
                     ))}
                     {[...Array(Math.max(0, 5 - Math.max(0, Math.min(5, Number(test.rating) || 0))))].map((_, idx) => (
-                      <Star key={`empty-${idx}`} size={13} className="text-[#111111]/15" fill="currentColor" />
+                      <Star key={`empty-${idx}`} size={13} className="text-[#111110]/15" fill="currentColor" />
                     ))}
                   </div>
 
-                  <p className="text-[#111111]/85 font-normal leading-relaxed italic mb-6 text-[15px]">
+                  <p className="text-[#111110]/85 font-normal leading-relaxed italic mb-6 text-[15px]">
                     &ldquo;{test.comment}&rdquo;
                   </p>
 
                   {test.adminReply && (
-                    <div className="bg-[#F3EEE3] border-l-2 border-[#D9541E] pl-4 pr-3 py-3 mb-6">
-                      <p className="text-[#D9541E] font-semibold text-[10px] uppercase tracking-[0.18em] mb-1">
+                    <div className="bg-[#E9E3D5] border-l-2 border-[#C85A32] pl-4 pr-3 py-3 mb-6">
+                      <p className="text-[#C85A32] font-semibold text-[10px] uppercase tracking-[0.18em] mb-1">
                         Reply from Laxmi Artworks
                       </p>
-                      <p className="text-[#111111]/75 text-xs leading-relaxed">
+                      <p className="text-[#111110]/75 text-xs leading-relaxed">
                         &ldquo;{test.adminReply}&rdquo;
                       </p>
                     </div>
                   )}
                 </div>
 
-                <div className="flex items-center gap-4 pt-6 border-t border-[#111111]/12">
-                  <div className="w-10 h-10 bg-[#191919] flex items-center justify-center text-[#F3EEE3] font-display text-base rounded-full overflow-hidden shrink-0">
+                <div className="flex items-center gap-4 pt-6 border-t border-[#111110]/12">
+                  <div className="w-10 h-10 bg-[#191917] flex items-center justify-center text-[#E9E3D5] font-display text-base rounded-full overflow-hidden shrink-0">
                     {test.userImage ? (
                       <img
                         src={test.userImage}
@@ -315,8 +315,8 @@ export default function Testimonials({ limitCount }: { limitCount?: number }) {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-semibold text-[#111111] text-sm truncate">{test.userName}</h3>
-                    <p className="text-[10px] text-[#111111]/55 uppercase tracking-[0.16em] font-medium mt-0.5">
+                    <h3 className="font-semibold text-[#111110] text-sm truncate">{test.userName}</h3>
+                    <p className="text-[10px] text-[#111110]/55 uppercase tracking-[0.16em] font-medium mt-0.5">
                       Verified Client
                     </p>
                   </div>

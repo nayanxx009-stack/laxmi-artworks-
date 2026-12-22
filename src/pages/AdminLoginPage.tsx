@@ -61,10 +61,10 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#111111] text-[#F5F2EC] flex items-center justify-center p-4 relative">
+    <div className="min-h-screen bg-[#111110] text-[#F2EFE6] flex items-center justify-center p-4 relative">
       <Link
         to="/"
-        className="absolute top-6 left-6 text-[#A5A5A5] hover:text-[#F5F2EC] transition-colors flex items-center gap-2 text-xs uppercase tracking-[0.16em]"
+        className="absolute top-6 left-6 text-[#A6A39A] hover:text-[#F2EFE6] transition-colors flex items-center gap-2 text-xs uppercase tracking-[0.16em]"
       >
         <ArrowRight className="rotate-180" size={14} /> Back to Studio
       </Link>
@@ -73,16 +73,16 @@ export default function AdminLoginPage() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="w-full max-w-md bg-[#191919] border border-[#292929] p-8 sm:p-10 shadow-2xl"
+        className="w-full max-w-md bg-[#191917] border border-[#F2EFE6]/12 p-8 sm:p-10 shadow-2xl"
       >
         <div className="text-center mb-8">
-          <div className="w-12 h-12 bg-[#111111] border border-[#292929] text-[#D9541E] flex items-center justify-center mx-auto mb-4">
+          <div className="w-12 h-12 bg-[#111110] border border-[#F2EFE6]/12 text-[#C85A32] flex items-center justify-center mx-auto mb-4">
             <ShieldCheck size={22} strokeWidth={1.6} />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-display font-medium text-[#F5F2EC]">
-            Admin <span className="italic text-[#F3EEE3]">Portal</span>
+          <h1 className="text-2xl sm:text-3xl font-display font-medium text-[#F2EFE6]">
+            Admin <span className="italic text-[#E9E3D5]">Portal</span>
           </h1>
-          <p className="text-xs text-[#A5A5A5] uppercase tracking-[0.18em] mt-2">
+          <p className="text-xs text-[#A6A39A] uppercase tracking-[0.18em] mt-2">
             Laxmi Artworks Studio
           </p>
         </div>
@@ -90,12 +90,12 @@ export default function AdminLoginPage() {
         {!authLoading && user && role !== 'admin' ? (
           <div className="space-y-5 text-center">
             <div className="p-4 bg-red-500/10 border border-red-500/30 text-xs text-red-300 leading-relaxed">
-              Signed in as <strong className="text-[#F5F2EC]">{user.email}</strong>, which does not have administrator access.
+              Signed in as <strong className="text-[#F2EFE6]">{user.email}</strong>, which does not have administrator access.
             </div>
             <button
               type="button"
               onClick={() => logout()}
-              className="w-full py-3.5 border border-[#292929] hover:border-[#D9541E] text-[#F3EEE3] text-xs font-semibold uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full py-3.5 border border-[#F2EFE6]/12 hover:border-[#C85A32] text-[#E9E3D5] text-xs font-semibold uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <LogOut size={14} />
               <span>Sign Out &amp; Switch Account</span>
@@ -111,31 +111,31 @@ export default function AdminLoginPage() {
               )}
 
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A5A5A5]" size={16} />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A6A39A]" size={16} />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Admin email"
-                  className="w-full bg-[#111111] border border-[#292929] focus:border-[#D9541E] text-[#F5F2EC] pl-11 pr-4 py-3.5 outline-none transition-colors placeholder:text-[#A5A5A5]/50 text-sm"
+                  className="w-full min-h-[48px] bg-[#111110] border border-[#F2EFE6]/12 focus:border-[#C85A32] text-[#F2EFE6] pl-11 pr-4 py-3 outline-none transition-colors placeholder:text-[#A6A39A]/50 text-base sm:text-sm"
                 />
               </div>
 
               <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A5A5A5]" size={16} />
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A6A39A]" size={16} />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password"
-                  className="w-full bg-[#111111] border border-[#292929] focus:border-[#D9541E] text-[#F5F2EC] pl-11 pr-11 py-3.5 outline-none transition-colors placeholder:text-[#A5A5A5]/50 text-sm"
+                  className="w-full min-h-[48px] bg-[#111110] border border-[#F2EFE6]/12 focus:border-[#C85A32] text-[#F2EFE6] pl-11 pr-12 py-3 outline-none transition-colors placeholder:text-[#A6A39A]/50 text-base sm:text-sm"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#A5A5A5] hover:text-[#F5F2EC] cursor-pointer"
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#A6A39A] hover:text-[#F2EFE6] cursor-pointer"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -145,23 +145,23 @@ export default function AdminLoginPage() {
               <button
                 type="submit"
                 disabled={submitting || authLoading}
-                className="w-full py-3.5 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-xs font-semibold uppercase tracking-[0.18em] transition-colors disabled:opacity-50 cursor-pointer"
+                className="w-full min-h-[48px] py-3.5 bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] text-xs font-semibold uppercase tracking-[0.18em] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {submitting ? 'Verifying...' : 'Sign In to Dashboard'}
               </button>
             </form>
 
             <div className="flex items-center gap-4 my-6">
-              <div className="h-px bg-[#292929] flex-1" />
-              <span className="text-[#A5A5A5] text-xs uppercase tracking-[0.14em]">or</span>
-              <div className="h-px bg-[#292929] flex-1" />
+              <div className="h-px bg-[#F2EFE6]/12 flex-1" />
+              <span className="text-[#A6A39A] text-xs uppercase tracking-[0.14em]">or</span>
+              <div className="h-px bg-[#F2EFE6]/12 flex-1" />
             </div>
 
             <button
               type="button"
               onClick={handleGoogleLogin}
               disabled={submitting || authLoading}
-              className="w-full bg-[#F3EEE3] hover:bg-[#F5F2EC] text-[#111111] font-semibold text-xs uppercase tracking-[0.12em] py-3.5 transition-colors flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer"
+              className="w-full bg-[#E9E3D5] hover:bg-[#F2EFE6] text-[#111110] font-semibold text-xs uppercase tracking-[0.12em] py-3.5 transition-colors flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer"
             >
               <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />

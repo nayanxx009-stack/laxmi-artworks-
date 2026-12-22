@@ -82,16 +82,16 @@ export default function AdminBackup() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="p-6 sm:p-10 text-[#F5F2EC] space-y-8 max-w-2xl mx-auto"
+      className="p-6 sm:p-10 text-[#F2EFE6] space-y-8 max-w-2xl mx-auto"
     >
       <div className="text-center mb-8">
-        <div className="w-14 h-14 bg-[#111111] border border-[#292929] flex items-center justify-center mx-auto mb-4 text-[#D9541E]">
+        <div className="w-14 h-14 bg-[#111110] border border-[#F2EFE6]/12 flex items-center justify-center mx-auto mb-4 text-[#C85A32]">
           <Database size={26} strokeWidth={1.5} />
         </div>
-        <h2 className="text-3xl font-display font-medium text-[#F5F2EC] mb-2">
-          System <span className="italic text-[#F3EEE3]">Backup</span>
+        <h2 className="text-3xl font-display font-medium text-[#F2EFE6] mb-2">
+          System <span className="italic text-[#E9E3D5]">Backup</span>
         </h2>
-        <p className="text-[#A5A5A5] text-sm font-light">
+        <p className="text-[#A6A39A] text-sm font-light">
           Download a full JSON snapshot of your database or restore from a previous backup.
         </p>
       </div>
@@ -101,45 +101,45 @@ export default function AdminBackup() {
           type="button"
           onClick={handleBackup}
           disabled={isProcessing}
-          className="bg-[#111111] border border-[#292929] hover:border-[#D9541E] p-8 flex flex-col items-center justify-center gap-4 transition-colors group disabled:opacity-50 cursor-pointer"
+          className="bg-[#111110] border border-[#F2EFE6]/12 hover:border-[#C85A32] p-8 flex flex-col items-center justify-center gap-4 transition-colors group disabled:opacity-50 cursor-pointer"
         >
-          <div className="w-12 h-12 bg-[#191919] border border-[#292929] flex items-center justify-center text-[#D9541E] group-hover:bg-[#D9541E] group-hover:text-[#F5F2EC] transition-colors">
+          <div className="w-12 h-12 bg-[#191917] border border-[#F2EFE6]/12 flex items-center justify-center text-[#C85A32] group-hover:bg-[#C85A32] group-hover:text-[#F2EFE6] transition-colors">
             <Download size={20} strokeWidth={1.6} />
           </div>
           <div className="text-center">
-            <h3 className="font-semibold uppercase tracking-[0.16em] text-xs text-[#F5F2EC] mb-1">
+            <h3 className="font-semibold uppercase tracking-[0.16em] text-xs text-[#F2EFE6] mb-1">
               Download Backup
             </h3>
-            <p className="text-xs text-[#A5A5A5] font-light">Save data as JSON</p>
+            <p className="text-xs text-[#A6A39A] font-light">Save data as JSON</p>
           </div>
         </button>
 
         <label
-          className={`bg-[#111111] border border-[#292929] hover:border-[#F3EEE3]/50 p-8 flex flex-col items-center justify-center gap-4 transition-colors group ${
+          className={`bg-[#111110] border border-[#F2EFE6]/12 hover:border-[#E9E3D5]/50 p-8 flex flex-col items-center justify-center gap-4 transition-colors group ${
             isProcessing ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
           }`}
         >
-          <div className="w-12 h-12 bg-[#191919] border border-[#292929] flex items-center justify-center text-[#F3EEE3] group-hover:bg-[#F3EEE3] group-hover:text-[#111111] transition-colors">
+          <div className="w-12 h-12 bg-[#191917] border border-[#F2EFE6]/12 flex items-center justify-center text-[#E9E3D5] group-hover:bg-[#E9E3D5] group-hover:text-[#111110] transition-colors">
             <Upload size={20} strokeWidth={1.6} />
           </div>
           <div className="text-center">
-            <h3 className="font-semibold uppercase tracking-[0.16em] text-xs text-[#F5F2EC] mb-1">
+            <h3 className="font-semibold uppercase tracking-[0.16em] text-xs text-[#F2EFE6] mb-1">
               Restore Backup
             </h3>
-            <p className="text-xs text-[#A5A5A5] font-light">Upload JSON file</p>
+            <p className="text-xs text-[#A6A39A] font-light">Upload JSON file</p>
           </div>
           <input type="file" accept=".json" onChange={handleRestore} disabled={isProcessing} className="hidden" />
         </label>
       </div>
 
       {status && (
-        <div className="bg-[#111111] p-4 border border-[#292929] text-center flex items-center justify-center gap-3">
+        <div className="bg-[#111110] p-4 border border-[#F2EFE6]/12 text-center flex items-center justify-center gap-3">
           {status.includes('success') ? (
             <CheckCircle2 className="text-emerald-400" size={18} />
           ) : (
-            <div className="w-4 h-4 border-2 border-[#292929] border-t-[#D9541E] rounded-full animate-spin" />
+            <div className="w-4 h-4 border-2 border-[#F2EFE6]/12 border-t-[#C85A32] rounded-full animate-spin" />
           )}
-          <span className="text-xs text-[#F3EEE3] font-medium">{status}</span>
+          <span className="text-xs text-[#E9E3D5] font-medium">{status}</span>
         </div>
       )}
     </motion.div>

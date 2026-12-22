@@ -33,15 +33,15 @@ export default function ProcessPage() {
         subtitle="A calm, transparent four-step collaboration designed to bring your reference or concept to life with precision."
       />
       <Process hideHeader />
-      <section className="py-20 sm:py-24 bg-[#191919] border-b border-[#292929]">
+      <section className="py-20 sm:py-24 bg-[#191917] border-b border-[#F2EFE6]/12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
           {POLICIES.map((p) => (
-            <div key={p.title} className="bg-[#111111] border border-[#292929] p-8">
-              <div className="w-10 h-10 border border-[#292929] bg-[#191919] flex items-center justify-center text-[#D9541E] mb-6">
+            <div key={p.title} className="bg-[#111110] border border-[#F2EFE6]/12 p-8">
+              <div className="w-10 h-10 border border-[#F2EFE6]/12 bg-[#191917] flex items-center justify-center text-[#C85A32] mb-6">
                 <p.icon size={18} strokeWidth={1.5} />
               </div>
-              <h3 className="font-display text-2xl text-[#F5F2EC] mb-3">{p.title}</h3>
-              <p className="text-sm text-[#A5A5A5] font-light leading-relaxed">{p.body}</p>
+              <h3 className="font-display text-2xl text-[#F2EFE6] mb-3">{p.title}</h3>
+              <p className="text-sm text-[#A6A39A] font-light leading-relaxed">{p.body}</p>
             </div>
           ))}
         </div>

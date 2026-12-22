@@ -92,27 +92,27 @@ export default function NotificationPreferencesModal({ isOpen, onClose }: Notifi
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#111111]/88 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#111110]/88 backdrop-blur-sm flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.96 }}
-        className="bg-[#191919] border border-[#292929] max-w-md w-full overflow-hidden shadow-2xl"
+        className="bg-[#191917] border border-[#F2EFE6]/12 max-w-md w-full overflow-hidden shadow-2xl"
       >
-        <div className="p-6 border-b border-[#292929] flex items-center justify-between">
+        <div className="p-6 border-b border-[#F2EFE6]/12 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-[#111111] border border-[#292929] flex items-center justify-center text-[#D9541E]">
+            <div className="w-9 h-9 bg-[#111110] border border-[#F2EFE6]/12 flex items-center justify-center text-[#C85A32]">
               <Sliders size={17} />
             </div>
             <div>
-              <h3 className="font-display font-medium text-lg text-[#F5F2EC]">Notification Preferences</h3>
-              <p className="text-xs text-[#A5A5A5]">Manage what notifications you receive</p>
+              <h3 className="font-display font-medium text-lg text-[#F2EFE6]">Notification Preferences</h3>
+              <p className="text-xs text-[#A6A39A]">Manage what notifications you receive</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-[#A5A5A5] hover:text-[#F5F2EC] transition-colors cursor-pointer"
+            className="p-1.5 text-[#A6A39A] hover:text-[#F2EFE6] transition-colors cursor-pointer"
             aria-label="Close preferences modal"
           >
             <X size={18} />
@@ -121,14 +121,14 @@ export default function NotificationPreferencesModal({ isOpen, onClose }: Notifi
 
         <div className="p-6 space-y-3">
           {/* Order Updates */}
-          <label className="flex items-start justify-between p-3.5 bg-[#111111] border border-[#292929] cursor-pointer hover:border-[#D9541E]/50 transition-colors gap-3">
+          <label className="flex items-start justify-between p-3.5 bg-[#111110] border border-[#F2EFE6]/12 cursor-pointer hover:border-[#C85A32]/50 transition-colors gap-3">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-[#191919] border border-[#292929] text-[#D9541E] shrink-0 mt-0.5">
+              <div className="p-2 bg-[#191917] border border-[#F2EFE6]/12 text-[#C85A32] shrink-0 mt-0.5">
                 <ShoppingBag size={15} />
               </div>
               <div>
-                <div className="text-xs font-semibold text-[#F5F2EC]">Order &amp; Artwork Tracking</div>
-                <div className="text-[11px] text-[#A5A5A5] mt-0.5 leading-relaxed">
+                <div className="text-xs font-semibold text-[#F2EFE6]">Order &amp; Artwork Tracking</div>
+                <div className="text-[11px] text-[#A6A39A] mt-0.5 leading-relaxed">
                   Updates about commission sketches, packaging, shipping, and courier delivery.
                 </div>
               </div>
@@ -137,19 +137,19 @@ export default function NotificationPreferencesModal({ isOpen, onClose }: Notifi
               type="checkbox"
               checked={preferences.orders}
               onChange={(e) => setPreferences((prev) => ({ ...prev, orders: e.target.checked }))}
-              className="accent-[#D9541E] mt-1 cursor-pointer shrink-0"
+              className="accent-[#C85A32] mt-1 cursor-pointer shrink-0"
             />
           </label>
 
           {/* Payment Updates */}
-          <label className="flex items-start justify-between p-3.5 bg-[#111111] border border-[#292929] cursor-pointer hover:border-[#D9541E]/50 transition-colors gap-3">
+          <label className="flex items-start justify-between p-3.5 bg-[#111110] border border-[#F2EFE6]/12 cursor-pointer hover:border-[#C85A32]/50 transition-colors gap-3">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-[#191919] border border-[#292929] text-[#F3EEE3] shrink-0 mt-0.5">
+              <div className="p-2 bg-[#191917] border border-[#F2EFE6]/12 text-[#E9E3D5] shrink-0 mt-0.5">
                 <CreditCard size={15} />
               </div>
               <div>
-                <div className="text-xs font-semibold text-[#F5F2EC]">Payment &amp; Receipt Confirmations</div>
-                <div className="text-[11px] text-[#A5A5A5] mt-0.5 leading-relaxed">
+                <div className="text-xs font-semibold text-[#F2EFE6]">Payment &amp; Receipt Confirmations</div>
+                <div className="text-[11px] text-[#A6A39A] mt-0.5 leading-relaxed">
                   Instant alerts for payment verifications, receipts, and refund statuses.
                 </div>
               </div>
@@ -158,19 +158,19 @@ export default function NotificationPreferencesModal({ isOpen, onClose }: Notifi
               type="checkbox"
               checked={preferences.payments}
               onChange={(e) => setPreferences((prev) => ({ ...prev, payments: e.target.checked }))}
-              className="accent-[#D9541E] mt-1 cursor-pointer shrink-0"
+              className="accent-[#C85A32] mt-1 cursor-pointer shrink-0"
             />
           </label>
 
           {/* Promotional Offers */}
-          <label className="flex items-start justify-between p-3.5 bg-[#111111] border border-[#292929] cursor-pointer hover:border-[#D9541E]/50 transition-colors gap-3">
+          <label className="flex items-start justify-between p-3.5 bg-[#111110] border border-[#F2EFE6]/12 cursor-pointer hover:border-[#C85A32]/50 transition-colors gap-3">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-[#191919] border border-[#292929] text-[#F3EEE3] shrink-0 mt-0.5">
+              <div className="p-2 bg-[#191917] border border-[#F2EFE6]/12 text-[#E9E3D5] shrink-0 mt-0.5">
                 <Tag size={15} />
               </div>
               <div>
-                <div className="text-xs font-semibold text-[#F5F2EC]">Promotions &amp; Exclusive Drops</div>
-                <div className="text-[11px] text-[#A5A5A5] mt-0.5 leading-relaxed">
+                <div className="text-xs font-semibold text-[#F2EFE6]">Promotions &amp; Exclusive Drops</div>
+                <div className="text-[11px] text-[#A6A39A] mt-0.5 leading-relaxed">
                   Handcrafted gallery highlights, seasonal discount codes, and art exhibitions.
                 </div>
               </div>
@@ -179,19 +179,19 @@ export default function NotificationPreferencesModal({ isOpen, onClose }: Notifi
               type="checkbox"
               checked={preferences.promotions}
               onChange={(e) => setPreferences((prev) => ({ ...prev, promotions: e.target.checked }))}
-              className="accent-[#D9541E] mt-1 cursor-pointer shrink-0"
+              className="accent-[#C85A32] mt-1 cursor-pointer shrink-0"
             />
           </label>
 
           {/* General Platform Announcements */}
-          <label className="flex items-start justify-between p-3.5 bg-[#111111] border border-[#292929] cursor-pointer hover:border-[#D9541E]/50 transition-colors gap-3">
+          <label className="flex items-start justify-between p-3.5 bg-[#111110] border border-[#F2EFE6]/12 cursor-pointer hover:border-[#C85A32]/50 transition-colors gap-3">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-[#191919] border border-[#292929] text-[#F3EEE3] shrink-0 mt-0.5">
+              <div className="p-2 bg-[#191917] border border-[#F2EFE6]/12 text-[#E9E3D5] shrink-0 mt-0.5">
                 <Info size={15} />
               </div>
               <div>
-                <div className="text-xs font-semibold text-[#F5F2EC]">General Announcements</div>
-                <div className="text-[11px] text-[#A5A5A5] mt-0.5 leading-relaxed">
+                <div className="text-xs font-semibold text-[#F2EFE6]">General Announcements</div>
+                <div className="text-[11px] text-[#A6A39A] mt-0.5 leading-relaxed">
                   System improvements, holiday schedules, and service advisories.
                 </div>
               </div>
@@ -200,20 +200,20 @@ export default function NotificationPreferencesModal({ isOpen, onClose }: Notifi
               type="checkbox"
               checked={preferences.general}
               onChange={(e) => setPreferences((prev) => ({ ...prev, general: e.target.checked }))}
-              className="accent-[#D9541E] mt-1 cursor-pointer shrink-0"
+              className="accent-[#C85A32] mt-1 cursor-pointer shrink-0"
             />
           </label>
         </div>
 
-        <div className="p-5 border-t border-[#292929] bg-[#111111] flex items-center justify-between gap-3">
-          <span className="text-[11px] text-[#A5A5A5] flex items-center gap-1.5">
-            <Shield size={12} className="text-[#D9541E]" /> Privacy protected
+        <div className="p-5 border-t border-[#F2EFE6]/12 bg-[#111110] flex items-center justify-between gap-3">
+          <span className="text-[11px] text-[#A6A39A] flex items-center gap-1.5">
+            <Shield size={12} className="text-[#C85A32]" /> Privacy protected
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-[#A5A5A5] hover:text-[#F5F2EC] transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-[#A6A39A] hover:text-[#F2EFE6] transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -221,7 +221,7 @@ export default function NotificationPreferencesModal({ isOpen, onClose }: Notifi
               type="button"
               disabled={loading}
               onClick={handleSave}
-              className="px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {savedSuccess ? (
                 <>

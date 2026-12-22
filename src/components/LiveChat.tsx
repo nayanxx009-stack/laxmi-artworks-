@@ -260,7 +260,7 @@ export default function LiveChat() {
     <>
       {/* Backdrop locks focus and closes chat on click outside */}
       <div
-        className="fixed inset-0 z-[99] bg-[#111111]/60 backdrop-blur-[2px]"
+        className="fixed inset-0 z-[99] bg-[#111110]/60 backdrop-blur-[2px]"
         onClick={() => setIsOpen(false)}
         aria-hidden="true"
       />
@@ -268,11 +268,11 @@ export default function LiveChat() {
         role="dialog"
         aria-modal="true"
         aria-label="Live Support Chat"
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[100] w-[calc(100vw-2rem)] sm:w-[360px] h-[520px] max-h-[82vh] bg-[#191919] border border-[#292929] shadow-2xl flex flex-col overflow-hidden"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[100] w-[calc(100vw-2rem)] sm:w-[360px] h-[520px] max-h-[82vh] bg-[#191917] border border-[#F2EFE6]/12 shadow-2xl flex flex-col overflow-hidden"
       >
-        <div className="bg-[#111111] border-b border-[#292929] text-[#F5F2EC] p-4 flex justify-between items-center shrink-0">
+        <div className="bg-[#111110] border-b border-[#F2EFE6]/12 text-[#F2EFE6] p-4 flex justify-between items-center shrink-0">
           <h3 className="font-display text-sm tracking-[0.06em] flex items-center gap-2">
-            <MessageSquare size={15} className="text-[#D9541E]" /> Studio Live Support
+            <MessageSquare size={15} className="text-[#C85A32]" /> Studio Live Support
           </h3>
           <div className="flex items-center gap-2">
             {notificationStatus !== 'granted' && notificationStatus !== 'unsupported' && (
@@ -280,7 +280,7 @@ export default function LiveChat() {
                 type="button"
                 onClick={handleRequestNotifications}
                 title="Enable Notifications"
-                className="hover:text-[#D9541E] p-1 text-[#A5A5A5] transition-colors cursor-pointer"
+                className="hover:text-[#C85A32] p-1 text-[#A6A39A] transition-colors cursor-pointer"
                 aria-label="Enable notifications"
               >
                 <Bell size={15} />
@@ -289,7 +289,7 @@ export default function LiveChat() {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="hover:text-[#D9541E] p-1 text-[#A5A5A5] transition-colors cursor-pointer"
+              className="hover:text-[#C85A32] p-1 text-[#A6A39A] transition-colors cursor-pointer"
               aria-label="Close live chat"
             >
               <X size={16} />
@@ -298,15 +298,15 @@ export default function LiveChat() {
         </div>
 
         {chatNotice && (
-          <div className="px-4 py-2 bg-[#111111] border-b border-[#292929] text-[11px] text-[#F3EEE3] flex items-center gap-2 shrink-0">
-            <AlertCircle size={13} className="text-[#D9541E] shrink-0" />
+          <div className="px-4 py-2 bg-[#111110] border-b border-[#F2EFE6]/12 text-[11px] text-[#E9E3D5] flex items-center gap-2 shrink-0">
+            <AlertCircle size={13} className="text-[#C85A32] shrink-0" />
             <span>{chatNotice}</span>
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4 bg-[#111111]">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4 bg-[#111110]">
           <div className="flex flex-col items-start">
-            <div className="bg-[#191919] border border-[#292929] p-3 text-sm text-[#F5F2EC] max-w-[85%]">
+            <div className="bg-[#191917] border border-[#F2EFE6]/12 p-3 text-sm text-[#F2EFE6] max-w-[85%]">
               Hello! How can we help you with your artwork or commission today?
             </div>
           </div>
@@ -318,8 +318,8 @@ export default function LiveChat() {
               <div
                 className={`p-3 text-sm max-w-[85%] ${
                   msg.sender === 'user'
-                    ? 'bg-[#D9541E] text-[#F5F2EC]'
-                    : 'bg-[#191919] border border-[#292929] text-[#F5F2EC]'
+                    ? 'bg-[#C85A32] text-[#F2EFE6]'
+                    : 'bg-[#191917] border border-[#F2EFE6]/12 text-[#F2EFE6]'
                 }`}
               >
                 {msg.text.startsWith('[INVOICE:') ? (
@@ -334,8 +334,8 @@ export default function LiveChat() {
                       }
                       className={`flex items-center justify-center gap-2 py-2 px-4 text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                         msg.sender === 'user'
-                          ? 'bg-[#111111]/25 hover:bg-[#111111]/40 text-[#F5F2EC]'
-                          : 'bg-[#D9541E] text-[#F5F2EC] hover:bg-[#c04717]'
+                          ? 'bg-[#111110]/25 hover:bg-[#111110]/40 text-[#F2EFE6]'
+                          : 'bg-[#C85A32] text-[#F2EFE6] hover:bg-[#b24d29]'
                       }`}
                     >
                       <Download size={14} /> Download Invoice
@@ -345,7 +345,7 @@ export default function LiveChat() {
                   msg.text
                 )}
               </div>
-              <span className="text-[10px] text-[#A5A5A5]/70 mt-1 tabular-nums">
+              <span className="text-[10px] text-[#A6A39A]/70 mt-1 tabular-nums">
                 {new Date(msg.timestamp).toLocaleTimeString([], {
                   hour: '2-digit',
                   minute: '2-digit',
@@ -355,7 +355,7 @@ export default function LiveChat() {
           ))}
           {adminTyping && (
             <div className="flex flex-col items-start">
-              <div className="p-3 text-sm bg-[#191919] border border-[#292929] text-[#A5A5A5] flex gap-1">
+              <div className="p-3 text-sm bg-[#191917] border border-[#F2EFE6]/12 text-[#A6A39A] flex gap-1">
                 <span className="animate-bounce">.</span>
                 <span className="animate-bounce" style={{ animationDelay: '0.2s' }}>
                   .
@@ -369,7 +369,7 @@ export default function LiveChat() {
           <div ref={messagesEndRef} />
         </div>
 
-        <form onSubmit={handleSend} className="p-3 border-t border-[#292929] bg-[#191919] flex gap-2 shrink-0">
+        <form onSubmit={handleSend} className="p-3 border-t border-[#F2EFE6]/12 bg-[#191917] flex gap-2 shrink-0">
           <input
             type="text"
             value={newMessage}
@@ -382,11 +382,11 @@ export default function LiveChat() {
               }
             }}
             placeholder="Type your message..."
-            className="flex-1 bg-[#111111] border border-[#292929] px-4 py-2 text-[#F5F2EC] placeholder:text-[#A5A5A5]/50 text-sm focus:outline-none focus:border-[#D9541E]"
+            className="flex-1 bg-[#111110] border border-[#F2EFE6]/12 px-4 py-2 text-[#F2EFE6] placeholder:text-[#A6A39A]/50 text-sm focus:outline-none focus:border-[#C85A32]"
           />
           <button
             type="submit"
-            className="bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] p-2 w-10 h-10 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] p-2 w-10 h-10 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             aria-label="Send message"
           >
             <Send size={15} />

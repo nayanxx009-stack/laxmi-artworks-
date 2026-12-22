@@ -195,54 +195,54 @@ export default function AdminChat() {
 
   return (
     <>
-    <div className="h-full min-h-[85vh] w-full flex flex-col md:flex-row gap-6 text-[#F5F2EC]">
-      <div className={`w-full md:w-1/3 bg-[#191919] border border-[#292929] rounded-2xl flex flex-col overflow-hidden ${activeChat ? 'hidden md:flex' : 'flex'}`}>
-        <div className="p-4 md:p-6 border-b border-[#292929] bg-[#111111]/20 flex items-center justify-between">
-          <h2 className="font-bold uppercase tracking-widest text-sm flex items-center gap-2 text-[#D9541E]"><MessageSquare size={16}/> Customer Chats</h2>
-          <button onClick={() => setShowBroadcastModal(true)} className="p-2 bg-[#D9541E]/10 text-[#D9541E] hover:bg-[#D9541E] hover:text-[#111111] rounded-full transition-colors group relative" title="Broadcast Message">
+    <div className="h-full min-h-[85vh] w-full flex flex-col md:flex-row gap-6 text-[#F2EFE6]">
+      <div className={`w-full md:w-1/3 bg-[#191917] border border-[#F2EFE6]/12 rounded-2xl flex flex-col overflow-hidden ${activeChat ? 'hidden md:flex' : 'flex'}`}>
+        <div className="p-4 md:p-6 border-b border-[#F2EFE6]/12 bg-[#111110]/20 flex items-center justify-between">
+          <h2 className="font-bold uppercase tracking-widest text-sm flex items-center gap-2 text-[#C85A32]"><MessageSquare size={16}/> Customer Chats</h2>
+          <button onClick={() => setShowBroadcastModal(true)} className="p-2 bg-[#C85A32]/10 text-[#C85A32] hover:bg-[#C85A32] hover:text-[#111110] rounded-full transition-colors group relative" title="Broadcast Message">
             <Megaphone size={16} />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto">
-          {chats.length === 0 && <div className="p-6 text-center text-[#A5A5A5] text-sm">No active chats.</div>}
+          {chats.length === 0 && <div className="p-6 text-center text-[#A6A39A] text-sm">No active chats.</div>}
           {chats.map(chat => (
             <button 
               key={chat.id}
               onClick={() => setActiveChat(chat)}
-              className={`w-full text-left p-4 border-b border-[#292929] hover:bg-[#F3EEE3]/5 transition-colors ${activeChat?.id === chat.id ? 'bg-[#D9541E]/10 border-l-2 border-[#D9541E]' : ''}`}
+              className={`w-full text-left p-4 border-b border-[#F2EFE6]/12 hover:bg-[#E9E3D5]/5 transition-colors ${activeChat?.id === chat.id ? 'bg-[#C85A32]/10 border-l-2 border-[#C85A32]' : ''}`}
             >
               <div className="flex justify-between items-center mb-1">
-                <span className="font-bold text-sm truncate text-[#F5F2EC]">{chat.userName || 'Guest'}</span>
-                {chat.unreadAdmin > 0 && <span className="bg-[#D9541E] text-[#F5F2EC] text-[10px] font-bold px-2 py-0.5 rounded-full">{chat.unreadAdmin} new</span>}
+                <span className="font-bold text-sm truncate text-[#F2EFE6]">{chat.userName || 'Guest'}</span>
+                {chat.unreadAdmin > 0 && <span className="bg-[#C85A32] text-[#F2EFE6] text-[10px] font-bold px-2 py-0.5 rounded-full">{chat.unreadAdmin} new</span>}
               </div>
-              <p className="text-xs text-[#A5A5A5] truncate">{chat.lastMessage || 'No messages'}</p>
-              <p className="text-[10px] text-[#A5A5A5]/70 mt-1">{new Date(chat.lastMessageAt).toLocaleString()}</p>
+              <p className="text-xs text-[#A6A39A] truncate">{chat.lastMessage || 'No messages'}</p>
+              <p className="text-[10px] text-[#A6A39A]/70 mt-1">{new Date(chat.lastMessageAt).toLocaleString()}</p>
             </button>
           ))}
         </div>
       </div>
 
-      <div className={`w-full md:flex-1 bg-[#191919] border border-[#292929] rounded-2xl flex flex-col overflow-hidden relative ${!activeChat ? 'hidden md:flex' : 'flex'}`}>
+      <div className={`w-full md:flex-1 bg-[#191917] border border-[#F2EFE6]/12 rounded-2xl flex flex-col overflow-hidden relative ${!activeChat ? 'hidden md:flex' : 'flex'}`}>
         {!activeChat ? (
-          <div className="flex-1 flex items-center justify-center text-[#A5A5A5]">
+          <div className="flex-1 flex items-center justify-center text-[#A6A39A]">
             Select a chat to start messaging
           </div>
         ) : (
           <>
-            <div className="p-4 border-b border-[#292929] bg-[#111111]/20 flex items-center gap-3">
-              <button className="md:hidden p-2 bg-[#F3EEE3]/5 rounded-full hover:bg-[#F3EEE3]/10" onClick={() => setActiveChat(null)}>
+            <div className="p-4 border-b border-[#F2EFE6]/12 bg-[#111110]/20 flex items-center gap-3">
+              <button className="md:hidden p-2 bg-[#E9E3D5]/5 rounded-full hover:bg-[#E9E3D5]/10" onClick={() => setActiveChat(null)}>
                 <ArrowLeft size={16} />
               </button>
               <div>
-                <h3 className="font-bold text-[#D9541E]">{activeChat.userName || 'Guest'}</h3>
-                <p className="text-xs text-[#A5A5A5]">{activeChat.userEmail || 'No email provided'}</p>
+                <h3 className="font-bold text-[#C85A32]">{activeChat.userName || 'Guest'}</h3>
+                <p className="text-xs text-[#A6A39A]">{activeChat.userEmail || 'No email provided'}</p>
               </div>
             </div>
             
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#111111]/50">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#111110]/50">
               {messages.map(msg => (
                 <div key={msg.id} className={`flex flex-col ${msg.sender === 'admin' ? 'items-end' : 'items-start'}`}>
-                  <div className={`p-3 rounded-2xl text-sm max-w-[85%] md:max-w-[70%] shadow-lg ${msg.sender === 'admin' ? 'bg-[#D9541E] text-[#F5F2EC] rounded-br-sm' : 'bg-[#111111] text-[#F5F2EC] border border-[#292929] rounded-tl-sm'}`}>
+                  <div className={`p-3 rounded-2xl text-sm max-w-[85%] md:max-w-[70%] shadow-lg ${msg.sender === 'admin' ? 'bg-[#C85A32] text-[#F2EFE6] rounded-br-sm' : 'bg-[#111110] text-[#F2EFE6] border border-[#F2EFE6]/12 rounded-tl-sm'}`}>
                     {msg.text.startsWith('[INVOICE:') ? (
                       <div className="flex items-center gap-2">
                         <FileText size={16} />
@@ -252,12 +252,12 @@ export default function AdminChat() {
                       msg.text
                     )}
                   </div>
-                  <span className="text-[10px] text-[#A5A5A5] mt-1">{new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                  <span className="text-[10px] text-[#A6A39A] mt-1">{new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
                 </div>
               ))}
               {userTyping && (
                 <div className="flex flex-col items-start">
-                  <div className="p-3 rounded-2xl text-sm bg-[#111111] text-[#A5A5A5] border border-[#292929] rounded-tl-sm flex gap-1">
+                  <div className="p-3 rounded-2xl text-sm bg-[#111110] text-[#A6A39A] border border-[#F2EFE6]/12 rounded-tl-sm flex gap-1">
                     <span className="animate-bounce">.</span><span className="animate-bounce" style={{animationDelay: '0.2s'}}>.</span><span className="animate-bounce" style={{animationDelay: '0.4s'}}>.</span>
                   </div>
                 </div>
@@ -265,8 +265,8 @@ export default function AdminChat() {
               <div ref={messagesEndRef} />
             </div>
 
-            <form onSubmit={handleSend} className="p-4 md:p-6 border-t border-[#292929] bg-[#191919] flex items-center gap-3 w-full">
-              <button type="button" onClick={handleSendInvoice} title="Send Invoice" className="bg-[#111111] text-[#A5A5A5] p-3 md:p-4 rounded-xl hover:bg-[#292929] hover:text-[#D9541E] transition-colors flex-shrink-0">
+            <form onSubmit={handleSend} className="p-4 md:p-6 border-t border-[#F2EFE6]/12 bg-[#191917] flex items-center gap-3 w-full">
+              <button type="button" onClick={handleSendInvoice} title="Send Invoice" className="bg-[#111110] text-[#A6A39A] p-3 md:p-4 rounded-xl hover:bg-[#242420] hover:text-[#C85A32] transition-colors flex-shrink-0">
                 <FileText size={20} />
               </button>
               <input 
@@ -277,9 +277,9 @@ export default function AdminChat() {
                 updateDoc(doc(db, 'chats', activeChat.id), { adminTyping: e.target.value.length > 0 }).catch(() => {});
               }}
                 placeholder="Type your message..."
-                className="flex-1 bg-[#111111] border border-[#292929] rounded-xl px-5 md:px-6 py-4 text-[#F5F2EC] text-sm md:text-base focus:outline-none focus:border-[#D9541E] transition-colors w-full"
+                className="flex-1 bg-[#111110] border border-[#F2EFE6]/12 rounded-xl px-5 md:px-6 py-4 text-[#F2EFE6] text-sm md:text-base focus:outline-none focus:border-[#C85A32] transition-colors w-full"
               />
-              <button type="submit" className="bg-[#D9541E] text-[#F5F2EC] p-4 rounded-xl hover:bg-[#c04717] transition-colors shadow-[0_0_20px_rgba(245,158,11,0.2)] flex items-center justify-center flex-shrink-0">
+              <button type="submit" className="bg-[#C85A32] text-[#F2EFE6] p-4 rounded-xl hover:bg-[#b24d29] transition-colors shadow-[0_0_20px_rgba(245,158,11,0.2)] flex items-center justify-center flex-shrink-0">
                 <Send size={20} />
               </button>
             </form>
@@ -288,56 +288,56 @@ export default function AdminChat() {
       </div>
     </div>
       {showBroadcastModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111111]/80 backdrop-blur-sm">
-          <div className="bg-[#191919] border border-[#292929] rounded-3xl p-6 md:p-8 max-w-lg w-full shadow-2xl relative">
-            <button onClick={() => setShowBroadcastModal(false)} className="absolute top-4 right-4 text-[#A5A5A5] hover:text-[#F5F2EC] transition-colors">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111110]/80 backdrop-blur-sm">
+          <div className="bg-[#191917] border border-[#F2EFE6]/12 rounded-3xl p-6 md:p-8 max-w-lg w-full shadow-2xl relative">
+            <button onClick={() => setShowBroadcastModal(false)} className="absolute top-4 right-4 text-[#A6A39A] hover:text-[#F2EFE6] transition-colors">
               <X size={20} />
             </button>
-            <h3 className="text-xl font-bold mb-6 flex items-center gap-2"><Megaphone className="text-[#D9541E]" /> Broadcast Message</h3>
+            <h3 className="text-xl font-bold mb-6 flex items-center gap-2"><Megaphone className="text-[#C85A32]" /> Broadcast Message</h3>
             
             <div className="space-y-6">
               <div className="flex gap-4">
                 <button 
                   onClick={() => setBroadcastTarget('all')}
-                  className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-colors ${broadcastTarget === 'all' ? 'bg-[#D9541E] text-[#F5F2EC]' : 'bg-[#111111] text-[#A5A5A5] hover:bg-[#292929]'}`}
+                  className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-colors ${broadcastTarget === 'all' ? 'bg-[#C85A32] text-[#F2EFE6]' : 'bg-[#111110] text-[#A6A39A] hover:bg-[#242420]'}`}
                 >
                   <Users size={14} /> All
                 </button>
                 <button 
                   onClick={() => setBroadcastTarget('selected')}
                   disabled={!activeChat}
-                  className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-colors ${broadcastTarget === 'selected' ? 'bg-[#D9541E] text-[#F5F2EC]' : 'bg-[#111111] text-[#A5A5A5] hover:bg-[#292929]'} ${!activeChat ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-colors ${broadcastTarget === 'selected' ? 'bg-[#C85A32] text-[#F2EFE6]' : 'bg-[#111110] text-[#A6A39A] hover:bg-[#242420]'} ${!activeChat ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
                   <User size={14} /> Selected
                 </button>
                 <button 
                   onClick={() => setBroadcastTarget('premium')}
-                  className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-colors ${broadcastTarget === 'premium' ? 'bg-[#D9541E] text-[#F5F2EC]' : 'bg-[#111111] text-[#A5A5A5] hover:bg-[#292929]'}`}
+                  className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-colors ${broadcastTarget === 'premium' ? 'bg-[#C85A32] text-[#F2EFE6]' : 'bg-[#111110] text-[#A6A39A] hover:bg-[#242420]'}`}
                 >
                   Premium
                 </button>
                 <button 
                   onClick={() => setBroadcastTarget('recent')}
-                  className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-colors ${broadcastTarget === 'recent' ? 'bg-[#D9541E] text-[#F5F2EC]' : 'bg-[#111111] text-[#A5A5A5] hover:bg-[#292929]'}`}
+                  className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-colors ${broadcastTarget === 'recent' ? 'bg-[#C85A32] text-[#F2EFE6]' : 'bg-[#111110] text-[#A6A39A] hover:bg-[#242420]'}`}
                 >
                   Recent
                 </button>
               </div>
               
               <div>
-                <label className="text-xs text-[#A5A5A5] mb-2 block">Message</label>
+                <label className="text-xs text-[#A6A39A] mb-2 block">Message</label>
                 <textarea 
                   value={broadcastMessage}
                   onChange={e => setBroadcastMessage(e.target.value)}
                   placeholder="Enter the message you want to broadcast..."
-                  className="w-full bg-[#111111] border border-[#292929] rounded-xl p-4 text-sm focus:border-[#D9541E] outline-none h-32 resize-none"
+                  className="w-full bg-[#111110] border border-[#F2EFE6]/12 rounded-xl p-4 text-sm focus:border-[#C85A32] outline-none h-32 resize-none"
                 />
               </div>
 
               <button 
                 onClick={handleBroadcast}
                 disabled={isBroadcasting || !broadcastMessage.trim()}
-                className="w-full py-4 rounded-xl bg-[#D9541E] text-[#F5F2EC] font-bold uppercase tracking-widest text-sm hover:bg-[#c04717] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-[#D9541E]/20"
+                className="w-full py-4 rounded-xl bg-[#C85A32] text-[#F2EFE6] font-bold uppercase tracking-widest text-sm hover:bg-[#b24d29] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-[#C85A32]/20"
               >
                 {isBroadcasting ? 'Sending...' : 'Send Broadcast'} <Send size={16} />
               </button>

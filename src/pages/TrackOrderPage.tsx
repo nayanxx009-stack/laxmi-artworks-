@@ -201,28 +201,28 @@ export default function TrackOrderPage() {
         subtitle="Enter your ART CODE or Order ID below to check production milestones and courier tracking details."
       />
 
-      <section className="py-16 sm:py-24 bg-[#111111] border-b border-[#292929]">
+      <section className="py-16 sm:py-24 bg-[#111110] border-b border-[#F2EFE6]/12">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Search Form */}
           <form
             onSubmit={handleSubmit}
-            className="bg-[#191919] border border-[#292929] p-6 sm:p-8 flex flex-col sm:flex-row gap-4"
+            className="bg-[#191917] border border-[#F2EFE6]/12 p-6 sm:p-8 flex flex-col sm:flex-row gap-4"
           >
-            <div className="flex-1 flex items-center gap-3 bg-[#111111] border border-[#292929] focus-within:border-[#D9541E] transition-colors px-4 py-3.5">
-              <Search size={18} className="text-[#D9541E] shrink-0" />
+            <div className="flex-1 flex items-center gap-3 bg-[#111110] border border-[#F2EFE6]/12 focus-within:border-[#C85A32] transition-colors px-4 py-3.5">
+              <Search size={18} className="text-[#C85A32] shrink-0" />
               <input
                 type="text"
                 value={trackingInput}
                 onChange={(e) => setTrackingInput(e.target.value)}
                 placeholder="Enter Tracking / ART CODE (e.g. ART-8F4K2M)"
-                className="w-full bg-transparent text-[#F5F2EC] placeholder:text-[#A5A5A5]/50 text-sm focus:outline-none font-mono"
+                className="w-full bg-transparent text-[#F2EFE6] placeholder:text-[#A6A39A]/50 text-sm focus:outline-none font-mono"
                 aria-label="Order or tracking ID"
               />
             </div>
             <button
               type="submit"
               disabled={lookupState === 'loading' || !trackingInput.trim()}
-              className="px-8 py-4 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-xs font-semibold uppercase tracking-[0.18em] transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              className="px-8 py-4 bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] text-xs font-semibold uppercase tracking-[0.18em] transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               Track Order
             </button>
@@ -230,9 +230,9 @@ export default function TrackOrderPage() {
 
           {/* Lookup States */}
           {lookupState === 'loading' && (
-            <div className="py-20 bg-[#191919] border border-[#292929] text-center">
-              <RefreshCw className="w-7 h-7 animate-spin text-[#D9541E] mx-auto mb-3" />
-              <p className="text-sm text-[#F3EEE3]">Checking studio records...</p>
+            <div className="py-20 bg-[#191917] border border-[#F2EFE6]/12 text-center">
+              <RefreshCw className="w-7 h-7 animate-spin text-[#C85A32] mx-auto mb-3" />
+              <p className="text-sm text-[#E9E3D5]">Checking studio records...</p>
             </div>
           )}
 
@@ -244,25 +244,25 @@ export default function TrackOrderPage() {
           )}
 
           {lookupState === 'not_found' && (
-            <div className="py-16 px-6 bg-[#191919] border border-[#292929] text-center space-y-3">
-              <Package size={36} strokeWidth={1.25} className="text-[#A5A5A5]/60 mx-auto" />
-              <h2 className="font-display text-2xl text-[#F5F2EC]">No order found</h2>
-              <p className="text-sm text-[#A5A5A5] max-w-md mx-auto font-light">
-                We couldn&apos;t locate an order matching <span className="font-mono text-[#F3EEE3]">{urlId}</span>. Please verify the code from your confirmation email or booking screen.
+            <div className="py-16 px-6 bg-[#191917] border border-[#F2EFE6]/12 text-center space-y-3">
+              <Package size={36} strokeWidth={1.25} className="text-[#A6A39A]/60 mx-auto" />
+              <h2 className="font-display text-2xl text-[#F2EFE6]">No order found</h2>
+              <p className="text-sm text-[#A6A39A] max-w-md mx-auto font-light">
+                We couldn&apos;t locate an order matching <span className="font-mono text-[#E9E3D5]">{urlId}</span>. Please verify the code from your confirmation email or booking screen.
               </p>
             </div>
           )}
 
           {lookupState === 'idle' && !user && (
-            <div className="py-14 px-6 bg-[#191919] border border-[#292929] text-center space-y-4">
-              <Package size={34} strokeWidth={1.25} className="text-[#D9541E] mx-auto" />
-              <h2 className="font-display text-2xl text-[#F5F2EC]">Enter your ART CODE to begin</h2>
-              <p className="text-sm text-[#A5A5A5] max-w-md mx-auto font-light">
+            <div className="py-14 px-6 bg-[#191917] border border-[#F2EFE6]/12 text-center space-y-4">
+              <Package size={34} strokeWidth={1.25} className="text-[#C85A32] mx-auto" />
+              <h2 className="font-display text-2xl text-[#F2EFE6]">Enter your ART CODE to begin</h2>
+              <p className="text-sm text-[#A6A39A] max-w-md mx-auto font-light">
                 Public lookups show production milestones and shipping status only. Sign in to view full order details and reference images.
               </p>
               <Link
                 to="/login?next=/track-order"
-                className="inline-flex items-center gap-2 px-6 py-3 border border-[#292929] hover:border-[#D9541E] text-[#F3EEE3] text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors mt-2"
+                className="inline-flex items-center gap-2 px-6 py-3 border border-[#F2EFE6]/12 hover:border-[#C85A32] text-[#E9E3D5] text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors mt-2"
               >
                 <span>Sign In to Your Account</span>
                 <ArrowRight size={14} />
@@ -271,16 +271,16 @@ export default function TrackOrderPage() {
           )}
 
           {lookupState === 'found' && activeOrder && (
-            <div className="bg-[#191919] border border-[#292929] p-6 sm:p-10 space-y-8">
+            <div className="bg-[#191917] border border-[#F2EFE6]/12 p-6 sm:p-10 space-y-8">
               {/* Top Meta */}
-              <div className="flex flex-wrap items-start justify-between gap-6 pb-6 border-b border-[#292929]">
+              <div className="flex flex-wrap items-start justify-between gap-6 pb-6 border-b border-[#F2EFE6]/12">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="font-mono text-xs font-bold text-[#F3EEE3] bg-[#111111] border border-[#292929] px-3 py-1.5">
+                    <span className="font-mono text-xs font-bold text-[#E9E3D5] bg-[#111110] border border-[#F2EFE6]/12 px-3 py-1.5">
                       {activeOrder.orderId || activeOrder.id}
                     </span>
                     {activeOrder.createdAt && (
-                      <span className="text-xs text-[#A5A5A5] tabular-nums">
+                      <span className="text-xs text-[#A6A39A] tabular-nums">
                         Placed{' '}
                         {new Date(activeOrder.createdAt).toLocaleDateString('en-IN', {
                           day: 'numeric',
@@ -290,25 +290,25 @@ export default function TrackOrderPage() {
                       </span>
                     )}
                   </div>
-                  <h2 className="font-display text-2xl sm:text-3xl text-[#F5F2EC]">
+                  <h2 className="font-display text-2xl sm:text-3xl text-[#F2EFE6]">
                     {canViewFullDetails
                       ? activeOrder.name || 'Commission Order'
                       : `Collector: ${maskName(activeOrder.name)}`}
                   </h2>
                   {(activeOrder.medium || activeOrder.size) && (
-                    <p className="text-xs uppercase tracking-[0.16em] text-[#A5A5A5]">
+                    <p className="text-xs uppercase tracking-[0.16em] text-[#A6A39A]">
                       {[activeOrder.medium, activeOrder.size].filter(Boolean).join(' • ')}
                     </p>
                   )}
                 </div>
 
                 <div className="flex flex-col sm:items-end gap-2">
-                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#111111] border border-[#D9541E]/60 text-xs font-medium text-[#F3EEE3]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#D9541E]" />
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#111110] border border-[#C85A32]/60 text-xs font-medium text-[#E9E3D5]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#C85A32]" />
                     {activeOrder.status || 'Drafting & Concept'}
                   </span>
-                  <span className="text-[11px] text-[#A5A5A5] flex items-center gap-1.5">
-                    <ShieldCheck size={13} className="text-[#D9541E]" />
+                  <span className="text-[11px] text-[#A6A39A] flex items-center gap-1.5">
+                    <ShieldCheck size={13} className="text-[#C85A32]" />
                     {activeOrder.paymentStatus || 'Booking Submitted'}
                   </span>
                 </div>
@@ -316,16 +316,16 @@ export default function TrackOrderPage() {
 
               {/* Privacy Notice for Unauthenticated Lookups */}
               {!canViewFullDetails && (
-                <div className="p-4 bg-[#111111] border border-[#292929] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-start gap-3 text-xs text-[#A5A5A5]">
-                    <Lock size={15} className="text-[#D9541E] shrink-0 mt-0.5" />
+                <div className="p-4 bg-[#111110] border border-[#F2EFE6]/12 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-start gap-3 text-xs text-[#A6A39A]">
+                    <Lock size={15} className="text-[#C85A32] shrink-0 mt-0.5" />
                     <span>
                       Personal details (email, phone, brief notes, and reference photo) are hidden for your privacy. Sign in with the email used on this order to view full details.
                     </span>
                   </div>
                   <Link
                     to={`/login?next=${encodeURIComponent(`/track-order?id=${activeOrder.orderId || activeOrder.id}`)}`}
-                    className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D9541E] hover:underline whitespace-nowrap shrink-0"
+                    className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C85A32] hover:underline whitespace-nowrap shrink-0"
                   >
                     Sign In
                   </Link>
@@ -338,18 +338,18 @@ export default function TrackOrderPage() {
                   {steps.map((step, idx) => {
                     const isCompleted = activeVisualStep > idx;
                     const isActive = activeVisualStep === idx;
-                    let dotClass = 'bg-[#191919] border border-[#292929]';
-                    let titleClass = 'text-[#A5A5A5]/60';
-                    let subClass = 'text-[#A5A5A5]/45';
+                    let dotClass = 'bg-[#191917] border border-[#F2EFE6]/12';
+                    let titleClass = 'text-[#A6A39A]/60';
+                    let subClass = 'text-[#A6A39A]/45';
 
                     if (isCompleted) {
-                      dotClass = 'bg-[#F3EEE3] border border-[#F3EEE3]';
-                      titleClass = 'text-[#F3EEE3]';
-                      subClass = 'text-[#A5A5A5]';
+                      dotClass = 'bg-[#E9E3D5] border border-[#E9E3D5]';
+                      titleClass = 'text-[#E9E3D5]';
+                      subClass = 'text-[#A6A39A]';
                     } else if (isActive) {
-                      dotClass = 'bg-[#D9541E] border border-[#D9541E]';
-                      titleClass = 'text-[#D9541E]';
-                      subClass = 'text-[#F5F2EC]';
+                      dotClass = 'bg-[#C85A32] border border-[#C85A32]';
+                      titleClass = 'text-[#C85A32]';
+                      subClass = 'text-[#F2EFE6]';
                     }
 
                     return (
@@ -363,37 +363,37 @@ export default function TrackOrderPage() {
                     );
                   })}
                 </div>
-                <div className="absolute top-[22px] left-[12.5%] right-[12.5%] h-[1px] bg-[#292929] z-0">
-                  <div className={`h-full bg-[#D9541E] ${progressWidth} transition-all duration-700`} />
+                <div className="absolute top-[22px] left-[12.5%] right-[12.5%] h-[1px] bg-[#F2EFE6]/12 z-0">
+                  <div className={`h-full bg-[#C85A32] ${progressWidth} transition-all duration-700`} />
                 </div>
               </div>
 
               {/* Shipment Details */}
-              <div className="pt-6 border-t border-[#292929] space-y-4">
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F3EEE3] flex items-center gap-2">
-                  <Package size={14} className="text-[#D9541E]" />
+              <div className="pt-6 border-t border-[#F2EFE6]/12 space-y-4">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E9E3D5] flex items-center gap-2">
+                  <Package size={14} className="text-[#C85A32]" />
                   Shipment Details
                 </h3>
 
                 {!activeOrder.trackingId ? (
-                  <div className="p-6 bg-[#111111] border border-[#292929] text-center text-xs text-[#A5A5A5]">
+                  <div className="p-6 bg-[#111110] border border-[#F2EFE6]/12 text-center text-xs text-[#A6A39A]">
                     Your artwork has not been dispatched yet. Courier tracking details will appear here once shipped.
                   </div>
                 ) : (
-                  <div className="p-6 bg-[#111111] border border-[#292929] space-y-5">
+                  <div className="p-6 bg-[#111110] border border-[#F2EFE6]/12 space-y-5">
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-5">
                       <div>
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-[#A5A5A5] mb-1">Courier</p>
-                        <p className="text-sm text-[#F5F2EC]">{activeOrder.courierPartner || 'Partner Courier'}</p>
+                        <p className="text-[10px] uppercase tracking-[0.16em] text-[#A6A39A] mb-1">Courier</p>
+                        <p className="text-sm text-[#F2EFE6]">{activeOrder.courierPartner || 'Partner Courier'}</p>
                       </div>
                       <div>
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-[#A5A5A5] mb-1">Tracking ID</p>
+                        <p className="text-[10px] uppercase tracking-[0.16em] text-[#A6A39A] mb-1">Tracking ID</p>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-mono text-[#F3EEE3]">{activeOrder.trackingId}</span>
+                          <span className="text-sm font-mono text-[#E9E3D5]">{activeOrder.trackingId}</span>
                           <button
                             type="button"
                             onClick={() => handleCopy(activeOrder.trackingId!)}
-                            className="text-[#D9541E] hover:text-[#F5F2EC] cursor-pointer"
+                            className="text-[#C85A32] hover:text-[#F2EFE6] cursor-pointer"
                             aria-label="Copy courier tracking ID"
                           >
                             {copiedId ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
@@ -401,12 +401,12 @@ export default function TrackOrderPage() {
                         </div>
                       </div>
                       <div>
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-[#A5A5A5] mb-1">Status</p>
-                        <p className="text-sm text-[#F5F2EC]">{activeOrder.shipmentStatus || 'Dispatched'}</p>
+                        <p className="text-[10px] uppercase tracking-[0.16em] text-[#A6A39A] mb-1">Status</p>
+                        <p className="text-sm text-[#F2EFE6]">{activeOrder.shipmentStatus || 'Dispatched'}</p>
                       </div>
                       <div>
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-[#A5A5A5] mb-1">Est. Delivery</p>
-                        <p className="text-sm text-[#F5F2EC] tabular-nums">
+                        <p className="text-[10px] uppercase tracking-[0.16em] text-[#A6A39A] mb-1">Est. Delivery</p>
+                        <p className="text-sm text-[#F2EFE6] tabular-nums">
                           {activeOrder.estimatedDeliveryDate
                             ? new Date(activeOrder.estimatedDeliveryDate).toLocaleDateString('en-IN', {
                                 day: 'numeric',
@@ -424,7 +424,7 @@ export default function TrackOrderPage() {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-xs font-semibold uppercase tracking-[0.16em] transition-colors"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] text-xs font-semibold uppercase tracking-[0.16em] transition-colors"
                     >
                       <Search size={14} /> Track With Courier
                     </a>
@@ -434,39 +434,39 @@ export default function TrackOrderPage() {
 
               {/* Authorized Full Order Details */}
               {canViewFullDetails && (
-                <div className="pt-6 border-t border-[#292929] grid grid-cols-1 md:grid-cols-12 gap-6">
+                <div className="pt-6 border-t border-[#F2EFE6]/12 grid grid-cols-1 md:grid-cols-12 gap-6">
                   <div className="md:col-span-8 space-y-4">
-                    <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F3EEE3]">
+                    <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E9E3D5]">
                       Verified Order Details
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                      <div className="p-4 bg-[#111111] border border-[#292929]">
-                        <p className="text-[#A5A5A5] uppercase tracking-[0.14em] mb-1">Email</p>
-                        <p className="text-[#F5F2EC] break-all">{activeOrder.email}</p>
+                      <div className="p-4 bg-[#111110] border border-[#F2EFE6]/12">
+                        <p className="text-[#A6A39A] uppercase tracking-[0.14em] mb-1">Email</p>
+                        <p className="text-[#F2EFE6] break-all">{activeOrder.email}</p>
                       </div>
                       {activeOrder.phone && (
-                        <div className="p-4 bg-[#111111] border border-[#292929]">
-                          <p className="text-[#A5A5A5] uppercase tracking-[0.14em] mb-1">Phone</p>
-                          <p className="text-[#F5F2EC] tabular-nums">{activeOrder.phone}</p>
+                        <div className="p-4 bg-[#111110] border border-[#F2EFE6]/12">
+                          <p className="text-[#A6A39A] uppercase tracking-[0.14em] mb-1">Phone</p>
+                          <p className="text-[#F2EFE6] tabular-nums">{activeOrder.phone}</p>
                         </div>
                       )}
                     </div>
                     {activeOrder.message && (
-                      <div className="p-4 bg-[#111111] border border-[#292929] text-xs">
-                        <p className="text-[#A5A5A5] uppercase tracking-[0.14em] mb-1.5">Commission Brief</p>
-                        <p className="text-[#F5F2EC]/90 leading-relaxed whitespace-pre-wrap">{activeOrder.message}</p>
+                      <div className="p-4 bg-[#111110] border border-[#F2EFE6]/12 text-xs">
+                        <p className="text-[#A6A39A] uppercase tracking-[0.14em] mb-1.5">Commission Brief</p>
+                        <p className="text-[#F2EFE6]/90 leading-relaxed whitespace-pre-wrap">{activeOrder.message}</p>
                       </div>
                     )}
                   </div>
                   {activeOrder.referencePhotoUrl && (
                     <div className="md:col-span-4 space-y-3">
-                      <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F3EEE3]">
+                      <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E9E3D5]">
                         Reference Photo
                       </h3>
                       <img
                         src={activeOrder.referencePhotoUrl}
                         alt="Submitted commission reference"
-                        className="w-full max-h-56 object-cover border border-[#292929] bg-[#111111]"
+                        className="w-full max-h-56 object-cover border border-[#F2EFE6]/12 bg-[#111110]"
                       />
                     </div>
                   )}
@@ -478,21 +478,21 @@ export default function TrackOrderPage() {
           {/* Signed-in Customer Quick Order List */}
           {user && (
             <div className="pt-4 space-y-5">
-              <div className="flex items-center justify-between border-b border-[#292929] pb-4">
-                <h2 className="font-display text-2xl text-[#F5F2EC]">Your Recent Orders</h2>
+              <div className="flex items-center justify-between border-b border-[#F2EFE6]/12 pb-4">
+                <h2 className="font-display text-2xl text-[#F2EFE6]">Your Recent Orders</h2>
                 <Link
                   to="/account"
-                  className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D9541E] hover:underline"
+                  className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C85A32] hover:underline"
                 >
                   Open Account
                 </Link>
               </div>
 
               {myOrdersLoading ? (
-                <p className="text-sm text-[#A5A5A5]">Loading your commissions...</p>
+                <p className="text-sm text-[#A6A39A]">Loading your commissions...</p>
               ) : myOrders.length === 0 ? (
-                <div className="p-8 bg-[#191919] border border-[#292929] text-center text-sm text-[#A5A5A5]">
-                  No commissions linked to <span className="text-[#F3EEE3]">{user.email}</span> yet.
+                <div className="p-8 bg-[#191917] border border-[#F2EFE6]/12 text-center text-sm text-[#A6A39A]">
+                  No commissions linked to <span className="text-[#E9E3D5]">{user.email}</span> yet.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -503,15 +503,15 @@ export default function TrackOrderPage() {
                         key={ord.id}
                         type="button"
                         onClick={() => setSearchParams({ id })}
-                        className="text-left p-5 bg-[#191919] border border-[#292929] hover:border-[#D9541E] transition-colors flex items-center justify-between gap-4 cursor-pointer"
+                        className="text-left p-5 bg-[#191917] border border-[#F2EFE6]/12 hover:border-[#C85A32] transition-colors flex items-center justify-between gap-4 cursor-pointer"
                       >
                         <div className="min-w-0">
-                          <p className="font-mono text-xs text-[#F3EEE3] font-bold">{id}</p>
-                          <p className="text-xs text-[#A5A5A5] truncate mt-1">
+                          <p className="font-mono text-xs text-[#E9E3D5] font-bold">{id}</p>
+                          <p className="text-xs text-[#A6A39A] truncate mt-1">
                             {ord.medium || ord.message || 'Custom Artwork Commission'}
                           </p>
                         </div>
-                        <span className="text-[11px] text-[#D9541E] uppercase tracking-[0.14em] font-medium shrink-0">
+                        <span className="text-[11px] text-[#C85A32] uppercase tracking-[0.14em] font-medium shrink-0">
                           {ord.status || 'Submitted'}
                         </span>
                       </button>

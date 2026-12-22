@@ -28,7 +28,7 @@ export default function AdminInquiries() {
   };
 
   if (loading) {
-    return <div className="p-8 text-[#A5A5A5] text-sm">Loading inquiries...</div>;
+    return <div className="p-8 text-[#A6A39A] text-sm">Loading inquiries...</div>;
   }
 
   return (
@@ -40,7 +40,7 @@ export default function AdminInquiries() {
     >
       <table className="w-full text-left border-collapse min-w-[800px]">
         <thead>
-          <tr className="bg-[#111111] text-[10px] uppercase tracking-[0.2em] text-[#A5A5A5] font-semibold border-b border-[#292929]">
+          <tr className="bg-[#111110] text-[10px] uppercase tracking-[0.2em] text-[#A6A39A] font-semibold border-b border-[#F2EFE6]/12">
             <th className="p-5 pl-6">Customer</th>
             <th className="p-5">Message</th>
             <th className="p-5">Date</th>
@@ -48,39 +48,39 @@ export default function AdminInquiries() {
             <th className="p-5 pr-6 text-right">Actions</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#292929] text-sm">
+        <tbody className="divide-y divide-[#F2EFE6]/12 text-sm">
           {inquiries.length === 0 && (
             <tr>
-              <td colSpan={5} className="p-10 text-center text-[#A5A5A5] text-sm font-light">
+              <td colSpan={5} className="p-10 text-center text-[#A6A39A] text-sm font-light">
                 No inquiries found.
               </td>
             </tr>
           )}
           {inquiries.map((inq) => (
-            <tr key={inq.id} className="hover:bg-[#111111]/60 transition-colors">
+            <tr key={inq.id} className="hover:bg-[#111110]/60 transition-colors">
               <td className="p-5 pl-6 align-top">
-                <div className="font-medium text-[#F5F2EC] mb-1">{inq.name}</div>
+                <div className="font-medium text-[#F2EFE6] mb-1">{inq.name}</div>
                 <a
                   href={`mailto:${inq.email}`}
-                  className="text-[#D9541E] hover:underline text-xs flex items-center gap-1.5 mb-1"
+                  className="text-[#C85A32] hover:underline text-xs flex items-center gap-1.5 mb-1"
                 >
                   <Mail size={12} /> {inq.email}
                 </a>
-                {inq.phone && <div className="text-[#A5A5A5] text-xs tabular-nums">{inq.phone}</div>}
+                {inq.phone && <div className="text-[#A6A39A] text-xs tabular-nums">{inq.phone}</div>}
               </td>
               <td className="p-5 align-top max-w-xs">
-                <p className="text-[#F3EEE3]/85 text-sm font-light whitespace-pre-wrap">
+                <p className="text-[#E9E3D5]/85 text-sm font-light whitespace-pre-wrap">
                   {inq.message || 'No message provided'}
                 </p>
               </td>
-              <td className="p-5 align-top whitespace-nowrap text-[#A5A5A5] text-xs tabular-nums">
+              <td className="p-5 align-top whitespace-nowrap text-[#A6A39A] text-xs tabular-nums">
                 {inq.createdAt ? new Date(inq.createdAt).toLocaleString() : 'N/A'}
               </td>
               <td className="p-5 align-top">
                 <select
                   value={inq.status || 'New'}
                   onChange={(e) => handleStatusChange(inq.id, e.target.value)}
-                  className="bg-[#111111] border border-[#292929] px-3 py-1.5 text-xs text-[#F5F2EC] focus:border-[#D9541E] outline-none"
+                  className="bg-[#111110] border border-[#F2EFE6]/12 px-3 py-1.5 text-xs text-[#F2EFE6] focus:border-[#C85A32] outline-none"
                 >
                   <option value="New">New</option>
                   <option value="Read">Read</option>
@@ -91,7 +91,7 @@ export default function AdminInquiries() {
               <td className="p-5 pr-6 align-top text-right space-x-2">
                 <a
                   href={`mailto:${inq.email}?subject=Reply to your Inquiry&body=Hi ${inq.name},`}
-                  className="inline-flex p-2 bg-[#111111] border border-[#292929] text-[#D9541E] hover:border-[#D9541E] transition-colors"
+                  className="inline-flex p-2 bg-[#111110] border border-[#F2EFE6]/12 text-[#C85A32] hover:border-[#C85A32] transition-colors"
                   title="Reply via Email"
                 >
                   <Mail size={15} />
@@ -99,7 +99,7 @@ export default function AdminInquiries() {
                 <button
                   type="button"
                   onClick={() => handleDelete(inq.id)}
-                  className="inline-flex p-2 bg-[#111111] border border-[#292929] text-red-400 hover:border-red-500/60 transition-colors cursor-pointer"
+                  className="inline-flex p-2 bg-[#111110] border border-[#F2EFE6]/12 text-red-400 hover:border-red-500/60 transition-colors cursor-pointer"
                   title="Delete Inquiry"
                 >
                   <Trash2 size={15} />

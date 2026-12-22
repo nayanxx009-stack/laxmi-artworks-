@@ -18,7 +18,7 @@ export default function Hero() {
     <section
       id="home"
       ref={containerRef}
-      className="relative min-h-[calc(100svh-104px)] flex flex-col justify-between bg-[#111111] overflow-hidden border-b border-[#292929]"
+      className="relative min-h-[calc(100svh-104px)] flex flex-col justify-between bg-[#111110] overflow-hidden border-b border-[#F2EFE6]/12"
     >
       {/* Editorial Full-Bleed Studio Photograph with Directional Scrim */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
@@ -33,9 +33,9 @@ export default function Hero() {
           />
         </motion.div>
         {/* Left-to-right scrim keeps editorial headline high-contrast over Ink Black negative space */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#111111] via-[#111111]/88 to-[#111111]/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#111110] via-[#111110]/88 to-[#111110]/30" />
         {/* Bottom-to-top subtle grounding vignette */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-transparent to-[#111111]/45" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#111110] via-transparent to-[#111110]/45" />
       </div>
 
       {/* Main Content */}
@@ -47,8 +47,8 @@ export default function Hero() {
             transition={{ duration: 0.6 }}
             className="flex items-center gap-3 mb-7"
           >
-            <span className="w-10 h-px bg-[#D9541E]" aria-hidden="true" />
-            <span className="text-[11px] font-medium uppercase tracking-[0.26em] text-[#F3EEE3]">
+            <span className="w-10 h-px bg-[#C85A32]" aria-hidden="true" />
+            <span className="text-[11px] font-medium uppercase tracking-[0.26em] text-[#E9E3D5]">
               Bespoke Fine Art Studio
             </span>
           </motion.div>
@@ -57,7 +57,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.08 }}
-            className="text-4xl sm:text-5xl lg:text-[64px] font-display font-medium text-[#F5F2EC] tracking-[-0.02em] leading-[1.08] mb-7 whitespace-pre-wrap"
+            className="text-4xl sm:text-5xl lg:text-[64px] font-display font-medium text-[#F2EFE6] tracking-[-0.02em] leading-[1.08] mb-7 whitespace-pre-wrap"
           >
             {heroTitle}
           </motion.h1>
@@ -66,7 +66,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.18 }}
-            className="max-w-xl text-base sm:text-lg text-[#A5A5A5] leading-relaxed font-light mb-10 whitespace-pre-wrap"
+            className="max-w-xl text-base sm:text-lg text-[#A6A39A] leading-relaxed font-light mb-10 whitespace-pre-wrap"
           >
             {heroSubtitle}
           </motion.p>
@@ -79,14 +79,14 @@ export default function Hero() {
           >
             <Link
               to="/portfolio"
-              className="group px-8 py-4 bg-[#D9541E] hover:bg-[#c04717] text-[#F5F2EC] text-xs font-semibold uppercase tracking-[0.18em] transition-colors flex items-center justify-center gap-3"
+              className="group px-8 py-4 bg-[#C85A32] hover:bg-[#b24d29] text-[#F2EFE6] text-xs font-semibold uppercase tracking-[0.18em] transition-colors flex items-center justify-center gap-3"
             >
               <span>View Portfolio</span>
               <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
             </Link>
             <Link
               to="/commission"
-              className="px-8 py-4 border border-[#F3EEE3]/40 hover:border-[#F3EEE3] hover:bg-[#F3EEE3] text-[#F3EEE3] hover:text-[#111111] text-xs font-semibold uppercase tracking-[0.18em] transition-colors flex items-center justify-center"
+              className="px-8 py-4 border border-[#E9E3D5]/40 hover:border-[#E9E3D5] hover:bg-[#E9E3D5] text-[#E9E3D5] hover:text-[#111110] text-xs font-semibold uppercase tracking-[0.18em] transition-colors flex items-center justify-center"
             >
               Commission Artwork
             </Link>
@@ -99,16 +99,16 @@ export default function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.55, duration: 0.8 }}
-        className="relative z-10 border-t border-[#292929] bg-[#111111]/75 backdrop-blur-sm"
+        className="relative z-10 border-t border-[#F2EFE6]/12 bg-[#111110]/75 backdrop-blur-sm"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-[11px] uppercase tracking-[0.2em] text-[#A5A5A5]">
-            <span className="text-[#F3EEE3] font-medium">Featured &amp; Collected By</span>
-            <span className="font-display italic text-sm normal-case tracking-normal text-[#F5F2EC]/80">The Gallery</span>
-            <span className="font-display text-sm tracking-[0.12em] text-[#F5F2EC]/80">ARTISAN</span>
-            <span className="font-display text-sm tracking-[0.12em] text-[#F5F2EC]/80">STUDIO 99</span>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-[11px] uppercase tracking-[0.2em] text-[#A6A39A]">
+            <span className="text-[#E9E3D5] font-medium">Featured &amp; Collected By</span>
+            <span className="font-display italic text-sm normal-case tracking-normal text-[#F2EFE6]/80">The Gallery</span>
+            <span className="font-display text-sm tracking-[0.12em] text-[#F2EFE6]/80">ARTISAN</span>
+            <span className="font-display text-sm tracking-[0.12em] text-[#F2EFE6]/80">STUDIO 99</span>
           </div>
-          <div className="text-[11px] uppercase tracking-[0.2em] text-[#A5A5A5] tabular-nums shrink-0">
+          <div className="text-[11px] uppercase tracking-[0.2em] text-[#A6A39A] tabular-nums shrink-0">
             500+ Commissions Delivered Worldwide
           </div>
         </div>
