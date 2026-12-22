@@ -1970,6 +1970,47 @@ You can track your order using the provided tracking ID.`;
     res.status(404).json({ success: false, error: `API endpoint not found: ${req.method} ${req.path}` });
   });
 
+  // Serve public images directly without authentication so social crawlers (WhatsApp, Facebook, Telegram) always fetch /images/og-preview.jpg cleanly
+  const publicImagesPath = path.join(process.cwd(), 'public', 'images');
+  if (fs.existsSync(publicImagesPath)) {
+    app.use('/images', express.static(publicImagesPath, {
+      maxAge: '1d',
+      setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+      }
+    }));
+  }
+
+  const resolvePublicSiteOrigin = (req: express.Request): string => {
+    const candidates = [
+      process.env.PUBLIC_SITE_URL,
+      process.env.SITE_URL,
+      process.env.RENDER_EXTERNAL_URL,
+      process.env.APP_URL,
+    ];
+    for (const raw of candidates) {
+      const val = (raw || '').trim().replace(/\/+$/, '');
+      if (val && /^https:\/\//i.test(val) && !/localhost|127\.0\.0\.1|ais-dev-/i.test(val)) {
+        return val;
+      }
+    }
+    const forwardedHost = String(req.headers['x-forwarded-host'] || req.get('host') || '').split(',')[0].trim();
+    if (forwardedHost && !/localhost|127\.0\.0\.1|ais-dev-/i.test(forwardedHost)) {
+      return `https://${forwardedHost}`;
+    }
+    return 'https://www.laxmiartworks.com';
+  };
+
+  const injectSocialMeta = (html: string, origin: string, reqPath: string): string => {
+    const safeOrigin = origin.replace(/\/+$/, '');
+    const normalizedPath = reqPath && reqPath.startsWith('/') ? reqPath.split('?')[0] : '/';
+    const canonicalUrl = `${safeOrigin}${normalizedPath}`;
+    const previewImageUrl = `${safeOrigin}/images/og-preview.jpg`;
+    return html
+      .replace(/https:\/\/www\.laxmiartworks\.com\/images\/og-preview\.jpg/g, previewImageUrl)
+      .replace(/https:\/\/www\.laxmiartworks\.com\/(?!images\/og-preview\.jpg)/g, canonicalUrl);
+  };
+
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
@@ -1979,9 +2020,18 @@ You can track your order using the provided tracking ID.`;
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
+    const distIndexPath = path.join(distPath, 'index.html');
+    const cachedIndexHtml = fs.existsSync(distIndexPath) ? fs.readFileSync(distIndexPath, 'utf-8') : '';
+
+    app.use(express.static(distPath, { index: false }));
     app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+      if (cachedIndexHtml) {
+        const origin = resolvePublicSiteOrigin(req);
+        const htmlWithMeta = injectSocialMeta(cachedIndexHtml, origin, req.path || '/');
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        return res.send(htmlWithMeta);
+      }
+      return res.sendFile(distIndexPath);
     });
   }
 
