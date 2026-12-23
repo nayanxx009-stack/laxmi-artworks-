@@ -32,7 +32,7 @@ interface ExpandOrigin {
 }
 
 function getSafeNextPath(next: string | null) {
-  if (!next || !next.startsWith('/') || next.startsWith('//')) return '/account';
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next === '/account') return '/';
   return next;
 }
 
@@ -111,7 +111,7 @@ function spawnRouteRevealCurtain(accentTint: 'orange' | 'ivory') {
     backgroundColor: '#111110',
     opacity: '1',
     transform: 'scale(1)',
-    transition: 'opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
+    transition: 'opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1)',
     willChange: 'opacity, transform',
   });
   document.body.appendChild(curtain);
@@ -127,7 +127,7 @@ function spawnRouteRevealCurtain(accentTint: 'orange' | 'ivory') {
     });
   });
 
-  window.setTimeout(removeSafely, 620);
+  window.setTimeout(removeSafely, 800);
 }
 
 interface CircleMorphButtonProps {
@@ -209,19 +209,19 @@ function CircleMorphButton({
             ? { duration: 0.16 }
             : phase === 'reversing'
               ? {
-                  duration: 0.42,
+                  duration: 0.48,
                   ease: [0.22, 1, 0.36, 1],
                 }
               : phase === 'expanding'
                 ? {
-                    duration: 0.14,
+                    duration: 0.28,
                     ease: [0.4, 0, 1, 1],
                   }
                 : {
-                    width: { duration: 0.36, ease: [0.32, 0.72, 0, 1] },
-                    borderRadius: { duration: 0.32, ease: [0.32, 0.72, 0, 1] },
-                    scale: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
-                    opacity: { duration: 0.2 },
+                    width: { duration: 0.62, ease: [0.22, 1, 0.36, 1] },
+                    borderRadius: { duration: 0.56, ease: [0.22, 1, 0.36, 1] },
+                    scale: { duration: 0.52, ease: [0.22, 1, 0.36, 1] },
+                    opacity: { duration: 0.25 },
                   }
         }
         className={`relative overflow-hidden ${bgClass} font-semibold text-xs uppercase tracking-[0.18em] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F1EBDD] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111110] cursor-pointer disabled:cursor-not-allowed`}
@@ -233,7 +233,7 @@ function CircleMorphButton({
             opacity: isMorphed ? 0 : 1,
             scale: isMorphed ? 0.88 : 1,
           }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
+          transition={{ duration: 0.24, ease: 'easeOut' }}
           className="inline-flex items-center justify-center gap-3 whitespace-nowrap shrink-0 px-4"
         >
           {icon}
@@ -248,7 +248,7 @@ function CircleMorphButton({
               initial={{ opacity: 0, scale: 0.75 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.75 }}
-              transition={{ duration: 0.22 }}
+              transition={{ duration: 0.32 }}
               className="absolute inset-0 flex items-center justify-center pointer-events-none"
               aria-hidden="true"
             >
@@ -264,7 +264,7 @@ function CircleMorphButton({
                   initial={{ rotate: 0 }}
                   animate={{ rotate: 360 }}
                   transition={{
-                    duration: 1.05,
+                    duration: 1.45,
                     ease: [0.42, 0, 0.58, 1],
                     repeat: Infinity,
                   }}
@@ -390,7 +390,7 @@ export default function AuthPage({ initialTab = 'signin' }: AuthPageProps) {
       activeSourceRef.current = null;
       schedule(() => {
         setPhase('idle');
-      }, prefersReducedMotion ? 100 : 440);
+      }, prefersReducedMotion ? 100 : 500);
     },
     [prefersReducedMotion, schedule]
   );
@@ -419,18 +419,18 @@ export default function AuthPage({ initialTab = 'signin' }: AuthPageProps) {
       const maxCornerDist = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy));
       const scale = Math.ceil(((maxCornerDist * 2.18) / size) * 100) / 100;
 
-      // Brief beat so the user registers the completed rotating circle before dramatic expansion
+      // Unhurried luxury beat so the rotating circle completes a graceful showcase before expanding
       const setPhase = source === 'email' ? setEmailPhase : setGooglePhase;
       schedule(() => {
         setExpandOrigin({ cx, cy, size, scale, source });
         setPhase('expanding');
 
-        // Navigate right as the expanding circle completes 100% viewport coverage
+        // Hold the centered brand wordmark briefly after full viewport coverage, then fade smoothly into the destination route (~3.55s total)
         schedule(() => {
           spawnRouteRevealCurtain(source === 'email' ? 'orange' : 'ivory');
           navigate(targetPath, { replace: true });
-        }, 720);
-      }, 220);
+        }, 1900);
+      }, 950);
     },
     [navigate, prefersReducedMotion, schedule]
   );
@@ -600,8 +600,8 @@ export default function AuthPage({ initialTab = 'signin' }: AuthPageProps) {
                   initial={{ scale: 1, rotate: 0, opacity: 1 }}
                   animate={{ scale: expandOrigin.scale, rotate: 180, opacity: 1 }}
                   transition={{
-                    scale: { duration: 0.74, ease: [0.76, 0, 0.24, 1] },
-                    rotate: { duration: 0.74, ease: [0.22, 1, 0.36, 1] },
+                    scale: { duration: 1.45, ease: [0.65, 0, 0.35, 1] },
+                    rotate: { duration: 1.45, ease: [0.22, 1, 0.36, 1] },
                   }}
                   style={{
                     position: 'fixed',
@@ -623,7 +623,7 @@ export default function AuthPage({ initialTab = 'signin' }: AuthPageProps) {
                 <motion.div
                   initial={{ scale: 1, opacity: 0.55 }}
                   animate={{ scale: expandOrigin.scale * 1.08, opacity: 0 }}
-                  transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 1.65, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     position: 'fixed',
                     left: expandOrigin.cx - expandOrigin.size / 2,
@@ -640,16 +640,16 @@ export default function AuthPage({ initialTab = 'signin' }: AuthPageProps) {
                 {/* Subtle Obsidian Settle Layer so transition never flashes bright */}
                 <motion.div
                   initial={{ opacity: 0 }}
-                  animate={{ opacity: expandOrigin.source === 'google' ? 0.94 : 0.3 }}
-                  transition={{ duration: 0.42, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                  animate={{ opacity: expandOrigin.source === 'google' ? 0.94 : 0.32 }}
+                  transition={{ duration: 0.9, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
                   className="fixed inset-0 bg-[#111110]"
                 />
 
                 {/* Quiet Brand Wordmark Center Moment */}
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.96, y: 6 }}
+                  initial={{ opacity: 0, scale: 0.96, y: 8 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{ duration: 0.36, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.72, delay: 0.62, ease: [0.22, 1, 0.36, 1] }}
                   className="fixed inset-0 flex flex-col items-center justify-center text-center px-6"
                 >
                   <p className="font-display text-3xl sm:text-4xl tracking-[0.04em] text-[#F1EBDD]">
