@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import {
   Mail,
@@ -14,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
+import { useAuthTransition } from '../lib/authTransition';
 
 type AuthTab = 'signin' | 'signup';
 type ButtonMorphPhase = 'idle' | 'pending' | 'expanding' | 'reversing';
@@ -21,14 +21,6 @@ type TransitionSource = 'email' | 'google' | null;
 
 interface AuthPageProps {
   initialTab?: AuthTab;
-}
-
-interface ExpandOrigin {
-  cx: number;
-  cy: number;
-  size: number;
-  scale: number;
-  source: 'email' | 'google';
 }
 
 function getSafeNextPath(next: string | null) {
@@ -87,47 +79,6 @@ function GoogleIcon() {
       />
     </svg>
   );
-}
-
-/**
- * Spawns a brief, non-blocking #111110 reveal curtain that fades away on the
- * destination route so the expanding circle transitions seamlessly with zero flash.
- */
-function spawnRouteRevealCurtain(accentTint: 'orange' | 'ivory') {
-  if (typeof document === 'undefined') return;
-  const curtain = document.createElement('div');
-  curtain.setAttribute('aria-hidden', 'true');
-  const startGradient =
-    accentTint === 'orange'
-      ? 'radial-gradient(circle at 50% 50%, #C75A32 0%, #9E4323 48%, #111110 100%)'
-      : 'radial-gradient(circle at 50% 50%, #1F1E1B 0%, #141412 55%, #111110 100%)';
-
-  Object.assign(curtain.style, {
-    position: 'fixed',
-    inset: '0',
-    zIndex: '99999',
-    pointerEvents: 'none',
-    background: startGradient,
-    backgroundColor: '#111110',
-    opacity: '1',
-    transform: 'scale(1)',
-    transition: 'opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1)',
-    willChange: 'opacity, transform',
-  });
-  document.body.appendChild(curtain);
-
-  const removeSafely = () => {
-    if (curtain.parentNode) curtain.parentNode.removeChild(curtain);
-  };
-
-  window.requestAnimationFrame(() => {
-    window.requestAnimationFrame(() => {
-      curtain.style.opacity = '0';
-      curtain.style.transform = 'scale(1.03)';
-    });
-  });
-
-  window.setTimeout(removeSafely, 800);
 }
 
 interface CircleMorphButtonProps {
@@ -193,8 +144,8 @@ function CircleMorphButton({
                   width: 52,
                   height: 52,
                   borderRadius: 9999,
-                  scale: phase === 'expanding' ? 1.08 : 1,
-                  opacity: phase === 'expanding' ? 0 : 1,
+                  scale: 1,
+                  opacity: 1,
                 }
               : {
                   width: '100%',
@@ -311,6 +262,7 @@ function CircleMorphButton({
 
 export default function AuthPage({ initialTab = 'signin' }: AuthPageProps) {
   const { user, loading: authLoading, loginWithGoogle, loginWithEmail, signupWithEmail, resetPassword } = useAuth();
+  const { startAuthTransition } = useAuthTransition();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const nextPath = getSafeNextPath(searchParams.get('next'));
@@ -337,10 +289,9 @@ export default function AuthPage({ initialTab = 'signin' }: AuthPageProps) {
   const [errorCode, setErrorCode] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
-  // Cinematic circle-morph & viewport expansion state
+  // Cinematic circle-morph & persistent viewport expansion state
   const [emailPhase, setEmailPhase] = useState<ButtonMorphPhase>('idle');
   const [googlePhase, setGooglePhase] = useState<ButtonMorphPhase>('idle');
-  const [expandOrigin, setExpandOrigin] = useState<ExpandOrigin | null>(null);
   const [transitionActive, setTransitionActive] = useState(false);
 
   const submittingRef = useRef(false);
@@ -384,7 +335,6 @@ export default function AuthPage({ initialTab = 'signin' }: AuthPageProps) {
     (source: 'email' | 'google') => {
       const setPhase = source === 'email' ? setEmailPhase : setGooglePhase;
       setPhase('reversing');
-      setExpandOrigin(null);
       setTransitionActive(false);
       transitioningRef.current = false;
       activeSourceRef.current = null;
@@ -402,10 +352,15 @@ export default function AuthPage({ initialTab = 'signin' }: AuthPageProps) {
       setSuccessMessage(message);
 
       if (prefersReducedMotion) {
-        schedule(() => {
-          spawnRouteRevealCurtain(source === 'email' ? 'orange' : 'ivory');
-          navigate(targetPath, { replace: true });
-        }, 280);
+        startAuthTransition({
+          cx: window.innerWidth / 2,
+          cy: window.innerHeight / 2,
+          startRadius: 26,
+          maxRadius: Math.hypot(window.innerWidth, window.innerHeight),
+          source,
+          targetPath,
+          reducedMotion: true,
+        });
         return;
       }
 
@@ -416,23 +371,26 @@ export default function AuthPage({ initialTab = 'signin' }: AuthPageProps) {
       const cx = rect ? rect.left + rect.width / 2 : vw / 2;
       const cy = rect ? rect.top + rect.height / 2 : vh / 2;
       const size = rect ? Math.max(rect.height, 52) : 52;
+      const startRadius = Math.round(size / 2);
       const maxCornerDist = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy));
-      const scale = Math.ceil(((maxCornerDist * 2.18) / size) * 100) / 100;
+      const maxRadius = Math.ceil(maxCornerDist * 1.08);
 
       // Unhurried luxury beat so the rotating circle completes a graceful showcase before expanding
       const setPhase = source === 'email' ? setEmailPhase : setGooglePhase;
       schedule(() => {
-        setExpandOrigin({ cx, cy, size, scale, source });
         setPhase('expanding');
-
-        // Hold the centered brand wordmark briefly after full viewport coverage, then fade smoothly into the destination route (~3.55s total)
-        schedule(() => {
-          spawnRouteRevealCurtain(source === 'email' ? 'orange' : 'ivory');
-          navigate(targetPath, { replace: true });
-        }, 1900);
-      }, 950);
+        startAuthTransition({
+          cx,
+          cy,
+          startRadius,
+          maxRadius,
+          source,
+          targetPath,
+          reducedMotion: false,
+        });
+      }, 900);
     },
-    [navigate, prefersReducedMotion, schedule]
+    [prefersReducedMotion, schedule, startAuthTransition]
   );
 
   const switchTab = (tab: AuthTab) => {
@@ -586,85 +544,6 @@ export default function AuthPage({ initialTab = 'signin' }: AuthPageProps) {
 
   return (
     <div className="min-h-screen bg-[#111110] text-[#F1EBDD] font-sans overflow-x-hidden flex flex-col lg:flex-row">
-      {/* Full-Screen Expanding Circle Transition Overlay (portaled above layout) */}
-      {typeof document !== 'undefined' &&
-        createPortal(
-          <AnimatePresence>
-            {expandOrigin && !prefersReducedMotion && (
-              <div
-                className="fixed inset-0 z-[9998] pointer-events-none overflow-hidden"
-                aria-hidden="true"
-              >
-                {/* Primary Expanding Disc */}
-                <motion.div
-                  initial={{ scale: 1, rotate: 0, opacity: 1 }}
-                  animate={{ scale: expandOrigin.scale, rotate: 180, opacity: 1 }}
-                  transition={{
-                    scale: { duration: 1.45, ease: [0.65, 0, 0.35, 1] },
-                    rotate: { duration: 1.45, ease: [0.22, 1, 0.36, 1] },
-                  }}
-                  style={{
-                    position: 'fixed',
-                    left: expandOrigin.cx - expandOrigin.size / 2,
-                    top: expandOrigin.cy - expandOrigin.size / 2,
-                    width: expandOrigin.size,
-                    height: expandOrigin.size,
-                    borderRadius: '9999px',
-                    transformOrigin: 'center center',
-                    background:
-                      expandOrigin.source === 'email'
-                        ? 'radial-gradient(circle at 50% 50%, #C75A32 0%, #B34D28 65%, #111110 100%)'
-                        : 'radial-gradient(circle at 50% 50%, #F1EBDD 0%, #D8D0BD 32%, #1C1B18 76%, #111110 100%)',
-                    willChange: 'transform',
-                  }}
-                />
-
-                {/* Subtle Secondary Luxury Ring Echo */}
-                <motion.div
-                  initial={{ scale: 1, opacity: 0.55 }}
-                  animate={{ scale: expandOrigin.scale * 1.08, opacity: 0 }}
-                  transition={{ duration: 1.65, ease: [0.22, 1, 0.36, 1] }}
-                  style={{
-                    position: 'fixed',
-                    left: expandOrigin.cx - expandOrigin.size / 2,
-                    top: expandOrigin.cy - expandOrigin.size / 2,
-                    width: expandOrigin.size,
-                    height: expandOrigin.size,
-                    borderRadius: '9999px',
-                    border: '1px solid rgba(241,235,221,0.55)',
-                    transformOrigin: 'center center',
-                    willChange: 'transform, opacity',
-                  }}
-                />
-
-                {/* Subtle Obsidian Settle Layer so transition never flashes bright */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: expandOrigin.source === 'google' ? 0.94 : 0.32 }}
-                  transition={{ duration: 0.9, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                  className="fixed inset-0 bg-[#111110]"
-                />
-
-                {/* Quiet Brand Wordmark Center Moment */}
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.96, y: 8 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{ duration: 0.72, delay: 0.62, ease: [0.22, 1, 0.36, 1] }}
-                  className="fixed inset-0 flex flex-col items-center justify-center text-center px-6"
-                >
-                  <p className="font-display text-3xl sm:text-4xl tracking-[0.04em] text-[#F1EBDD]">
-                    Laxmi <span className="italic text-[#D8D0BD]">Artworks</span>
-                  </p>
-                  <span className="w-10 h-px bg-[#F1EBDD]/50 my-3.5" />
-                  <p className="text-[10px] uppercase tracking-[0.28em] text-[#F1EBDD]/80 font-medium">
-                    Entering Studio
-                  </p>
-                </motion.div>
-              </div>
-            )}
-          </AnimatePresence>,
-          document.body
-        )}
 
       {/* Desktop Luxury Editorial Visual Panel */}
       <aside className="hidden lg:flex lg:w-[46%] xl:w-[48%] relative overflow-hidden border-r border-[#F1EBDD]/12 bg-[#161614] flex-col justify-between p-12 xl:p-16">
@@ -838,7 +717,7 @@ export default function AuthPage({ initialTab = 'signin' }: AuthPageProps) {
                 )}
               </motion.div>
             )}
-            {successMessage && !expandOrigin && (
+            {successMessage && !transitionActive && (
               <motion.div
                 key="auth-success"
                 role="status"

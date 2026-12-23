@@ -16,10 +16,11 @@ import SignupPage from './pages/SignupPage';
 import AccountPage from './pages/AccountPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import { ProtectedRoute, CustomerProtectedRoute } from './lib/auth';
+import { AuthTransitionProvider } from './lib/authTransition';
 
 export default function App() {
   return (
-    <>
+    <AuthTransitionProvider>
       <ScrollToTop />
       <NotificationBanner />
       <ForegroundToast />
@@ -69,6 +70,6 @@ export default function App() {
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </>
+    </AuthTransitionProvider>
   );
 }
